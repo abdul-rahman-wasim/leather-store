@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import {
+  BRAND,
   HARNESS_SLUG,
   IMG,
   RECOMMENDED,
@@ -37,7 +38,7 @@ const REGIONS: Record<
     label: "USA ($ USD)",
     courierTitle: "Express International Courier",
     courierDesc:
-      `DHL Express air from Islamabad to the United States (${formatDays(TRANSIT_DAYS.us)} business days). All US customs tariffs, border clearances, and state import duties are 100% pre-paid by Vale & Rawat.`,
+      `DHL Express air from Islamabad to the United States (${formatDays(TRANSIT_DAYS.us)} business days). All US customs tariffs, border clearances, and state import duties are 100% pre-paid by ${BRAND}.`,
     postalLabel: "Zip Code / State",
     postal: "10021 (New York, NY)",
     hub: "US DDP Delivery",

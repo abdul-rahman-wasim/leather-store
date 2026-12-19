@@ -11,7 +11,7 @@ const CREDENTIALS = [
   { icon: "account_balance", title: "Islamabad Chamber (ICCI)", text: "Registered Exporter #ICC-4491-L" },
 ];
 
-const PROGRAM_CODES = ["VR-101", "VR-204", "VR-308", "VR-412", "VR-620"];
+const PROGRAM_CODES = ["CH-101", "CH-204", "CH-308", "CH-412", "CH-620"];
 
 /** Documents are sent on request by the export desk. */
 const request = (subject: string) => `mailto:${TRADE_DESK.email}?subject=${encodeURIComponent(`Request: ${subject}`)}`;

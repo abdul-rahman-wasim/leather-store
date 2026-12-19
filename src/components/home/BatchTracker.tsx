@@ -5,7 +5,7 @@ import { TRADE_DESK } from "@/lib/catalog";
 import { Icon } from "../Icon";
 
 /** Illustrative commission; real orders get a tracking ID and stage sign-offs by email. */
-const SAMPLE_PO = "VR-COMM-849";
+const SAMPLE_PO = "CH-COMM-849";
 const PROGRESS = 74;
 
 const STEPS = [
@@ -100,7 +100,7 @@ export function BatchTracker() {
             <strong className="text-on-surface">Client:</strong> Kensington Saddlery Co. (London)
           </span>
           <span className="inline-flex items-center gap-1.5 bg-surface-container px-3 py-1 rounded border border-outline-variant/30">
-            <strong className="text-on-surface">Article:</strong> Art # VR-204 (150 Harnesses)
+            <strong className="text-on-surface">Article:</strong> Art # CH-204 (150 Harnesses)
           </span>
           <span className="inline-flex items-center gap-1.5 bg-emerald-100 text-emerald-900 font-semibold px-3 py-1 rounded border border-emerald-300">
             Stage 3 of 5 (Active)

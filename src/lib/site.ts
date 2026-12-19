@@ -1,5 +1,5 @@
 /** Canonical origin for absolute URLs (Open Graph, sitemap, structured data). Set NEXT_PUBLIC_SITE_URL in production. */
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://valerawat.com").replace(/\/$/, "");
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://chamrahouse.com").replace(/\/$/, "");
 
 export const SITE_DESCRIPTION =
   "Contract leather manufacturing for luxury brands and private labels: hand-welted footwear, canine harnesses, outerwear and sand-cast brass hardware from Islamabad.";
