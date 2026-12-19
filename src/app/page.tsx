@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Icon } from "@/components/Icon";
 import { ArticleActions } from "@/components/home/ArticleActions";
 import { BatchTracker } from "@/components/home/BatchTracker";
+import { HeroCarousel, type HeroSlide } from "@/components/home/HeroCarousel";
 import { QuoteEstimator } from "@/components/home/QuoteEstimator";
 import { RfqPortal } from "@/components/home/RfqPortal";
 import { BRAND, CONTRACT_ARTICLES, IMG, LOGO_SRC, TRADE_DESK } from "@/lib/catalog";
@@ -79,6 +80,29 @@ const PROVENANCE = [
   },
 ];
 
+/** Hero background slideshow: atelier floor, provenance steps and contract articles, alternating. */
+const articleSlide = (i: number): HeroSlide => {
+  const a = CONTRACT_ARTICLES[i];
+  return { src: a.image, alt: a.imageAlt, caption: `Art # ${a.code} • ${a.name}` };
+};
+const provenanceSlide = (i: number): HeroSlide => ({
+  src: PROVENANCE[i].image,
+  alt: PROVENANCE[i].alt,
+  caption: `${PROVENANCE[i].eyebrow} • ${PROVENANCE[i].title}`,
+});
+const HERO_SLIDES: HeroSlide[] = [
+  {
+    src: HERO_IMG,
+    alt: "Master leather craftsman cutting full-grain vegetable tanned hides under warm bench light with brass tools and saddle stitch awls",
+    caption: "Clicking Floor • Sector I-9/2, Islamabad",
+  },
+  articleSlide(0),
+  provenanceSlide(0),
+  articleSlide(1),
+  provenanceSlide(1),
+  articleSlide(2),
+];
+
 const CONTAINER = "max-w-360 mx-auto px-margin md:px-12";
 const EYEBROW = "text-xs font-semibold tracking-eyebrow uppercase text-accent-saddle block";
 
@@ -135,13 +159,11 @@ export default function Home() {
         </div>
       </div>
 
-      <section className="relative min-h-[88vh] flex items-center justify-center overflow-hidden bg-primary text-surface">
-        <img
-          fetchPriority="high"
-          className="absolute inset-0 w-full h-full object-cover object-center"
-          alt="Master leather craftsman cutting full-grain vegetable tanned hides under warm bench light with brass tools and saddle stitch awls"
-          src={HERO_IMG}
-        />
+      <HeroCarousel
+        slides={HERO_SLIDES}
+        containerClassName={CONTAINER}
+        className="relative min-h-[88vh] flex items-center justify-center overflow-hidden bg-primary text-surface"
+      >
         <div className="absolute inset-0 bg-linear-to-t from-primary via-primary/75 to-primary/45" />
         <div className="absolute inset-0 bg-linear-to-r from-primary/90 via-primary/65 to-transparent" />
         <div className={`relative z-10 ${CONTAINER} w-full py-24 md:py-32`}>
@@ -186,7 +208,7 @@ export default function Home() {
             </div>
           </div>
         </div>
-      </section>
+      </HeroCarousel>
 
       <section id="factory-credentials" className="border-y border-outline-variant/30 bg-surface-container-high/80 py-16 w-full scroll-mt-40">
         <div className={CONTAINER}>

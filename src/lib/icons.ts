@@ -14,6 +14,8 @@ export const ICON_NAMES = new Set([
   "chat",
   "check",
   "check_circle",
+  "chevron_left",
+  "chevron_right",
   "close",
   "delete",
   "domain",
