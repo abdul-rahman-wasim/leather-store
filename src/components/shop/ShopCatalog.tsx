@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { CATEGORY_LABELS, PRODUCTS, TEASERS, type Category } from "@/lib/catalog";
+import { CATEGORY_LABELS, PRODUCTS, TEASERS, TONES, type Category } from "@/lib/catalog";
 import { Icon } from "../Icon";
-import { ProductCard, TONES } from "./ProductCard";
+import { ProductCard } from "./ProductCard";
 
 export type ShopFilter = Category | "all" | "preview";
 
