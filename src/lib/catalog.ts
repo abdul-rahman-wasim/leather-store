@@ -209,9 +209,29 @@ export type Product = {
   swatches: string[];
   stock: string;
   commission?: boolean;
+  /** DRAFT copy for review: label/value rows on the product page. */
+  specs?: [label: string, value: string][];
+  /** Dedicated page that overrides the generic /products/<id> route. */
   href?: string;
   addedOrder: number;
 };
+
+/** Leather tones offered across the retail range, keyed by swatch hex. */
+export const TONES: Record<string, { name: string; short: string }> = {
+  "#8E431E": { name: "Chestnut Cognac", short: "Chestnut" },
+  "#3B251E": { name: "Espresso Brown", short: "Espresso" },
+  "#1C1A19": { name: "Midnight Onyx", short: "Onyx" },
+  "#5E583A": { name: "Highland Olive Tan", short: "Olive Tan" },
+};
+
+/** Size runs per category, chosen on the product page and recorded on the cart line. */
+export const SIZE_RUNS: Record<Category, { label: string; sizes: string[] }> = {
+  shoes: { label: "UK Size", sizes: ["6", "6.5", "7", "7.5", "8", "8.5", "9", "9.5", "10", "10.5", "11", "11.5", "12"] },
+  jackets: { label: "Chest Size", sizes: ["S", "M", "L", "XL", "XXL"] },
+  canine: { label: "Harness Size", sizes: ["S", "M", "L"] },
+};
+
+export const productHref = (p: Pick<Product, "id" | "href">) => p.href ?? `/products/${p.id}`;
 
 /** Shop sub-routes: /shop/<filter>. */
 export const SHOP_FILTERS = ["shoes", "canine", "jackets", "preview"] as const;
@@ -236,6 +256,12 @@ export const PRODUCTS: Product[] = [
     imageAlt: "Hand-welted Kensington Derby shoes in chestnut cognac Tuscan calfskin on a limestone pedestal",
     stock: "In Stock • Ready to Ship",
     material: "Tuscan Calfskin",
+    specs: [
+      ["Upper", "Tuscan calfskin conditioned with chestnut oil"],
+      ["Construction", "Goodyear welted, hand-lasted in Islamabad"],
+      ["Sole", "Oil-treated, water-resistant leather sole"],
+      ["Care", "Wax polish monthly; rest on cedar shoe trees"],
+    ],
     swatches: ["#8E431E", "#3B251E", "#1C1A19"],
     addedOrder: 3,
   },
@@ -269,6 +295,12 @@ export const PRODUCTS: Product[] = [
     imageAlt: "Atelier Aviator jacket in espresso cowhide with cream shearling collar and antique brass hardware",
     stock: "Made to Order • 14 Days",
     material: "Espresso Cowhide",
+    specs: [
+      ["Shell", "Espresso cowhide"],
+      ["Collar & Lining", "Lambskin shearling collar; brushed tartan flannel lining"],
+      ["Hardware", "Heavy antique brass zips"],
+      ["Fit", "Made to order; final measurements confirmed by the export desk"],
+    ],
     swatches: ["#3B251E", "#1C1A19"],
     commission: true,
     addedOrder: 6,
@@ -286,6 +318,12 @@ export const PRODUCTS: Product[] = [
     imageAlt: "Mayfair Penny Loafers in burnished espresso leather on an oak parquet floor",
     stock: "In Stock",
     material: "French Calfskin",
+    specs: [
+      ["Upper", "Burnished espresso French calfskin"],
+      ["Sole", "Channelled leather sole"],
+      ["Heel", "Brass heel nails for lasting wear"],
+      ["Care", "Wax polish monthly; resoling through the export desk"],
+    ],
     swatches: ["#3B251E", "#8E431E"],
     addedOrder: 2,
   },
@@ -302,6 +340,12 @@ export const PRODUCTS: Product[] = [
     imageAlt: "Edinburgh Field harness and matching six-foot lead in chestnut cognac leather on a dark wood table",
     stock: "Complete Set",
     material: "Waxed Bridle Leather",
+    specs: [
+      ["Leather", "Waxed bridle leather, hand-edged and burnished"],
+      ["In the Set", "Saddle harness with matching 6ft lead"],
+      ["Hardware", "Debossed solid brass"],
+      ["Care", "Wipe after wet walks; condition with beeswax balm monthly"],
+    ],
     swatches: ["#8E431E", "#5E583A"],
     addedOrder: 7,
   },
@@ -318,6 +362,12 @@ export const PRODUCTS: Product[] = [
     imageAlt: "Heritage Moto jacket in oiled midnight black cowhide with quilted shoulders and brass asymmetric zip",
     stock: "Limited Batch",
     material: "Oiled Cowhide",
+    specs: [
+      ["Shell", "1.4mm oiled cowhide"],
+      ["Construction", "Diamond-quilted articulated shoulders, reinforced kidney panel"],
+      ["Details", "Zippered gussets"],
+      ["Fit", "Limited batch; size confirmed by the export desk before cutting"],
+    ],
     swatches: ["#1C1A19", "#3B251E"],
     commission: true,
     addedOrder: 5,
@@ -335,6 +385,12 @@ export const PRODUCTS: Product[] = [
     imageAlt: "Balmoral Oxford shoe in hand-buffed museum calf with brogue perforations in a classic study",
     stock: "In Stock",
     material: "Museum Calf",
+    specs: [
+      ["Upper", "Marbled museum calfskin"],
+      ["Lacing", "Closed Balmoral lacing"],
+      ["Sole", "Leather sole with bevelled fiddleback waist"],
+      ["Care", "Wax polish monthly; rest on cedar shoe trees"],
+    ],
     swatches: ["#8E431E", "#1C1A19"],
     addedOrder: 4,
   },
@@ -351,6 +407,12 @@ export const PRODUCTS: Product[] = [
     imageAlt: "City Minimalist dog harness in olive tan leather with polished nickel hardware on natural linen",
     stock: "Ready for Dispatch",
     material: "Olive Tan Leather",
+    specs: [
+      ["Leather", "Olive tan leather with soft leather lining"],
+      ["Cut", "Clean, streamlined city harness"],
+      ["Hardware", "Quick-release buckle"],
+      ["Care", "Wipe clean; condition with beeswax balm monthly"],
+    ],
     swatches: ["#5E583A", "#1C1A19"],
     addedOrder: 1,
   },

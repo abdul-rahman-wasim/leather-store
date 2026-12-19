@@ -2,16 +2,9 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import type { Product } from "@/lib/catalog";
+import { TONES, type Product } from "@/lib/catalog";
 import { actions, useStore } from "@/lib/store";
 import { Icon } from "../Icon";
-
-export const TONES: Record<string, { name: string; short: string }> = {
-  "#8E431E": { name: "Chestnut Cognac", short: "Chestnut" },
-  "#3B251E": { name: "Espresso Brown", short: "Espresso" },
-  "#1C1A19": { name: "Midnight Onyx", short: "Onyx" },
-  "#5E583A": { name: "Highland Olive Tan", short: "Olive Tan" },
-};
 
 function MaybeLink({ href, className, children }: { href?: string; className?: string; children: React.ReactNode }) {
   return href ? (
