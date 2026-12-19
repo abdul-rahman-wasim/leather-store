@@ -1,479 +1,413 @@
 import Link from "next/link";
-import { Icon, Stars } from "@/components/Icon";
-import { WaitlistForm } from "@/components/home/WaitlistForm";
-import { IMG } from "@/lib/catalog";
+import { Icon } from "@/components/Icon";
+import { ArticleActions } from "@/components/home/ArticleActions";
+import { BatchTracker } from "@/components/home/BatchTracker";
+import { HeroCarousel, type HeroSlide } from "@/components/home/HeroCarousel";
+import { QuoteEstimator } from "@/components/home/QuoteEstimator";
+import { RfqPortal } from "@/components/home/RfqPortal";
+import { BRAND, CONTRACT_ARTICLES, IMG, LOGO_SRC, TRADE_DESK } from "@/lib/catalog";
+import { SITE_DESCRIPTION, SITE_URL, jsonLd } from "@/lib/site";
 
-const HERO_IMG = `${IMG}AB6AXuDgaIgUltyX9WIw1EsfhtDXu5vFrXYz-_Gabh0PApS-x453to42xs6gc6kublziMWbtMBaR3Gd2G5Iu3Q9uKqixA4UiEVCo8vz5on0EvF2Bd6sDfKsM0_r-bCxmuG0SYRpGFDmt-0XAcalTv_swRVRVuggjIG8HL-2w8ZP-zF4z_IuZIURJ_6vjZM1KcmLGdqcMgunsHomHf98KqqC3OWhyakPcNodB2CLwqETeyHyEDVrPgxBL6NuT`;
+const HERO_IMG =`${IMG}AB6AXuDgaIgUltyX9WIw1EsfhtDXu5vFrXYz-_Gabh0PApS-x453to42xs6gc6kublziMWbtMBaR3Gd2G5Iu3Q9uKqixA4UiEVCo8vz5on0EvF2Bd6sDfKsM0_r-bCxmuG0SYRpGFDmt-0XAcalTv_swRVRVuggjIG8HL-2w8ZP-zF4z_IuZIURJ_6vjZM1KcmLGdqcMgunsHomHf98KqqC3OWhyakPcNodB2CLwqETeyHyEDVrPgxBL6NuT`;
 
-const PILLARS = [
+const MOQS = CONTRACT_ARTICLES.map((a) => a.moq);
+const MOQ_MIN = Math.min(...MOQS);
+
+const QUICK_LINKS = [
+  { label: "Factory Credentials", href: "#factory-credentials" },
+  { label: `Contract Articles (MOQ ${MOQ_MIN}–${Math.max(...MOQS)})`, href: "#catalog-section" },
+  { label: "Batch Tracker", href: "#production-tracker" },
+];
+
+const TRUST = [
+  ["payments", `Factory Pricing (MOQ from ${MOQ_MIN} Units)`],
+  ["verified", "REACH, SEDEX & ISO 9001"],
+  ["local_shipping", "Duty-Paid: US, UK & EU"],
+  ["flight_takeoff", "Air Cargo & Ocean Freight"],
+];
+
+const CREDENTIALS = [
   {
-    title: "Hand-Welted Footwear",
-    badge: "Goodyear Welted",
-    badgeClass: "bg-surface/90 backdrop-blur-sm text-on-surface",
-    price: "From $390 • £310",
-    image: `${IMG}AB6AXuDLnRgKa78yn3UhiBN2nC4wNczlcaa0QL-EWObgFm063tfJYalJjOYT_kqVwEu36kIjQBn4ubILeV3JrNSo0QOywvoCCmLEVZ4W1OCczKw15EHit08yZwPcG35VDwA8i7oPu1J29dNbnMNElLHq_Fi4urYT909CRGG5lbSZKi5nkcQYxLkp9ffDFO70C4HRfnXbIYLiaYGORGhaZa3rnRXDo3FMUCvGlxAU6LFsoHw0dzmZe3xIW5sP`,
-    alt: "Cognac leather oxford and Chelsea boot with visible Goodyear welt stitching on an oak floor",
-    text: "Derbys, Belgian Loafers, and Scottish Balmoral Boots. Channel-carved oak-bark tanned leather outsoles and vegetable-tanned French calf uppers that mould to your arch.",
-    points: [
-      "Resolable 360° storm-welt construction",
-      "Cork bed filling for custom foot impression",
-      "Sizes US 7–14 / UK 6–13 (Half sizes included)",
-    ],
-    cta: "Explore Footwear",
-    href: "/shop/shoes",
+    icon: "domain",
+    title: "45,000 SQ FT Facility",
+    text: "Dedicated pattern drafting, hydraulic clicker cutting, hide skiving, and two-needle bench stitch floor located at Sector I-9/2 Industrial Area, Islamabad.",
+    footnote: "Single-Roof Execution",
   },
   {
-    title: "The Canine Collection",
-    badge: "Flagship Creation",
-    badgeClass: "bg-tertiary-container text-on-tertiary font-semibold",
-    price: "From $145 • £115",
-    image: `${IMG}AB6AXuCjp1yyAQjqG3l7TZRzmYwTLZVEg-5SWzq3MAZY2LtilfhkF6_v6NdhreY6OQhUQJmmq2pVn10Rt1foSnqRi5VTTwVUNhUK_YBFj8Oljg__ifOY4o67Z3uZtYO-O3vcuiHlaezYek120YlrgiWduZr8-iaIqNElrWqnQ4NZL0rMrUKadZsTOPXpuV6B38Tv0m86VJcDAm1lwl4SK7zbfzyXJ2GQaLeJcc0r2U7DpN9yFE6DP6U9xxVj`,
-    alt: "Sporting dog wearing a saddle cognac bridle leather harness with brass hardware in a manor library",
-    text: "Ergonomic full-grain bridle leather harness engineered to alleviate neck strain. Padded calfskin sternum shield, sand-cast solid English brass hardware, and personalized tag ring.",
-    points: [
-      "Heavyweight Sedgwick English bridle leather",
-      "Anatomical Y-frame for unrestricted shoulder movement",
-      "Complimentary blind deboss pet monogramming",
-    ],
-    cta: "Explore Canine Gear",
-    href: "/shop/canine",
+    icon: "engineering",
+    title: "180+ Master Guild Artisans",
+    text: "Multi-generational leatherwrights specialized in Goodyear welt lasting, saddlery awl hand-stitching, French beveling, and anatomical equestrian drafting.",
+    footnote: "Zero Casual Outwork",
   },
   {
-    title: "Bespoke Leather Outerwear",
-    badge: "Made-to-Order",
-    badgeClass: "bg-surface/90 backdrop-blur-sm text-on-surface",
-    price: "From $890 • £720",
-    image: `${IMG}AB6AXuAC1oPjK--7I65-R9WRfIsDTlBGNE7oE9uiWd2lYE_vpG-0z-kxZraDWjjIQIUV9qbfPAjNARhF86piistia2oJkI4MVqYQD2ZW8qRe4GfghwiZtMGN1-58yq1rNnP054bsHMAXbF-orQJsXXP3T1o6RvpfV00_agHVJIroTJAXxXhVBHrl94CliHJvKwSqvYoTSsdBbv08YFNHVHFd1YwiEK9O1ljyh3FdkwHNqE3hTVZJFVFff2wo`,
-    alt: "Bespoke umber lambskin aviator jacket with shearling collar on a mahogany valet stand",
-    text: "Full-grain Tuscan calfskin and Scottish lambskin aviator, café racer, and safari jackets. Individually hand-cut per order and lined with natural cupro and heritage tartan silk.",
-    points: [
-      "Custom pattern drafted to your exact measurements",
-      "Solid brass Swiss Riri or Excella closures",
-      "Includes 1-on-1 virtual or atelier fitting review",
-    ],
-    cta: "Commission Outerwear",
-    href: "/shop/jackets",
+    icon: "verified_user",
+    title: "SEDEX SMETA & ISO 9001",
+    text: "4-Pillar SMETA audited working conditions, ethical wages, environmental water recycling, and ISO 9001:2015 audited inspection gates on every lot.",
+    footnote: "REACH Chemical Compliant",
+  },
+  {
+    icon: "flight",
+    title: "Export Corridors",
+    text: "Direct Air Freight via Islamabad Int'l Airport (ISB) to Heathrow (LHR), Frankfurt (FRA), and JFK. Ocean cargo via Port Qasim & Karachi to Tilbury & Rotterdam.",
+    footnote: "DDP Customs Pre-Cleared",
   },
 ];
 
-const HUBS = [
+const PROVENANCE = [
   {
-    region: "United Kingdom",
-    icon: "location_on",
-    title: "Next Business Day",
-    carrier: "Doddle / Royal Mail Special Tracked",
-    note: "Free over £100",
-  },
-  {
-    region: "Edinburgh & Highlands",
-    icon: "terrain",
-    title: "1–2 Days Tracked",
-    carrier: "Edinburgh Atelier Courier Pickup",
-    note: "Local Atelier Pickup Avail.",
-  },
-  {
-    region: "United States",
-    icon: "public",
-    title: "2–3 Days Express",
-    carrier: "DHL Express • All Import Duties Paid",
-    note: "Free over $200 USD",
-  },
-];
-
-const UPCOMING = [
-  {
-    season: "Autumn Release",
-    title: "The Highland Duffle",
-    text: "48-hour weekender luggage with waterproof waxed canvas lining.",
-    image: `${IMG}AB6AXuCcbpIgSNPdJOCvwYZDKEOwc7JK_UJ6TicKbeHMX3mLn2kmCgmIx42qfmTIF5astq48hY1lvHZi1YO8U5KK96zioxDslY7pDUqSPiz1AziJ_jsmR_Ink0GxHT8Q07CztaOYw7yRV2Pbgb1_2Prnpy9wp2XO91xN7qvjHuOJUjFU8wV8CVBZeewLNb54wm6CluZllSJvZ3SnOXqbnlMHtKrczKhZCzJcYX9YuLukgIx1J6OGgG8an9vz`,
-    alt: "Vegetable-tanned leather duffle bag with brass buckles against a vintage steamer trunk",
-  },
-  {
-    season: "Winter Series",
-    title: "Belts & Watch Straps",
-    text: "Hand-burnished bridle leather belts and saddle-stitched 20mm horology bands.",
-    image: `${IMG}AB6AXuCPqud05xo_1r-K7k8iioP2elcu4egTfFCy73_Z1Fx1SG5y71sndnhBt1RVDJTbE--ISAoV4mg1D_KmZy95gEBqwgEGsfB3x_OXKmxcMlIfgs4iAxATHrGjghnQhadmJS2GzqNJAV-DjMeKJYEWumuItM9DnkfTCmALmHpTaGYXedSXCjrNVFjVWQB2SKITSlNB2xjc8Q7R8Xgf-I7deH4HV-6iNGeM0uX783pAZfxpdt8HaL91WPLa`,
-    alt: "Bridle leather watch straps and dress belts with brass buckles on a jeweler's cloth",
-  },
-  {
-    season: "Limited Run",
-    title: "Desk & Folio Suite",
-    text: "Large format desk blotter and A4 portfolio with blind-embossed ruler markings.",
-    image: `${IMG}AB6AXuASTOa_So0vTWbv2nEPZqtHfhQIfiSv_iY0OTm2Ewx1EJ9w9vK0_9bFdjiutg5bvSM3yllT1259bNqu4LhWInMGggzr-7CobdXazc1yO2ToGuF2vhAeqgQm2sHUwFFblZY8jsvzeOmjgvvlJf_bTpxOPNjdZDGUGVO69e6yz_H_LLbHRcBsX-JD6TWxjxfgV6l66FjTIdVevKbQRg4dz5Vy7A-lrRrkzFdgXx2ENEWYsFQFHpTx967h`,
-    alt: "Natural veg-tan leather desk mat and document folio with brass letter opener",
-  },
-];
-
-const STORIES = [
-  {
-    icon: "eco",
-    place: "Santa Croce Sull’Arno",
-    title: "Tuscan Vegetable Tanning",
-    text: "We exclusively commission hides treated with mimosa, quebracho, and chestnut barks in centuries-old wooden vats. Zero synthetic chromium salts touch our leathers, ensuring an earthy aroma and deep, golden-hour patina.",
-    footnote: "Process: 60 Days Immersion",
+    eyebrow: "Raw Material Integrity",
+    title: "60-Day Mimosa Immersion",
+    text: "Full-grain bovine and equine hides steeped in mimosa, quebracho, and chestnut barks. 100% free of synthetic chromium salts, guaranteeing an earthy bouquet that darkens gracefully over decades.",
+    footnote: "REACH Annex XVII Certified",
     image: `${IMG}AB6AXuADAfE0EL_wrWp2lfY0MurvOwRrwwRyETC-gq6w_mH1MVwQJHO5KaiAEEuPZ2rvctzHfp4VgtI-lepTYYKtAPgWxkjvDrDYEwFqkwb2P2kQhzwB8TTniRQXzdGvqtyF-9NIBaespU9t03flNUzdnmUAdZQ9bKWIEo-N_T_l7K5bmEySNBhHF-7n310ixko89QRkY1ZEET4BUmtKB4UKwoS33sdDqOPGv1RRe6Mh6n1K-yaEv6Rtaq2h`,
-    alt: "Open-air Tuscan tanning vats filled with chestnut and mimosa tannins in morning sun",
+    alt: "Open-air vegetable tanning vats filled with chestnut and mimosa tannins",
   },
   {
-    icon: "handyman",
-    place: "Edinburgh & Mayfair",
-    title: "The Two-Needle Saddle Stitch",
-    text: "Every critical load point on our canine harnesses, outerwear armholes, and shoes is stitched entirely by hand using beeswax-conditioned thread. Unlike machine lockstitching, a hand saddle stitch will never unravel even if a strand snaps.",
-    footnote: "Strength: Lifetime Guarantee",
+    eyebrow: "Bench Standards",
+    title: "Indestructible Saddle Stitch",
+    text: "Every harness tension yoke and boot welt is hand-perforated with traditional diamond awls and lock-stitched using twin needles and waxed Irish linen thread. Unbreakable under shear stress.",
+    footnote: "10-Year Contract Warranty",
     image: `${IMG}AB6AXuAWU2Bk-NbGiVBXW0-Dw9Nka-Og9TKSYCwDFQupFWedbAAM7ZKKOfjAzE8TxfhxV5A4lvvTrmEHlOS-FN2xzapz8NMSkn78LhQvPKhgjolfV8GLwqxfPgWcep8xTPrc60zDUtx5jZKLf6UJfX8SY13aZhI8ncKo49Y3rF4PliWzkBHGfz_nwhLodxm5cZmd7O9xa74d5_uOwkgITYg9X-AOMougV_9Ipgxmx-9py_0j91PVVyY0YEpK`,
     alt: "Two-needle hand saddle stitching with waxed linen thread on saddle brown leather",
   },
   {
-    icon: "local_fire_department",
-    place: "Walsall Foundry, UK",
-    title: "Sand-Cast Solid Brass",
-    text: "No hollow zinc die-casts or brittle alloy electroplating. Our buckle frames and leash D-rings are hand poured from pure molten brass at Britain's historic harness foundry, hand-polished and rated to withstand over 450 kg of tension.",
-    footnote: "Hardware: Solid Sand-Cast Brass",
+    eyebrow: "Foundry Metallurgy",
+    title: "Virgin Sand-Cast Brass",
+    text: "D-rings, roller buckles, and trigger snaps poured on-site in Islamabad using virgin brass ingot. Zero toxic lead leaching; mechanical pull rated up to 450 kilograms without deformation.",
+    footnote: "Custom Logo Castings Available",
     image: `${IMG}AB6AXuBqEboT7u1wVD02K1gporw9B1xu4ZhqPweWezoYPvYcScHTGaug0ENznwzbxgCFdnofObPqYeHrzNxOxvyK9MqcgELlPRW5nnUGIw8uL_oMGxMsKqy0JUK-lfsb077gBqta3PhyxrRZsFdQQVPA8cR9V12i_HBG-rl6YAGcC3y-K6BjEU_-AzZmgWqvvBrkmE4u3LuiORiUgDEoEnlE_GLAeAWDvYWgr1-kHUFrH1bI3jLpfV-w3EF5`,
-    alt: "Foundry craftsman pouring molten brass into sand casting molds for harness buckles",
+    alt: "Foundry craftsman pouring molten brass into sand casting molds",
   },
 ];
 
-const REVIEWS = [
+/** Hero background slideshow: atelier floor, provenance steps and contract articles, alternating. */
+const articleSlide = (i: number): HeroSlide => {
+  const a = CONTRACT_ARTICLES[i];
+  return { src: a.image, alt: a.imageAlt, caption: `Art # ${a.code} • ${a.name}` };
+};
+const provenanceSlide = (i: number): HeroSlide => ({
+  src: PROVENANCE[i].image,
+  alt: PROVENANCE[i].alt,
+  caption: `${PROVENANCE[i].eyebrow} • ${PROVENANCE[i].title}`,
+});
+const HERO_SLIDES: HeroSlide[] = [
   {
-    quote: "“The harness transformed our Highland hill walks.”",
-    body: "“My Gordon Setter would pull relentlessly until we switched to the Velluto & Hide chest-plate harness. The leather has developed the richest dark mahogany glow from Scottish mist and rain. Impeccable craftsmanship.”",
-    name: "Hamish MacIntyre",
-    meta: "Edinburgh, Scotland • The Canine Harness",
+    src: HERO_IMG,
+    alt: "Master leather craftsman cutting full-grain vegetable tanned hides under warm bench light with brass tools and saddle stitch awls",
+    caption: "Clicking Floor • Sector I-9/2, Islamabad",
   },
-  {
-    quote: "“Equal to the finest houses of Mayfair.”",
-    body: "“I ordered the bespoke aviator jacket in cognac Tuscan lambskin. The jacket arrived via hand courier to Chelsea in under 24 hours from final inspection. The drape, the silk lining, and the riri hardware are utterly peerless.”",
-    name: "Alastair Finch-Hatton",
-    meta: "Mayfair, London • Bespoke Lambskin Aviator",
-  },
-  {
-    quote: "“New York to London seamlessly delivered.”",
-    body: "“The Balmoral Boots landed in Manhattan just three days after dispatch with all US duties cleared. The cork insole conformed to my foot within a weekend. Unquestionably the most solid leather shoe in my wardrobe.”",
-    name: "Eleanor Vance",
-    meta: "Manhattan, New York • Balmoral Leather Boots",
-  },
+  articleSlide(0),
+  provenanceSlide(0),
+  articleSlide(1),
+  provenanceSlide(1),
+  articleSlide(2),
 ];
 
-function Eyebrow({ icon, children, className = "text-primary" }: { icon?: string; children: React.ReactNode; className?: string }) {
-  return (
-    <div className={`inline-flex items-center gap-space-xs font-label-sm text-label-sm uppercase tracking-widest mb-space-xs ${className}`}>
-      {icon ? <Icon name={icon} className="text-[16px]" /> : <span className="w-2 h-2 rounded-full bg-primary" />}
-      <span>{children}</span>
-    </div>
-  );
-}
+const CONTAINER = "max-w-360 mx-auto px-margin md:px-12";
+const EYEBROW = "text-xs font-semibold tracking-eyebrow uppercase text-accent-saddle block";
+
+const ORGANIZATION_LD = jsonLd({
+  "@type": "Organization",
+  name: BRAND,
+  url: SITE_URL,
+  logo: `${SITE_URL}${LOGO_SRC}`,
+  description: SITE_DESCRIPTION,
+  email: TRADE_DESK.email,
+  telephone: TRADE_DESK.phone,
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: "Plot 144, Sector I-9/2, Industrial Estate",
+    addressLocality: "Islamabad",
+    postalCode: "44000",
+    addressCountry: "PK",
+  },
+});
 
 export default function Home() {
   return (
     <div className="flex flex-col w-full">
-      <section className="-mt-28 relative min-h-[942px] flex items-center overflow-hidden bg-surface-container-high">
-        <div
-          className="absolute inset-0 bg-cover bg-center scale-105"
-          role="img"
-          aria-label="Master craftsman hands working on saddle cognac full-grain hide in a historic British leather atelier"
-          style={{ backgroundImage: `url('${HERO_IMG}')` }}
-        />
-        <div className="absolute inset-0 bg-linear-to-r from-on-surface/90 via-on-surface/75 to-on-surface/30" />
-        <div className="absolute inset-0 bg-linear-to-t from-on-surface/90 via-transparent to-black/40" />
-        <div className="relative z-10 max-w-360 mx-auto px-margin md:px-margin-desktop w-full pt-36 pb-space-xl">
-          <div className="max-w-2xl text-on-primary">
-            <div className="inline-flex items-center gap-space-xs bg-surface-bright/15 backdrop-blur-md px-space-md py-1.5 rounded-lg mb-space-md">
-              <Icon name="verified" className="text-[16px] text-tertiary-fixed" />
-              <span className="font-label-sm text-label-sm uppercase tracking-widest text-surface-bright">
-                Savile Row • Edinburgh New Town
-              </span>
-            </div>
-            <h1 className="font-display-lg text-display-lg-mobile md:text-display-lg tracking-tight mb-space-md leading-[1.08] text-surface-bright">
-              The Art of <span className="italic font-normal text-tertiary-fixed">Handcrafted</span> Grain
-            </h1>
-            <p className="font-body-lg text-body-lg text-surface-container-low/90 mb-space-xl max-w-xl font-normal leading-relaxed">
-              Full-grain vegetable-tanned leather footwear, bespoke outerwear, and luxury canine harnesses. Hand-stitched
-              with unhurried devotion to endure generations.
-            </p>
-            <div className="flex flex-wrap items-center gap-space-md">
-              <Link
-                className="inline-flex items-center justify-center bg-primary-container text-on-primary hover:bg-primary transition-all duration-300 font-label-md text-label-md uppercase tracking-wider px-space-lg py-3.5 rounded shadow-lg hover:shadow-xl active:scale-95"
-                href="/shop"
-              >
-                Explore Collection
-              </Link>
-              <Link
-                className="inline-flex items-center justify-center bg-surface-bright/10 backdrop-blur-md text-surface-bright hover:bg-surface-bright hover:text-on-surface transition-all duration-300 font-label-md text-label-md uppercase tracking-wider px-space-lg py-3.5 rounded shadow-sm"
-                href="/shop/canine"
-              >
-                The Canine Edit
-              </Link>
-            </div>
-            <div className="mt-space-xl pt-space-md flex flex-wrap items-center gap-space-lg text-surface-container-low/80">
-              {[
-                ["history_edu", "Certified Tuscan Tannery Hides"],
-                ["local_shipping", "Tracked Courier: US, UK & Scotland"],
-                ["all_inclusive", "Atelier Lifetime Stitch Guarantee"],
-              ].map(([icon, label]) => (
-                <div key={label} className="flex items-center gap-space-xs">
-                  <Icon name={icon} className="text-[18px] text-tertiary-fixed" />
-                  <span className="font-label-sm text-label-sm uppercase tracking-wider">{label}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-        <div className="hidden xl:flex absolute bottom-space-xl right-margin-desktop items-center gap-space-md bg-surface-bright/10 backdrop-blur-md px-space-md py-space-sm rounded-lg text-surface-bright/90">
-          <span className="font-label-sm text-label-sm uppercase tracking-[0.25em] text-tertiary-fixed">Lot No. 1894</span>
-          <div className="w-8 h-px bg-tertiary-fixed/40" />
-          <span className="font-body-sm text-body-sm italic">Single-batch vegetable bark steeping in Tuscany</span>
-        </div>
-      </section>
-
-      <section className="max-w-360 mx-auto px-margin md:px-margin-desktop py-space-xl w-full">
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-space-xl gap-space-md">
-          <div>
-            <Eyebrow>Permanent Collection</Eyebrow>
-            <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface">
-              The Three Pillars of Velluto &amp; Hide
-            </h2>
-          </div>
-          <p className="font-body-md text-body-md text-on-surface-variant max-w-md">
-            Each category represents hundreds of hours of design iteration, bespoke fit development, and the finest
-            selection of full-grain natural hides.
-          </p>
-        </div>
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-space-lg">
-          {PILLARS.map((p) => (
-            <article
-              key={p.title}
-              className="group bg-surface-container-lowest rounded-xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-500 flex flex-col justify-between"
-            >
-              <div>
-                <div className="relative aspect-4/5 overflow-hidden bg-surface-container">
-                  <img
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-                    alt={p.alt}
-                    src={p.image}
-                  />
-                  <div className={`absolute top-space-sm left-space-sm px-space-sm py-1 rounded ${p.badgeClass}`}>
-                    <span className="font-label-sm text-label-sm uppercase tracking-wider">{p.badge}</span>
-                  </div>
-                  <div className="absolute bottom-space-sm right-space-sm bg-surface-bright/95 backdrop-blur-sm px-space-md py-1 rounded shadow-sm">
-                    <span className="font-label-md text-label-md text-primary font-semibold">{p.price}</span>
-                  </div>
-                </div>
-                <div className="p-space-lg">
-                  <h3 className="font-headline-sm text-headline-sm text-on-surface group-hover:text-primary transition-colors mb-space-xs">
-                    {p.title}
-                  </h3>
-                  <p className="font-body-sm text-body-sm text-on-surface-variant mb-space-md">{p.text}</p>
-                  <ul className="space-y-space-xs text-on-surface-variant font-body-sm text-body-sm mb-space-lg">
-                    {p.points.map((pt) => (
-                      <li key={pt} className="flex items-center gap-space-xs">
-                        <Icon name="check_circle" className="text-[16px] text-tertiary" />
-                        <span>{pt}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-              <div className="px-space-lg pb-space-lg pt-0">
-                <Link
-                  className="w-full inline-flex items-center justify-between bg-surface-container hover:bg-primary hover:text-on-primary text-on-surface px-space-md py-3 rounded transition-all duration-300 font-label-md text-label-md uppercase tracking-wider group-hover:bg-primary group-hover:text-on-primary"
-                  href={p.href}
-                >
-                  <span>{p.cta}</span>
-                  <Icon name="arrow_forward" className="text-[18px]" />
-                </Link>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section id="shipping" className="max-w-360 mx-auto px-margin md:px-margin-desktop my-space-xl w-full scroll-mt-32">
-        <div className="bg-surface-container-high rounded-2xl p-space-lg md:p-space-xl relative overflow-hidden shadow-sm">
-          <div className="absolute -right-16 -bottom-16 w-96 h-96 bg-primary/5 rounded-full pointer-events-none blur-3xl" />
-          <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-space-xl">
-            <div className="max-w-xl">
-              <div className="inline-flex items-center gap-space-xs bg-surface-bright px-space-sm py-1 rounded mb-space-sm text-primary">
-                <Icon name="flight_takeoff" className="text-[18px]" />
-                <span className="font-label-sm text-label-sm uppercase tracking-wider font-semibold">
-                  Priority Courier Service
-                </span>
-              </div>
-              <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface mb-space-xs">
-                Express Hand-Delivered to US, UK &amp; Scotland
-              </h2>
-              <p className="font-body-md text-body-md text-on-surface-variant">
-                Zero customs duties, insured packaging, and personalized tracking direct from our Mayfair and Edinburgh
-                workbenches.
-              </p>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-space-md w-full lg:w-auto">
-              {HUBS.map((h) => (
-                <div key={h.region} className="bg-surface-bright p-space-md rounded-xl shadow-sm flex flex-col justify-between">
-                  <div className="flex items-center justify-between mb-space-sm">
-                    <span className="font-label-sm text-label-sm uppercase tracking-wider text-secondary">{h.region}</span>
-                    <Icon name={h.icon} className="text-primary text-[20px]" />
-                  </div>
-                  <div className="space-y-0.5">
-                    <p className="font-headline-sm text-headline-sm text-on-surface">{h.title}</p>
-                    <p className="font-body-sm text-body-sm text-on-surface-variant">{h.carrier}</p>
-                  </div>
-                  <div className="mt-space-sm pt-space-xs bg-surface-container-low px-space-xs py-1 rounded text-center">
-                    <span className="font-label-sm text-label-sm text-primary font-semibold">{h.note}</span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="max-w-360 mx-auto px-margin md:px-margin-desktop py-space-xl w-full">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-center">
-          <div className="lg:col-span-7 space-y-space-lg">
-            <div>
-              <Eyebrow icon="hourglass_top" className="text-tertiary">
-                Batch No. 04 In Development
-              </Eyebrow>
-              <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface">
-                More Handcrafted Goods Coming Soon
-              </h2>
-              <p className="font-body-md text-body-md text-on-surface-variant mt-space-xs">
-                Each batch is tanned and hand-stitched in strictly numbered runs of fifty pieces. Preview the creations
-                currently on the workshop bench.
-              </p>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-space-md">
-              {UPCOMING.map((u) => (
-                <div key={u.title} className="bg-surface-container-lowest p-space-md rounded-xl shadow-sm hover:shadow-md transition-shadow">
-                  <div className="aspect-square bg-surface-container rounded-lg overflow-hidden mb-space-sm">
-                    <img className="w-full h-full object-cover" alt={u.alt} src={u.image} />
-                  </div>
-                  <span className="font-label-sm text-label-sm uppercase tracking-wider text-secondary">{u.season}</span>
-                  <h4 className="font-headline-sm text-headline-sm text-on-surface mt-0.5">{u.title}</h4>
-                  <p className="font-body-sm text-body-sm text-on-surface-variant mt-1">{u.text}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-          <div className="lg:col-span-5">
-            <div className="bg-surface-container rounded-2xl p-space-lg md:p-space-xl shadow-sm">
-              <div className="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center text-primary mb-space-md">
-                <Icon name="notifications_active" className="text-[26px]" />
-              </div>
-              <h3 className="font-headline-md text-headline-md text-on-surface mb-space-xs">Reserve Priority Atelier Access</h3>
-              <p className="font-body-sm text-body-sm text-on-surface-variant mb-space-lg">
-                Batch releases often sell out within hours of hide cutting. Join our private patron register to receive
-                24-hour advance access, bespoke hide selections, and invitations to Edinburgh and London trunk shows.
-              </p>
-              <WaitlistForm />
-              <div className="mt-space-md pt-space-md flex items-center justify-between gap-space-sm text-on-surface-variant font-label-sm text-label-sm">
-                <span>Next Hide Dispatch: October 14</span>
-                <span className="text-tertiary font-semibold">Strictly 50 Units per Silhouette</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section id="craftsmanship" className="bg-surface-container-low py-space-xl my-space-lg w-full scroll-mt-28">
-        <div className="max-w-360 mx-auto px-margin md:px-margin-desktop">
-          <div className="max-w-2xl mb-space-xl">
-            <span className="font-label-sm text-label-sm uppercase tracking-widest text-primary block mb-space-xs">
-              Uncompromising Traceability
+      <script type="application/ld+json" dangerouslySetInnerHTML={ORGANIZATION_LD} />
+      <div className="w-full bg-primary border-b border-gold/40 sticky top-28 z-30 shadow-md">
+        <div className={`${CONTAINER} py-2.5 flex items-center justify-between gap-3 whitespace-nowrap`}>
+          <div className="flex items-center gap-2.5 min-w-0">
+            <Icon name="factory" className="text-[16px] text-secondary-container shrink-0" />
+            <span className="truncate text-[10px] tracking-eyebrow uppercase font-semibold text-secondary-container">
+              Contract Atelier &amp; Global Export Desk
             </span>
-            <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface">
-              The Heritage of Our Materials
-            </h2>
-            <p className="font-body-md text-body-md text-on-surface-variant mt-space-xs">
-              True luxury is not an assembly line process. It is a slow, reverent dialogue between historical methods
-              and raw nature.
-            </p>
+            <span className="hidden 2xl:inline-block text-[10px] text-surface-dim/70 font-light border-l border-outline-variant/30 pl-2.5">
+              Islamabad Industrial Estate (I-9/2) • Direct Ocean &amp; Air Logistics
+            </span>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-space-lg">
-            {STORIES.map((s) => (
-              <div key={s.title} className="bg-surface-bright p-space-lg rounded-xl shadow-sm flex flex-col justify-between">
+          <div className="flex items-center gap-2 shrink-0">
+            {QUICK_LINKS.map((l) => (
+              <a
+                key={l.href}
+                className="hidden xl:inline-block text-[10px] uppercase tracking-wider px-2.5 py-1 rounded bg-primary-container hover:bg-secondary/40 text-surface-dim/90 border border-outline-variant/30 transition-colors font-medium"
+                href={l.href}
+              >
+                {l.label}
+              </a>
+            ))}
+            <a
+              className="text-[10px] uppercase tracking-wider px-2.5 py-1 rounded bg-secondary-container text-primary font-bold shadow-xs flex items-center gap-1"
+              href="#rfq-portal"
+            >
+              <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
+              Submit B2B Spec
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <HeroCarousel
+        slides={HERO_SLIDES}
+        containerClassName={CONTAINER}
+        className="relative min-h-[88vh] flex items-center justify-center overflow-hidden bg-primary text-surface"
+      >
+        <div className="absolute inset-0 bg-linear-to-t from-primary via-primary/75 to-primary/45" />
+        <div className="absolute inset-0 bg-linear-to-r from-primary/90 via-primary/65 to-transparent" />
+        <div className={`relative z-10 ${CONTAINER} w-full py-24 md:py-32`}>
+          <div className="max-w-3xl">
+            <div className="inline-flex items-center gap-2 bg-primary-container/90 border border-secondary-container/60 px-3 py-1 rounded-full text-[10px] uppercase tracking-wider text-secondary-container font-semibold mb-4 backdrop-blur-md">
+              <span className="w-1.5 h-1.5 shrink-0 rounded-full bg-secondary-container" />
+              <span className="hidden sm:inline">Islamabad Atelier &amp; Manufacture • </span>OEM &amp; Private Label Specifications
+            </div>
+            <h1 className="font-headline text-4xl sm:text-6xl lg:text-7xl font-normal leading-[1.08] tracking-tight text-surface-bright mb-6">
+              Bespoke Leather <br />
+              <span className="italic font-normal text-secondary-container">Manufacturing</span> at Industrial Scale.
+            </h1>
+            <p className="text-base sm:text-lg text-surface-container-high/90 max-w-2xl font-light leading-relaxed mb-4">
+              Contract leatherwrights and master craftsmen producing hand-welted footwear, anatomical canine harnesses,
+              equestrian tack, and heirloom outerwear for luxury brands, clubs, and private labels globally.
+            </p>
+            <p className="text-xs sm:text-sm text-surface-container-high/70 max-w-xl font-light leading-relaxed mb-8">
+              Crafted in our compliant Islamabad facility combining British bench-saddle traditions with ISO-certified
+              mass-production capabilities.
+            </p>
+            <div className="flex flex-wrap items-center gap-4">
+              <a
+                className="inline-flex items-center justify-center bg-secondary-container text-primary hover:bg-secondary-fixed-dim transition-all duration-200 active:scale-95 text-xs font-semibold tracking-eyebrow uppercase px-8 py-4 rounded-sm shadow-xl"
+                href="#rfq-portal"
+              >
+                Submit B2B RFQ Specification
+              </a>
+              <a
+                className="inline-flex items-center justify-center border border-surface/40 text-surface hover:bg-surface/10 hover:border-surface transition-all duration-200 active:scale-95 text-xs font-semibold tracking-eyebrow uppercase px-8 py-4 rounded-sm"
+                href="#catalog-section"
+              >
+                Explore Manufacturing Catalog &amp; MOQs
+              </a>
+            </div>
+            <div className="mt-14 pt-6 border-t border-surface/15 grid grid-cols-2 md:grid-cols-4 gap-4 text-xs font-medium text-surface/85 tracking-wider uppercase">
+              {TRUST.map(([icon, label]) => (
+                <div key={label} className="flex items-center gap-2">
+                  <Icon name={icon} className="text-[18px] text-secondary-container" />
+                  <span className="text-[11px]">{label}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </HeroCarousel>
+
+      <section id="factory-credentials" className="border-y border-outline-variant/30 bg-surface-container-high/80 py-16 w-full scroll-mt-40">
+        <div className={CONTAINER}>
+          <div className="flex flex-col md:flex-row items-start md:items-end justify-between mb-10 gap-4">
+            <div>
+              <span className="text-[11px] font-semibold tracking-eyebrow uppercase text-accent-saddle block mb-1">
+                Infrastructure &amp; Audit Traceability
+              </span>
+              <h2 className="font-headline text-2xl sm:text-3xl text-on-surface">
+                Factory Credentials • Sector <span className="whitespace-nowrap">I-9</span> Industrial Area
+              </h2>
+            </div>
+            <span className="shrink-0 whitespace-nowrap text-xs text-on-surface-variant font-medium bg-surface px-3 py-1.5 rounded border border-outline-variant/30">
+              Islamabad Chamber of Commerce Reg. #ICC-4491-L
+            </span>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6">
+            {CREDENTIALS.map((c) => (
+              <div
+                key={c.title}
+                className="bg-surface-container-lowest p-6 rounded-lg border border-outline-variant/30 shadow-xs flex flex-col justify-between"
+              >
                 <div>
-                  <div className="aspect-16/10 bg-surface-container rounded-lg overflow-hidden mb-space-md">
-                    <img className="w-full h-full object-cover" alt={s.alt} src={s.image} />
+                  <div className="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center text-accent-saddle mb-4 border border-outline-variant/30">
+                    <Icon name={c.icon} className="text-[22px]" />
                   </div>
-                  <div className="flex items-center gap-space-xs text-primary mb-1">
-                    <Icon name={s.icon} className="text-[18px]" />
-                    <span className="font-label-sm text-label-sm uppercase tracking-wider font-semibold">{s.place}</span>
-                  </div>
-                  <h3 className="font-headline-sm text-headline-sm text-on-surface mb-space-xs">{s.title}</h3>
-                  <p className="font-body-sm text-body-sm text-on-surface-variant">{s.text}</p>
+                  <h3 className="font-headline text-lg text-on-surface mb-1">{c.title}</h3>
+                  <p className="text-xs text-on-surface-variant font-light leading-relaxed">{c.text}</p>
                 </div>
-                <div className="mt-space-md pt-space-sm">
-                  <span className="font-label-sm text-label-sm text-secondary uppercase tracking-widest">{s.footnote}</span>
-                </div>
+                <span className="text-[10px] uppercase font-semibold text-secondary mt-4 pt-3 border-t border-outline-variant/20 block">
+                  {c.footnote}
+                </span>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="max-w-360 mx-auto px-margin md:px-margin-desktop py-space-xl w-full">
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-space-xl gap-space-md">
-          <div>
-            <Eyebrow icon="stars">Verified Patron Reviews</Eyebrow>
-            <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface">
-              Voices From Our Global Patrons
+      <section id="catalog-section" className={`${CONTAINER} py-20 md:py-28 w-full scroll-mt-40`}>
+        <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
+          <div className="max-w-2xl">
+            <span className={`${EYEBROW} mb-2`}>OEM / ODM Contract Program</span>
+            <h2 className="font-headline text-3xl sm:text-4xl text-on-surface font-normal">
+              Contract Manufacturing Program &amp; Article Catalog
             </h2>
+            <p className="text-on-surface-variant font-light text-sm sm:text-base mt-2 leading-relaxed">
+              Order in flexible volume tiers with custom branding, proprietary brand embossed brass stamps, bespoke lasting,
+              and laboratory-verified tensile strength.
+            </p>
           </div>
-          <div className="flex items-center gap-space-sm">
-            <span className="font-headline-sm text-headline-sm text-on-surface">4.96 / 5.00</span>
-            <Stars size={20} />
+          <div className="flex items-center gap-3 shrink-0 whitespace-nowrap">
+            <span className="text-xs text-on-surface-variant">Filter Focus:</span>
+            <span className="text-xs font-semibold bg-surface-container-high px-3 py-1 rounded text-primary">
+              All {CONTRACT_ARTICLES.length} Active Contract Lines
+            </span>
           </div>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-space-lg">
-          {REVIEWS.map((r) => (
-            <div key={r.name} className="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col justify-between">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8">
+          {CONTRACT_ARTICLES.map((a) => (
+            <article
+              key={a.code}
+              className="group bg-surface-container-lowest border border-outline-variant/30 rounded-lg overflow-hidden flex flex-col justify-between hover:shadow-lg transition-all"
+            >
               <div>
-                <Stars className="gap-1 mb-space-sm" />
-                <p className="font-headline-sm text-headline-sm text-on-surface mb-space-xs">{r.quote}</p>
-                <p className="font-body-sm text-body-sm text-on-surface-variant italic mb-space-md">{r.body}</p>
-              </div>
-              <div className="pt-space-md flex items-center justify-between">
-                <div>
-                  <p className="font-label-md text-label-md text-on-surface font-semibold">{r.name}</p>
-                  <p className="font-label-sm text-label-sm text-secondary">{r.meta}</p>
+                <div className="relative aspect-4/3 bg-surface-container-low overflow-hidden">
+                  <img
+                    loading="lazy"
+                    decoding="async"
+                    className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                    alt={a.imageAlt}
+                    src={a.image}
+                  />
+                  <div className="absolute top-3 left-3 bg-primary text-surface text-[10px] tracking-eyebrow font-semibold uppercase px-2.5 py-1 rounded-sm border border-secondary-container/40">
+                    Art # {a.code}
+                  </div>
+                  <div className="absolute bottom-3 right-3 bg-surface/95 backdrop-blur-md px-2.5 py-1 rounded text-[11px] font-bold text-primary border border-outline-variant/30">
+                    MOQ: {a.moq} {a.unit}
+                  </div>
                 </div>
-                <Icon name="verified" className="text-primary text-[20px]" />
+                <div className="p-6">
+                  <div className="flex items-start justify-between gap-2 mb-1">
+                    <h3 className="font-headline text-xl text-on-surface">{a.name}</h3>
+                    <span className="text-[10px] font-semibold text-secondary uppercase bg-surface-container px-2 py-0.5 rounded shrink-0 mt-1">
+                      {a.division}
+                    </span>
+                  </div>
+                  <p className="text-xs text-on-surface-variant font-light leading-relaxed mb-4">{a.description}</p>
+                  <dl className="space-y-1.5 text-[11px] text-on-surface-variant bg-surface-container-low p-3 rounded border border-outline-variant/20">
+                    {a.specs.map(([label, value]) => (
+                      <div key={label} className="flex justify-between gap-3">
+                        <dt className="shrink-0 whitespace-nowrap">{label}:</dt>
+                        <dd className="font-bold text-on-surface text-right">{value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
               </div>
-            </div>
+              <ArticleActions article={a} />
+            </article>
           ))}
         </div>
       </section>
 
-      <section id="appointments" className="max-w-360 mx-auto px-margin md:px-margin-desktop mb-space-xl w-full scroll-mt-32">
-        <div className="bg-primary-container text-on-primary rounded-2xl p-space-lg md:p-space-xl shadow-lg flex flex-col lg:flex-row items-center justify-between gap-space-lg">
-          <div className="space-y-space-xs text-center lg:text-left">
-            <span className="font-label-sm text-label-sm uppercase tracking-widest text-primary-fixed block">
-              Private Atelier Appointments
-            </span>
-            <h3 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-primary">
-              Reserve a Bespoke Measurement Fitting
-            </h3>
-            <p className="font-body-md text-body-md text-on-primary-container max-w-xl">
-              Meet with our head leather tailor in Mayfair or Edinburgh for bespoke footwear measurements and custom
-              outerwear pattern drafting.
+      <section id="quote-estimator" className={`${CONTAINER} pb-20 md:pb-28 w-full scroll-mt-40`}>
+        <div className="mb-10 max-w-2xl">
+          <span className={`${EYEBROW} mb-2`}>Instant Contract Costing</span>
+          <h2 className="font-headline text-3xl sm:text-4xl text-on-surface font-normal">Estimate Your Contract Order</h2>
+          <p className="text-on-surface-variant font-light text-sm sm:text-base mt-2 leading-relaxed">
+            Choose an article, volume and private-label options for an indicative FOB price, then send it to the export
+            desk for confirmed costing within 24 hours.
+          </p>
+        </div>
+        <QuoteEstimator />
+      </section>
+
+      <section id="rfq-portal" className="bg-surface-container-high/60 border-y border-outline-variant/30 py-24 w-full scroll-mt-40">
+        <div className={CONTAINER}>
+          <RfqPortal />
+        </div>
+      </section>
+
+      <section id="production-tracker" className={`${CONTAINER} py-24 w-full scroll-mt-40`}>
+        <div className="mb-10 max-w-2xl">
+          <div className="inline-flex items-center gap-2 bg-surface-container-high border border-secondary/30 px-3 py-1 rounded-full text-[10px] uppercase tracking-wider text-secondary font-semibold mb-2">
+            <Icon name="timeline" className="text-[13px] text-secondary" />
+            Industrial Ledger &amp; Progress Portal
+          </div>
+          <span className={`${EYEBROW} mb-1`}>Contract Milestone Transparency</span>
+          <h2 className="font-headline text-3xl sm:text-4xl text-on-surface font-normal">
+            Track Batch Production &amp; Export Dispatch
+          </h2>
+          <p className="text-on-surface-variant text-sm font-light mt-2 leading-relaxed">
+            Commercial patrons receive verified digital stage sign-offs as raw hides transition across cutting,
+            bench-stitching, inspection, and air cargo handover.
+          </p>
+        </div>
+        <BatchTracker />
+      </section>
+
+      <section id="provenance" className="bg-surface-container-low py-20 md:py-28 w-full border-t border-outline-variant/20 scroll-mt-40">
+        <div className={CONTAINER}>
+          <div className="max-w-2xl mb-12">
+            <span className={`${EYEBROW} mb-2`}>Sustainable &amp; Traceable Sourcing</span>
+            <h2 className="font-headline text-3xl sm:text-4xl text-on-surface font-normal">
+              Purity of Grain &amp; Chemical Responsibility
+            </h2>
+            <p className="text-on-surface-variant text-sm font-light mt-2 leading-relaxed">
+              We maintain zero-chromium chemical processes. All raw materials are fully traced back to agricultural
+              byproducts, conditioned exclusively with plant barks and organic beeswax.
             </p>
           </div>
-          <div className="flex flex-wrap items-center justify-center gap-space-sm">
-            <a
-              className="inline-flex items-center justify-center bg-surface text-on-surface hover:bg-surface-container-low transition-colors font-label-md text-label-md uppercase tracking-wider px-space-lg py-3 rounded shadow"
-              href="tel:+441315550198"
-            >
-              Book Atelier Session
-            </a>
-            <Link
-              className="inline-flex items-center justify-center bg-primary text-on-primary hover:bg-on-primary hover:text-primary transition-colors font-label-md text-label-md uppercase tracking-wider px-space-lg py-3 rounded"
-              href="/#craftsmanship"
-            >
-              Learn Our Craft
-            </Link>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {PROVENANCE.map((p) => (
+              <div
+                key={p.title}
+                className="bg-surface-container-lowest border border-outline-variant/25 rounded-lg overflow-hidden p-6 flex flex-col justify-between"
+              >
+                <div>
+                  <div className="aspect-16/10 bg-surface-container rounded overflow-hidden mb-4">
+                    <img
+                      loading="lazy"
+                      decoding="async"
+                      className="w-full h-full object-cover"
+                      alt={p.alt}
+                      src={p.image}
+                    />
+                  </div>
+                  <span className="text-[10px] font-semibold uppercase tracking-eyebrow text-secondary block mb-1">
+                    {p.eyebrow}
+                  </span>
+                  <h3 className="font-headline text-lg text-on-surface mb-2">{p.title}</h3>
+                  <p className="text-xs text-on-surface-variant font-light leading-relaxed">{p.text}</p>
+                </div>
+                <span className="text-[10px] tracking-eyebrow uppercase font-semibold text-on-surface-variant/80 mt-4 pt-3 border-t border-outline-variant/20 block">
+                  {p.footnote}
+                </span>
+              </div>
+            ))}
           </div>
+        </div>
+      </section>
+
+      <section className={`${CONTAINER} py-16 w-full`}>
+        <div className="bg-primary text-surface rounded-lg p-8 md:p-12 shadow-xl flex flex-col lg:flex-row items-center justify-between gap-8">
+          <div className="max-w-2xl text-center lg:text-left">
+            <span className="text-xs font-semibold tracking-eyebrow uppercase text-secondary-container block mb-2">
+              Retail Atelier
+            </span>
+            <h3 className="font-headline text-2xl sm:text-3xl text-surface font-normal">Shop Finished Pieces Direct</h3>
+            <p className="text-surface-container-high/85 text-sm font-light mt-2 leading-relaxed">
+              Browse ready-to-ship footwear, canine harnesses, and outerwear from the same Islamabad benches.
+            </p>
+          </div>
+          <Link
+            className="shrink-0 whitespace-nowrap inline-flex items-center justify-center bg-surface text-primary hover:bg-surface-container-lowest transition-all duration-200 active:scale-95 text-xs font-semibold tracking-eyebrow uppercase px-8 py-4 rounded-sm shadow"
+            href="/shop"
+          >
+            Visit Retail Shop
+          </Link>
         </div>
       </section>
     </div>

@@ -1,164 +1,135 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { AVATAR_SRC, LOGO_SRC, formatPrice } from "@/lib/catalog";
-import { actions, useStore } from "@/lib/store";
+import { BRAND, LOGO_SRC, TRADE_DESK } from "@/lib/catalog";
+import { useStore } from "@/lib/store";
 import { Icon } from "./Icon";
+import { openLookbook } from "./Lookbook";
+import { WhatsAppLink } from "./WhatsAppLink";
 
 const NAV = [
-  { label: "Storefront", href: "/" },
-  { label: "Shop All", href: "/shop" },
-  { label: "The Canine Collection", href: "/shop/canine" },
-  { label: "Bespoke Jackets", href: "/shop/jackets" },
-  { label: "Footwear", href: "/shop/shoes" },
-  { label: "Craftsmanship Story", href: "/#craftsmanship" },
+  { label: "Contract Articles", href: "/#catalog-section" },
+  { label: "Atelier Audit", href: "/#factory-credentials" },
+  { label: "B2B RFQ Portal", href: "/#rfq-portal" },
+  { label: "Track Commission", href: "/#production-tracker" },
+  { label: "Leather Standards", href: "/#provenance" },
 ];
 
-function isActive(pathname: string, href: string) {
-  if (href === "/shop/canine" && pathname.startsWith("/products/")) return true;
-  return pathname === href;
-}
-
 export function Header() {
-  const pathname = usePathname();
-  const { currency, subtotal, itemCount, wishlist } = useStore();
+  const { rfq } = useStore();
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 bg-surface/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(43,27,23,0.05)]">
-      <div className="bg-surface-container-high py-space-xs px-margin md:px-margin-desktop">
-        <div className="max-w-360 mx-auto flex items-center justify-between text-on-surface-variant">
-          <div className="flex items-center gap-space-sm min-w-0">
-            <Icon name="local_shipping" className="text-[15px] text-tertiary" />
-            <p className="font-label-sm text-label-sm uppercase tracking-wider truncate">
-              Complimentary Express Tracked Shipping to United States, United Kingdom &amp; Scotland • Bespoke
-              Monogramming Available
-            </p>
+    <header className="fixed top-0 left-0 right-0 z-40 bg-surface/95 backdrop-blur-xl border-b border-outline-variant/25">
+      <div className="h-8 border-b border-outline-variant/15 px-margin md:px-12 bg-surface-container-low/70">
+        <div className="h-full max-w-360 mx-auto flex items-center justify-between gap-4 whitespace-nowrap text-on-surface-variant font-medium">
+          <div className="flex items-center gap-3 min-w-0 text-[11px] tracking-eyebrow uppercase">
+            <span className="inline-flex items-center gap-1.5 text-primary font-semibold min-w-0">
+              <span className="w-1.5 h-1.5 shrink-0 rounded-full bg-accent-saddle" />
+              <span className="truncate">
+                <span className="hidden lg:inline">Factory Workbenches: </span>I-9 Industrial Area, Islamabad
+                <span className="hidden xl:inline">, Pakistan</span>
+              </span>
+            </span>
+            <span className="hidden 2xl:inline text-outline/50">•</span>
+            <span className="hidden 2xl:inline text-on-surface-variant/80">
+              Direct Export Office:{" "}
+              <a className="text-accent-saddle hover:underline normal-case" href={`mailto:${TRADE_DESK.email}`}>
+                {TRADE_DESK.email}
+              </a>
+            </span>
           </div>
-          <div className="hidden sm:flex items-center gap-space-md shrink-0 pl-space-md">
-            <div className="flex items-center gap-space-xs bg-surface-container-low px-space-sm py-0.5 rounded-lg">
-              <Icon name="public" className="text-[14px] text-tertiary" />
-              <span className="font-label-sm text-label-sm uppercase text-on-surface">US / UK / SCT</span>
-            </div>
-            <div className="flex items-center gap-space-xs font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">
-              <button
-                className={`hover:text-on-surface transition-colors ${currency === "USD" ? "font-semibold text-on-surface" : ""}`}
-                type="button"
-                aria-pressed={currency === "USD"}
-                onClick={() => actions.setCurrency("USD")}
-              >
-                USD $
-              </button>
-              <span className="opacity-40">/</span>
-              <button
-                className={`hover:text-on-surface transition-colors ${currency === "GBP" ? "font-semibold text-on-surface" : ""}`}
-                type="button"
-                aria-pressed={currency === "GBP"}
-                onClick={() => actions.setCurrency("GBP")}
-              >
-                GBP £
-              </button>
-            </div>
+          <div className="hidden md:flex items-center gap-5 shrink-0 text-[11px] tracking-wider uppercase">
+            <WhatsAppLink
+              className="flex items-center gap-1.5 text-primary font-semibold hover:text-accent-saddle transition-colors"
+            >
+              <Icon name="chat" className="text-[15px] text-accent-saddle" />
+              <span>WhatsApp: {TRADE_DESK.phone}</span>
+            </WhatsAppLink>
+            <span className="opacity-30 hidden xl:inline">|</span>
+            <span className="text-on-surface-variant/80 hidden xl:inline">OEM &amp; Private Label Spec</span>
+            <span className="opacity-30">|</span>
+            <Link className="text-accent-saddle font-bold hover:underline" href="/#rfq-portal">
+              Direct RFQ Desk
+            </Link>
           </div>
         </div>
       </div>
-      <div className="h-20 max-w-360 mx-auto px-margin md:px-margin-tablet 2xl:px-margin-desktop flex items-center justify-between gap-gutter">
-        <div className="flex items-center gap-space-md">
+      <div className="h-20 max-w-360 mx-auto px-margin md:px-12 flex items-center justify-between gap-4 2xl:gap-6">
+        <div className="flex items-center gap-3 shrink-0">
           <button
             type="button"
-            className="xl:hidden p-space-xs text-on-surface-variant hover:text-on-surface"
+            className="xl:hidden p-1.5 text-on-surface-variant hover:text-on-surface"
             aria-label={menuOpen ? "Close menu" : "Open menu"}
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen((o) => !o)}
           >
             <Icon name={menuOpen ? "close" : "menu"} className="text-[24px]" />
           </button>
-          <Link className="flex items-center gap-space-sm" href="/">
-            <img alt="Velluto & Hide Atelier Logo" className="h-8 w-auto object-contain" src={LOGO_SRC} />
-            <div className="flex flex-col">
-              <span className="font-headline-sm text-headline-sm tracking-tight text-on-surface">Velluto &amp; Hide</span>
-              <span className="hidden sm:block font-label-sm text-label-sm tracking-[0.2em] uppercase text-secondary">
-                Atelier • London &amp; Edinburgh
-              </span>
-            </div>
+          <Link className="flex items-center gap-2 group shrink-0" href="/">
+            <img
+              alt={`${BRAND} Atelier & Manufacture Logo`}
+              className="h-9 sm:h-11 2xl:h-12 w-auto shrink-0 object-contain transition-transform duration-300 group-hover:scale-[1.02]"
+              src={LOGO_SRC}
+            />
           </Link>
         </div>
-        <nav className="hidden xl:flex items-center gap-space-md 2xl:gap-space-lg whitespace-nowrap">
-          {NAV.map((item) => {
-            const active = isActive(pathname, item.href);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                aria-current={active ? "page" : undefined}
-                className={`font-label-md text-label-md uppercase tracking-wider transition-colors py-1 ${
-                  active
-                    ? "text-primary font-semibold border-b border-primary"
-                    : "text-on-surface-variant hover:text-on-surface"
-                }`}
-              >
-                {item.label}
-              </Link>
-            );
-          })}
+        <nav className="hidden xl:flex items-center gap-5 2xl:gap-7 whitespace-nowrap text-[11px] 2xl:text-[12px] uppercase font-semibold tracking-wider 2xl:tracking-widest text-on-surface-variant">
+          {NAV.map((item) => (
+            <Link key={item.href} href={item.href} className="nav-link hover:text-on-surface transition-colors">
+              {item.label}
+            </Link>
+          ))}
         </nav>
-        <div className="flex items-center gap-space-md">
-          <Link
-            aria-label="Search catalog"
-            href="/shop"
-            className="hidden sm:block xl:hidden 2xl:block p-space-xs text-on-surface-variant hover:text-on-surface transition-colors"
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0 whitespace-nowrap">
+          <button
+            className="hidden sm:inline-flex items-center gap-1.5 border border-outline-variant/60 hover:border-primary px-3 py-2 rounded text-[11px] uppercase tracking-wider font-semibold text-primary transition-all active:scale-95"
+            type="button"
+            aria-label="2026 Lookbook (PDF)"
+            title="2026 Lookbook (PDF)"
+            onClick={() => openLookbook("Header")}
           >
-            <Icon name="search" className="text-[22px]" />
-          </Link>
+            <Icon name="menu_book" className="text-[16px] text-accent-saddle" />
+            <span className="xl:hidden 2xl:inline">Lookbook</span>
+          </button>
           <Link
-            aria-label={`Wishlist (${wishlist.length})`}
-            href="/shop"
-            className="relative p-space-xs text-on-surface-variant hover:text-on-surface transition-colors"
+            className="inline-flex items-center gap-1.5 bg-primary text-surface hover:bg-primary-container px-3 sm:px-4 py-2.5 rounded text-[11px] uppercase tracking-wider sm:tracking-eyebrow font-semibold shadow transition-all active:scale-95"
+            href="/#rfq-portal"
           >
-            <Icon name="favorite" className="text-[22px]" filled={wishlist.length > 0} />
-            {wishlist.length > 0 && (
-              <span className="absolute top-0 right-0 w-4 h-4 bg-tertiary text-on-tertiary rounded-full font-label-sm text-[9px] flex items-center justify-center font-semibold">
-                {wishlist.length}
-              </span>
-            )}
-          </Link>
-          <Link
-            href="/cart"
-            className="flex items-center gap-space-xs bg-surface-container-low hover:bg-surface-container-high hover:text-on-surface transition-colors px-space-sm py-1.5 rounded-lg text-on-surface-variant"
-          >
-            <Icon name="shopping_bag" className="text-[20px] text-primary" />
-            <div className="flex flex-col text-left">
-              <span className="font-label-sm text-label-sm font-semibold text-on-surface">
-                {formatPrice(subtotal, subtotal, currency)}
-              </span>
-              <span className="font-label-sm text-[9px] uppercase tracking-wider text-secondary">
-                {itemCount} {itemCount === 1 ? "Item" : "Items"}
-              </span>
-            </div>
-          </Link>
-          <div className="hidden sm:flex xl:hidden 2xl:flex items-center gap-space-xs pl-space-xs">
-            <span className="block p-0.5 rounded-full hover:ring-2 hover:ring-primary/20 transition-all">
-              <img alt="Patron profile" className="w-8 h-8 rounded-full object-cover" src={AVATAR_SRC} />
+            <Icon name="assignment" className="text-[16px] text-secondary-container" />
+            <span>
+              <span className="hidden sm:inline">Request </span>RFQ ({rfq.length})
             </span>
-          </div>
+          </Link>
         </div>
       </div>
       {menuOpen && (
-        <nav className="xl:hidden border-t border-surface-container-high bg-surface px-margin md:px-margin-desktop py-space-md flex flex-col gap-space-sm">
+        <nav className="xl:hidden border-t border-outline-variant/20 bg-surface px-margin md:px-12 py-4 flex flex-col gap-3">
           {NAV.map((item) => (
             <Link
               key={item.href}
               href={item.href}
               onClick={() => setMenuOpen(false)}
-              className={`font-label-md text-label-md uppercase tracking-wider py-1 ${
-                isActive(pathname, item.href) ? "text-primary" : "text-on-surface-variant hover:text-on-surface"
-              }`}
+              className="text-[12px] uppercase font-semibold tracking-eyebrow py-1 text-on-surface-variant hover:text-on-surface"
             >
               {item.label}
             </Link>
           ))}
+          <WhatsAppLink className="text-[12px] uppercase font-semibold tracking-eyebrow py-1 text-primary">
+            WhatsApp: {TRADE_DESK.phone}
+          </WhatsAppLink>
+          <button
+            className="sm:hidden flex items-center gap-1.5 text-left text-[12px] uppercase font-semibold tracking-eyebrow py-1 text-primary"
+            type="button"
+            onClick={() => {
+              setMenuOpen(false);
+              openLookbook("Mobile menu");
+            }}
+          >
+            <Icon name="menu_book" className="text-[16px] text-accent-saddle" />
+            Request 2026 Lookbook
+          </button>
         </nav>
       )}
     </header>

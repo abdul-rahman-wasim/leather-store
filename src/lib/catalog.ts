@@ -3,8 +3,188 @@ export type Currency = "USD" | "GBP";
 
 export const IMG = "https://lh3.googleusercontent.com/aida-public/";
 
-export const LOGO_SRC = `${IMG}AB6AXuB_qNej77SyKxQkRyf_Ktk8M3bYzpAO_X23AYZyPoDPP2A2Y7HPskLHfvqVaipp4vTUeIGJ3oXAU8spBuq7DPwmmmH529DeiT-NVaS27FweZuY2Us6z7We1znBXgCU1JwogF5XbEl5XnRHwMjRNVdyjoXWWUGhBRyY2ZFoRDJgyz9zf-s-yY6Xs4zRc8b4wPsQQoQgi1ms4AYSwDu9FdLQDqRXPhuFZCEG7QCK2WkGsYA2BjCQA4QVL`;
-export const AVATAR_SRC = `${IMG}AB6AXuDTwFZ3pO1wL2ukWAxIYLyVjlCSyvfoD5y2oJ7Hh51eDQr_SM98WM_ucs47i4CZEWhoIn0snAWBVOcgofT-Z-SOEOT-SEBGKigPZYJAkug2qrLsAdKAw7_NxyskOvbyq8d7Rze2soo1nfnVRPph2g3OIcg3_GSWd5ZPLw9kVB81BlQMpSR22iw46X-Ydqzkfb4F8TVlUwrcW1_K7Z7gE_KAkls6cG8jvK0GidcZVCvpwJ4tXz2-V_j5`;
+/** Ask the image host for a narrower rendition (its `=w<px>` suffix); use for thumbnails. */
+export const sized = (url: string, width: number) => (url.startsWith(IMG) ? `${url}=w${width}` : url);
+
+export const LOGO_SRC = "/vale-rawat-logo.svg";
+
+export const BRAND = "Vale & Rawat";
+
+/** Islamabad export office contact points */
+export const TRADE_DESK = {
+  phone: "+92 (51) 844-7900",
+  tel: "tel:+92518447900",
+  whatsapp: "https://wa.me/92518447900",
+  email: "export@valerawat.com",
+  address: "Plot 144, Sector I-9/2, Industrial Estate, Islamabad, 44000, Pakistan",
+};
+
+/** wa.me link to the export desk, pre-filled with the RFQ articles (or a general opener when none are attached). */
+export function whatsappRfqLink(codes: string[]) {
+  const items = CONTRACT_ARTICLES.filter((a) => codes.includes(a.code));
+  const text = items.length
+    ? `Hello ${BRAND} export desk, please quote factory costing for:\n${items
+        .map((a) => `• ${a.code} ${a.name} (MOQ ${a.moq} ${a.unit})`)
+        .join("\n")}`
+    : `Hello ${BRAND} export desk, I'd like to discuss a contract manufacturing order.`;
+  return `${TRADE_DESK.whatsapp}?text=${encodeURIComponent(text)}`;
+}
+
+/** Private-label options offered on contract orders. Costs are PLACEHOLDERS (USD) — replace with factory pricing before launch. */
+export const CUSTOMIZATIONS = [
+  { id: "deboss", label: "Blind Deboss / Hot-Foil Brand Monogram", perUnit: 1.5, setup: 120, setupLabel: "brass die" },
+  { id: "brass", label: "Custom Sand-Cast Brass Mold Casting", perUnit: 3, setup: 350, setupLabel: "casting mold" },
+  { id: "label", label: "Custom Woven Neck / Interior Fabric Label", perUnit: 0.6, setup: 80, setupLabel: "loom setup" },
+  { id: "lasts", label: "Bespoke Lasting / Anatomical Wooden Molds", perUnit: 0, setup: 900, setupLabel: "lasts & molds" },
+] as const;
+
+export type CustomizationId = (typeof CUSTOMIZATIONS)[number]["id"];
+
+/** Volume discount by order size in multiples of MOQ, largest first. PLACEHOLDERS. */
+const VOLUME_TIERS = [
+  { minMultiple: 10, discount: 0.2 },
+  { minMultiple: 5, discount: 0.14 },
+  { minMultiple: 2, discount: 0.08 },
+  { minMultiple: 0, discount: 0 },
+];
+
+/** Spread shown around every estimate until the desk confirms costing. */
+export const QUOTE_SPREAD = 0.15;
+
+export function estimateQuote(article: ContractArticle, qty: number, options: CustomizationId[]) {
+  const { discount } = VOLUME_TIERS.find((t) => qty >= article.moq * t.minMultiple)!;
+  const chosen = CUSTOMIZATIONS.filter((c) => options.includes(c.id));
+  const unit = article.unitPrice * (1 - discount) + chosen.reduce((sum, c) => sum + c.perUnit, 0);
+  const setup = chosen.reduce((sum, c) => sum + c.setup, 0);
+  return { unit, setup, total: unit * qty + setup, discount };
+}
+
+export type ContractArticle = {
+  code: string;
+  name: string;
+  division: string;
+  description: string;
+  moq: number;
+  unit: string;
+  /** Indicative USD unit price at MOQ, FOB Islamabad. */
+  unitPrice: number;
+  image: string;
+  imageAlt: string;
+  specs: [label: string, value: string][];
+  sample: string;
+};
+
+/** OEM / private-label contract lines offered to trade buyers */
+export const CONTRACT_ARTICLES: ContractArticle[] = [
+  {
+    code: "VR-101",
+    name: "Goodyear Welted Boots & Derbys",
+    division: "Footwear Division",
+    description:
+      "Hand-lasted French calf uppers, 360° Goodyear storm welt, channel-carved oak bark soles, and natural granulated cork footbed filler.",
+    moq: 25,
+    unit: "Pairs",
+    unitPrice: 145,
+    image: `${IMG}AB6AXuDLnRgKa78yn3UhiBN2nC4wNczlcaa0QL-EWObgFm063tfJYalJjOYT_kqVwEu36kIjQBn4ubILeV3JrNSo0QOywvoCCmLEVZ4W1OCczKw15EHit08yZwPcG35VDwA8i7oPu1J29dNbnMNElLHq_Fi4urYT909CRGG5lbSZKi5nkcQYxLkp9ffDFO70C4HRfnXbIYLiaYGORGhaZa3rnRXDo3FMUCvGlxAU6LFsoHw0dzmZe3xIW5sP`,
+    imageAlt: "Cognac leather oxford and Chelsea boot with visible Goodyear welt stitching on an oak floor",
+    specs: [
+      ["Sample Lead Time", "12–14 Business Days"],
+      ["Production Lead Time", "35–45 Days (Batch)"],
+      ["Private Branding", "Embossed Sockliner & Custom Last"],
+    ],
+    sample: "Footwear Hides",
+  },
+  {
+    code: "VR-204",
+    name: "Canine Ergonomic Y-Harness",
+    division: "K-9 & Tack",
+    description:
+      "Heavyweight Sedgwick-tanned English bridle leather, padded lambskin sternum guard, and solid sand-cast English brass hardware rated to 450 kg pull.",
+    moq: 50,
+    unit: "Units",
+    unitPrice: 38,
+    image: `${IMG}AB6AXuCjp1yyAQjqG3l7TZRzmYwTLZVEg-5SWzq3MAZY2LtilfhkF6_v6NdhreY6OQhUQJmmq2pVn10Rt1foSnqRi5VTTwVUNhUK_YBFj8Oljg__ifOY4o67Z3uZtYO-O3vcuiHlaezYek120YlrgiWduZr8-iaIqNElrWqnQ4NZL0rMrUKadZsTOPXpuV6B38Tv0m86VJcDAm1lwl4SK7zbfzyXJ2GQaLeJcc0r2U7DpN9yFE6DP6U9xxVj`,
+    imageAlt: "Sporting dog wearing a saddle cognac bridle leather harness with brass hardware",
+    specs: [
+      ["Sample Lead Time", "7 Business Days"],
+      ["Production Lead Time", "25–30 Days"],
+      ["Private Branding", "Brass Buckle Casting & Blind Stamp"],
+    ],
+    sample: "Bridle Leather & Hardware",
+  },
+  {
+    code: "VR-308",
+    name: "Outerwear Aviator & Café Racer",
+    division: "Garments",
+    description:
+      "0.9–1.1mm washed lambskin or calf hides, antiqued Swiss Riri zippers, heavy-gauge waxed nylon stitching, and custom silk/cupro jacquard lining.",
+    moq: 15,
+    unit: "Pieces",
+    unitPrice: 210,
+    image: `${IMG}AB6AXuAC1oPjK--7I65-R9WRfIsDTlBGNE7oE9uiWd2lYE_vpG-0z-kxZraDWjjIQIUV9qbfPAjNARhF86piistia2oJkI4MVqYQD2ZW8qRe4GfghwiZtMGN1-58yq1rNnP054bsHMAXbF-orQJsXXP3T1o6RvpfV00_agHVJIroTJAXxXhVBHrl94CliHJvKwSqvYoTSsdBbv08YFNHVHFd1YwiEK9O1ljyh3FdkwHNqE3hTVZJFVFff2wo`,
+    imageAlt: "Umber lambskin aviator jacket with shearling collar on a mahogany valet stand",
+    specs: [
+      ["Sample Lead Time", "10–12 Business Days"],
+      ["Production Lead Time", "30–40 Days"],
+      ["Private Branding", "Woven Neck Label, Custom Pullers"],
+    ],
+    sample: "Lambskin & Lining Swatches",
+  },
+  {
+    code: "VR-412",
+    name: "Belts & Horology Watch Straps",
+    division: "Small Goods",
+    description:
+      "Vegetable-tanned full-grain bridle leather, hand-creased French edges, beeswax edge burnishing, and surgical stainless or sand-cast buckles.",
+    moq: 100,
+    unit: "Pcs",
+    unitPrice: 14,
+    image: `${IMG}AB6AXuCPqud05xo_1r-K7k8iioP2elcu4egTfFCy73_Z1Fx1SG5y71sndnhBt1RVDJTbE--ISAoV4mg1D_KmZy95gEBqwgEGsfB3x_OXKmxcMlIfgs4iAxATHrGjghnQhadmJS2GzqNJAV-DjMeKJYEWumuItM9DnkfTCmALmHpTaGYXedSXCjrNVFjVWQB2SKITSlNB2xjc8Q7R8Xgf-I7deH4HV-6iNGeM0uX783pAZfxpdt8HaL91WPLa`,
+    imageAlt: "Bridle leather watch straps and dress belts with brass buckles on a jeweler's cloth",
+    specs: [
+      ["Sample Lead Time", "5 Business Days"],
+      ["Production Lead Time", "20–25 Days"],
+      ["Private Branding", "Hot Foil / Blind Deboss / Custom Buckle"],
+    ],
+    sample: "Bridle Leather Straps",
+  },
+  {
+    code: "VR-515",
+    name: "Waxed Canvas & Saddle Duffles",
+    division: "Luggage",
+    description:
+      "24oz Scottish dry-finish waxed canvas reinforced with 3.5mm Tuscan vegetable hide, hand-peened solid copper saddlery rivets, and heavy YKK Excella zippers.",
+    moq: 30,
+    unit: "Pcs",
+    unitPrice: 95,
+    image: `${IMG}AB6AXuCcbpIgSNPdJOCvwYZDKEOwc7JK_UJ6TicKbeHMX3mLn2kmCgmIx42qfmTIF5astq48hY1lvHZi1YO8U5KK96zioxDslY7pDUqSPiz1AziJ_jsmR_Ink0GxHT8Q07CztaOYw7yRV2Pbgb1_2Prnpy9wp2XO91xN7qvjHuOJUjFU8wV8CVBZeewLNb54wm6CluZllSJvZ3SnOXqbnlMHtKrczKhZCzJcYX9YuLukgIx1J6OGgG8an9vz`,
+    imageAlt: "Vegetable-tanned leather duffle bag with brass buckles against a vintage steamer trunk",
+    specs: [
+      ["Sample Lead Time", "8 Business Days"],
+      ["Production Lead Time", "30–35 Days"],
+      ["Private Branding", "Luggage Tag Deboss & Rivet Logo"],
+    ],
+    sample: "Waxed Canvas & Hides",
+  },
+  {
+    code: "VR-620",
+    name: "Sand-Cast Brass Saddlery Hardware",
+    division: "Foundry",
+    description:
+      "Pure molten brass hand-poured in fine sand molds. Zero zinc pot-metal alloys. Available in high-buff foundry polish, antique bronze patina, or matte nickel plate.",
+    moq: 200,
+    unit: "Pcs",
+    unitPrice: 4.5,
+    image: `${IMG}AB6AXuBqEboT7u1wVD02K1gporw9B1xu4ZhqPweWezoYPvYcScHTGaug0ENznwzbxgCFdnofObPqYeHrzNxOxvyK9MqcgELlPRW5nnUGIw8uL_oMGxMsKqy0JUK-lfsb077gBqta3PhyxrRZsFdQQVPA8cR9V12i_HBG-rl6YAGcC3y-K6BjEU_-AzZmgWqvvBrkmE4u3LuiORiUgDEoEnlE_GLAeAWDvYWgr1-kHUFrH1bI3jLpfV-w3EF5`,
+    imageAlt: "Foundry craftsman pouring molten brass into sand casting molds for saddlery buckles",
+    specs: [
+      ["Sample Mold Tooling", "7 Business Days"],
+      ["Production Lead Time", "18–22 Days"],
+      ["Private Tooling", "Custom CNC 3D Logo Engraving"],
+    ],
+    sample: "Solid Brass Castings",
+  },
+];
 
 export const HARNESS_SLUG = "highlands-ergonomic-harness";
 
@@ -27,157 +207,213 @@ export type Product = {
   imageAlt: string;
   material: string;
   swatches: string[];
-  badge?: { label: string; className: string };
-  stock?: { label: string; icon?: string };
+  stock: string;
   commission?: boolean;
+  /** DRAFT copy for review: label/value rows on the product page. */
+  specs?: [label: string, value: string][];
+  /** Dedicated page that overrides the generic /products/<id> route. */
   href?: string;
   addedOrder: number;
 };
 
+/** Leather tones offered across the retail range, keyed by swatch hex. */
+export const TONES: Record<string, { name: string; short: string }> = {
+  "#8E431E": { name: "Chestnut Cognac", short: "Chestnut" },
+  "#3B251E": { name: "Espresso Brown", short: "Espresso" },
+  "#1C1A19": { name: "Midnight Onyx", short: "Onyx" },
+  "#5E583A": { name: "Highland Olive Tan", short: "Olive Tan" },
+};
+
+/** Size runs per category, chosen on the product page and recorded on the cart line. */
+export const SIZE_RUNS: Record<Category, { label: string; sizes: string[] }> = {
+  shoes: { label: "UK Size", sizes: ["6", "6.5", "7", "7.5", "8", "8.5", "9", "9.5", "10", "10.5", "11", "11.5", "12"] },
+  jackets: { label: "Chest Size", sizes: ["S", "M", "L", "XL", "XXL"] },
+  canine: { label: "Harness Size", sizes: ["S", "M", "L"] },
+};
+
+export const productHref = (p: Pick<Product, "id" | "href">) => p.href ?? `/products/${p.id}`;
+
+/** Shop sub-routes: /shop/<filter>. */
+export const SHOP_FILTERS = ["shoes", "canine", "jackets", "preview"] as const;
+
 export const CATEGORY_LABELS: Record<Category, string> = {
-  shoes: "Leather Footwear",
-  canine: "Canine Harnesses",
-  jackets: "Jackets & Outerwear",
+  shoes: "Footwear",
+  canine: "Canine Field",
+  jackets: "Outerwear",
 };
 
 export const PRODUCTS: Product[] = [
   {
     id: "kensington-derby",
     category: "shoes",
-    collection: "Footwear Atelier",
+    collection: "Footwear",
     tag: "Goodyear Welted",
-    name: "The Kensington Derby Shoe",
-    description:
-      "Tuscan calfskin conditioned with chestnut oil, stacked hide heel, and oil-treated water-resistant leather sole.",
+    name: "The Kensington Derby",
+    description: "Tuscan calfskin conditioned with chestnut oil and oil-treated water-resistant sole.",
     priceUsd: 420,
     priceGbp: 340,
     image: `${IMG}AB6AXuCscKxzmbI4ZrvTcGQwybFBj9HjUzMQsoaUbOhqczD9OPHlXfQjgVf_3fypP7iJ8ag0_7vFLwa7I6XsbM1pAMBlKY-TLHVJ8jXs2gLOOpbzzfYsJ7mPNBXFIFM9IZIzXk2k6JHEwH93dTMCSj0mHG8JtIhiEkK9CJu4f5i7F4JXVTUmqNBTLP8se4imweROR_zwqoAneKpamf0hUJfwbf0W13tT1_EkLs9pqVK_LElRTjWG3TKAHHIu`,
     imageAlt: "Hand-welted Kensington Derby shoes in chestnut cognac Tuscan calfskin on a limestone pedestal",
+    stock: "In Stock • Ready to Ship",
     material: "Tuscan Calfskin",
+    specs: [
+      ["Upper", "Tuscan calfskin conditioned with chestnut oil"],
+      ["Construction", "Goodyear welted, hand-lasted in Islamabad"],
+      ["Sole", "Oil-treated, water-resistant leather sole"],
+      ["Care", "Wax polish monthly; rest on cedar shoe trees"],
+    ],
     swatches: ["#8E431E", "#3B251E", "#1C1A19"],
-    stock: { label: "In Stock • UK & US" },
     addedOrder: 3,
   },
   {
     id: "highlands-harness",
     category: "canine",
-    collection: "Canine Collection",
-    tag: "Padded Chest",
-    name: "The Highlands Ergonomic Harness",
-    description:
-      "English bridle hide anatomically shaped to avoid shoulder pressure. Solid sand-cast antique brass D-ring.",
+    collection: "Canine Field",
+    tag: "Bridle Hide",
+    name: "The Highlands Harness",
+    description: "English bridle hide anatomically shaped to avoid chest pressure with solid sand-cast brass.",
     priceUsd: 165,
     priceGbp: 135,
     image: `${IMG}AB6AXuCXkYiPtyRSZSXVNGOE7xwNvPmonfTi5ISINM9Cz9vUa0XCezmv1inMS9z-R26IyeizG7pm_q1iMky9Q9mmdgm1RObYlxI6enjoyH5RUBw-GT83xpowU_gpLgcW7jXwux1BcTQFa7OTg-GMA6j_QNm5MMwnYR_gNDcsM8iGGCXilIZyjZh2BwION7_DXtXsX6ak7VrcfDBeB6wax6xEZfawDgqo9iC4iEswiaWIChjnvcU0meOhZDWW`,
     imageAlt: "Highlands Ergonomic Canine Harness in chestnut bridle leather with antique brass hardware on Scottish tweed",
+    stock: "Bespoke Debossing",
     material: "Tuscan Saddle Hide",
     swatches: ["#8E431E", "#3B251E", "#5E583A"],
-    badge: { label: "Atelier Best Seller", className: "bg-primary text-on-primary" },
-    stock: { label: "Custom Deboss Available" },
     href: `/products/${HARNESS_SLUG}`,
     addedOrder: 8,
   },
   {
     id: "atelier-aviator",
     category: "jackets",
-    collection: "Bespoke Tailoring",
-    tag: "Mayfair Cut",
-    name: "The Atelier Aviator Leather Jacket",
-    description:
-      "Supple lambskin shearling collar, heavy-gauge two-way zippers, lined in Scottish brushed tartan flannel.",
+    collection: "Outerwear",
+    tag: "Shearling Collar",
+    name: "The Aviator Jacket",
+    description: "Lambskin shearling collar, heavy antique brass zips, lined in Scottish brushed tartan flannel.",
     priceUsd: 980,
     priceGbp: 795,
     image: `${IMG}AB6AXuDw9B1DYr1zv0O3qlgoImwCyHAL8JHpAcaFcO17foVcxznMWSP9tCexImRW0pggNbXU_FseJBmerclqMGXVGsBEsKFNZW3VdjRvvFWVuphgqJmhO3YMbWIllcVa3zeQI6ongVeJCmHJtRzOozp1TVB-G9XrX6Jx3oWLPBoZ3aSxSCNgHl-OPF-0ObzijPLTW-tUWU6tuB7MP8r0UApr42dLoB_uVDF68v-XmKtW3E_whoFVBDX_0K4A`,
     imageAlt: "Atelier Aviator jacket in espresso cowhide with cream shearling collar and antique brass hardware",
+    stock: "Made to Order • 14 Days",
     material: "Espresso Cowhide",
+    specs: [
+      ["Shell", "Espresso cowhide"],
+      ["Collar & Lining", "Lambskin shearling collar; brushed tartan flannel lining"],
+      ["Hardware", "Heavy antique brass zips"],
+      ["Fit", "Made to order; final measurements confirmed by the export desk"],
+    ],
     swatches: ["#3B251E", "#1C1A19"],
-    badge: { label: "Made To Order • 14 Days", className: "bg-tertiary text-on-tertiary" },
     commission: true,
     addedOrder: 6,
   },
   {
     id: "mayfair-loafer",
     category: "shoes",
-    collection: "Footwear Atelier",
-    tag: "Hand-Burnished",
+    collection: "Footwear",
+    tag: "French Calfskin",
     name: "The Mayfair Penny Loafer",
-    description:
-      "Burnished espresso French calfskin with leather channel soles and brass heel nails for enduring resilience.",
+    description: "Burnished espresso French calf with channel soles and brass heel nails for lasting wear.",
     priceUsd: 395,
     priceGbp: 320,
     image: `${IMG}AB6AXuBVhl-nl_5c3tFT9AF6WzIOVhEBgNFvOdbjxSJMltR9iTOu6vP8vtg9vmjH7hAnWatDkIvb1oCnfxhATNMKr884OQmMlf-GZ6f2UG9U2wXr_4oltDr8RbjMJcCoF5sTOg97yrFTRMMPdlNzES02umXOYBci2wsbFdr7wCvjduVR7puCePlokDoHcHhfEL_BigOttGe5-QT6OG4vccbp_WtyFYKqUP_XOMQKyk9CJAlbNpyQChHPITzF`,
     imageAlt: "Mayfair Penny Loafers in burnished espresso leather on an oak parquet floor",
+    stock: "In Stock",
     material: "French Calfskin",
+    specs: [
+      ["Upper", "Burnished espresso French calfskin"],
+      ["Sole", "Channelled leather sole"],
+      ["Heel", "Brass heel nails for lasting wear"],
+      ["Care", "Wax polish monthly; resoling through the export desk"],
+    ],
     swatches: ["#3B251E", "#8E431E"],
-    stock: { label: "Ready For Dispatch" },
     addedOrder: 2,
   },
   {
     id: "edinburgh-field-set",
     category: "canine",
-    collection: "Canine Collection",
+    collection: "Canine Field",
     tag: "Includes Lead",
-    name: "Edinburgh Field Harness & Leash",
-    description:
-      "Heavy gauge waxed harness matched with a 6ft tracking lead. Personalized with complimentary hot-foil brass debossing.",
+    name: "Edinburgh Field Set",
+    description: "Waxed saddle harness paired with matching 6ft lead and debossed brass hardware.",
     priceUsd: 195,
     priceGbp: 160,
     image: `${IMG}AB6AXuDOAeIAzbBXmp5WmhhvdfzrdEOPYjVdgmaHicQqlRik7lPiKO1nuiz0gY9RVv2Fr4q7crgI8CKCpB41AtqzHGhFRu9nAvhdzmeXTrlDcJ7vRql3i0lY9uT15EQo4RXu8lwSKjhxkrq6yGXOTEKf9u_8kZ-4El0FKJZdrkPez_gm4NPLAJQXzYeCHqMsfurmfkmC4lT9i3-gmUrt09ZEt3_r27JZXzYN36J1Yoa00GCNPxpjuEYY_uZq`,
     imageAlt: "Edinburgh Field harness and matching six-foot lead in chestnut cognac leather on a dark wood table",
+    stock: "Complete Set",
     material: "Waxed Bridle Leather",
+    specs: [
+      ["Leather", "Waxed bridle leather, hand-edged and burnished"],
+      ["In the Set", "Saddle harness with matching 6ft lead"],
+      ["Hardware", "Debossed solid brass"],
+      ["Care", "Wipe after wet walks; condition with beeswax balm monthly"],
+    ],
     swatches: ["#8E431E", "#5E583A"],
-    stock: { label: "Full Ensemble", icon: "workspace_premium" },
     addedOrder: 7,
   },
   {
     id: "heritage-moto",
     category: "jackets",
-    collection: "Bespoke Tailoring",
+    collection: "Outerwear",
     tag: "1.4mm Cowhide",
-    name: "The Heritage Moto Leather Jacket",
-    description: "Diamond quilted articulated shoulders, reinforced kidney panel, and zippered gusset sleeves.",
+    name: "The Heritage Moto Jacket",
+    description: "Diamond quilted articulated shoulders, reinforced kidney panel, and zippered gussets.",
     priceUsd: 890,
     priceGbp: 720,
     image: `${IMG}AB6AXuCW0wBuAM5e4hXtcjeg52khrw9L1Cv_0H0lMPv0X_KIXwJ5CkF_XdRLd4UrKSfrKSjXxLb3jtHIEhG6E8yrY_p90RZOaDw1NWpYo0qKDOir9oAOIAvR7-rgv1koNkSnQbqrY8jPI_8mNn6prbRGXPvL8MQIiW0AbWXdrzX-_C4iyOl8_w-QYaO1YJC7Nr1d8-DVKXXMOtBRBjRNDmMUlL6omV6vrk4FjuzIesItUefzoM7Eydfzlsc1`,
     imageAlt: "Heritage Moto jacket in oiled midnight black cowhide with quilted shoulders and brass asymmetric zip",
+    stock: "Limited Batch",
     material: "Oiled Cowhide",
+    specs: [
+      ["Shell", "1.4mm oiled cowhide"],
+      ["Construction", "Diamond-quilted articulated shoulders, reinforced kidney panel"],
+      ["Details", "Zippered gussets"],
+      ["Fit", "Limited batch; size confirmed by the export desk before cutting"],
+    ],
     swatches: ["#1C1A19", "#3B251E"],
-    badge: { label: "Limited Batch • 8 Left", className: "bg-secondary text-on-secondary" },
     commission: true,
     addedOrder: 5,
   },
   {
     id: "balmoral-oxford",
     category: "shoes",
-    collection: "Footwear Atelier",
+    collection: "Footwear",
     tag: "Museum Calf",
-    name: "The Balmoral Oxford Shoe",
-    description:
-      "Closed-lacing silhouette crafted from marbled museum calf leather with beveled fiddleback waist sole.",
+    name: "The Balmoral Oxford",
+    description: "Marbled museum calfskin with closed lacing and beveled fiddleback waist sole.",
     priceUsd: 450,
     priceGbp: 365,
     image: `${IMG}AB6AXuCymMsIn49G2EgV9k-NBxgA6AOm_VG7D4SyQ_Cfja097csR5z3cnXhUp9Z6n82-62x3jDDZLWbRlcSQl01FQpGASohCvVTZKinuWxF7izktPYJYUYFPHQpbYxMjUX_H7n1EIpoR5oEmQxu0YUzz4Uleh63yBW9-FA61DnrFpE8zWBzhIUvPdCMDOJzw0qjYtSufO5uKmCjFx9jlNYDuX2wE61SyXE2Kyx9T0zgD80GGesIEay-lRTlA`,
     imageAlt: "Balmoral Oxford shoe in hand-buffed museum calf with brogue perforations in a classic study",
+    stock: "In Stock",
     material: "Museum Calf",
+    specs: [
+      ["Upper", "Marbled museum calfskin"],
+      ["Lacing", "Closed Balmoral lacing"],
+      ["Sole", "Leather sole with bevelled fiddleback waist"],
+      ["Care", "Wax polish monthly; rest on cedar shoe trees"],
+    ],
     swatches: ["#8E431E", "#1C1A19"],
-    stock: { label: "Ready For Dispatch" },
     addedOrder: 4,
   },
   {
     id: "city-minimalist",
     category: "canine",
-    collection: "Canine Collection",
-    tag: "Featherweight",
+    collection: "Canine Field",
+    tag: "Lightweight",
     name: "The City Minimalist Harness",
-    description:
-      "Streamlined silhouette for urban promenades with neoprene-backed leather padding and quick-release hardware.",
+    description: "Clean streamlined cut with soft leather lining and quick-release hardware.",
     priceUsd: 140,
     priceGbp: 110,
     image: `${IMG}AB6AXuA86ul4TctVM8KJEI6POmcqXr-M1Almb26foSJMFn3wychq6ZpL1qrNuEmKWYNmoMQX2A2feChcf6grQixW9LzhAOaWBXNuNmtROTWN_s2q9mo0c0tGG3KMmN7_IzyIV5MoxRbZP7OAEkYAp_PqOvCnayKeXhqvvAJDIoQHsC64ZTWPQehdhbIihJwPmj_au0B56VsQ3zXVUxxoge8s18ORZbo5qUreD8AJVcXx-Uv35ksBQ-Em8evv`,
     imageAlt: "City Minimalist dog harness in olive tan leather with polished nickel hardware on natural linen",
+    stock: "Ready for Dispatch",
     material: "Olive Tan Leather",
+    specs: [
+      ["Leather", "Olive tan leather with soft leather lining"],
+      ["Cut", "Clean, streamlined city harness"],
+      ["Hardware", "Quick-release buckle"],
+      ["Care", "Wipe clean; condition with beeswax balm monthly"],
+    ],
     swatches: ["#5E583A", "#1C1A19"],
-    stock: { label: "In Stock" },
     addedOrder: 1,
   },
 ];
@@ -185,13 +421,13 @@ export const PRODUCTS: Product[] = [
 export type Teaser = {
   id: string;
   stage: string;
-  overlayTitle: string;
   collection: string;
   tag: string;
   name: string;
   description: string;
-  batch: string;
-  estimate: string;
+  estUsd: number;
+  estGbp: number;
+  status: string;
   image: string;
   imageAlt: string;
 };
@@ -199,43 +435,40 @@ export type Teaser = {
 export const TEASERS: Teaser[] = [
   {
     id: "glen-coe-duffle",
-    stage: "Autumn Release",
-    overlayTitle: "The Glen Coe Weekender Duffle",
+    stage: "Autumn Batch • 30 Units",
     collection: "Travel & Field",
-    tag: "Wear-Testing Stage",
+    tag: "2.2mm Pull-Up",
     name: "The Glen Coe Duffle",
-    description:
-      "Built from thick 2.2mm pull-up leather, lined with waxed cotton canvas. Includes brass padlock and monogram tag.",
-    batch: "Target Batch: 30 Units",
-    estimate: "Est. $720 / £580",
+    description: "Waxed Scottish cotton lining with solid brass padlock and monogram tag.",
+    estUsd: 720,
+    estGbp: 580,
+    status: "Bench Finalization",
     image: `${IMG}AB6AXuDIxBtvH9EkGPSR0WEtduKz9lXjzjibZm7u19F7byIZGw3p8JtcQalybfTw895e8gy9y6ESAJR6nu1ZULhBMIVlChDy6kJHg3SGidN8rfAqND0Agp8PA_NbG0Pk7tf3JFKYb6psjt2u_kaNjQiP36AbPZqZcEWRVQ78PNZAKdq2GDMvBlcrLEx2XjGxjL7xlQyCpgQCatcUTmJnU0uL_B3Ch2dqrfhmLYGwpWFQFANeVRpweoXcFDWt`,
     imageAlt: "Glen Coe Weekender Duffle in heavy leather with cast brass hardware",
   },
   {
     id: "bridle-belts",
-    stage: "Finishing Phase",
-    overlayTitle: "Hand-Burnished Bridle Belts",
-    collection: "Atelier Accessories",
-    tag: "Burnishing Bench",
-    name: "Hand-Burnished Bridle Belts",
-    description:
-      "Cut from heavy English oak-bark tanned bridle butts, hand-beveled and burnished with natural organic beeswax.",
-    batch: "Target Batch: 50 Units",
-    estimate: "Est. $180 / £145",
+    stage: "Burnishing Phase",
+    collection: "Accessories",
+    tag: "English Oak Bark",
+    name: "Oak-Bark Bridle Belts",
+    description: "Hand-beveled edges burnished with organic beeswax and sand-cast brass hardware.",
+    estUsd: 180,
+    estGbp: 145,
+    status: "50 Available",
     image: `${IMG}AB6AXuDp4tCO_dd74PzibM3KKCZ0DV9k2NZRJ4DKoZUZbh6AF-OcPiWevFsdACAQ-6thdnd9sv_sbuOl_Dbj8X6u2TOtTJwSAFKGOGBhOtbw5hS1QxohnMML0ja0EglrcC3xDs9IFc19fskJnBytelB5VvNv4Bc8kMd6undec4IVNTXBLDiFBQwImI1O2ANNzOA_kl-HAE9a8ZZnc6c1xo-YN3jGPiY7z-TSvPLtb0nWXe1zsSi7G96faqPs`,
     imageAlt: "Rolled leather belts with sand-cast brass buckles on an antique workbench",
   },
   {
     id: "valet-folio",
-    stage: "Prototyping",
-    overlayTitle: "The Artisan Valet & Tech Folio",
-    collection: "Office & Everyday",
-    tag: "Pattern Finalization",
-    name: "The Artisan Valet & Tech Folio",
-    description:
-      'Engineered to house 14" tablets, fountain pens, and passports with alcantara microfiber protective lining.',
-    batch: "Target Batch: 40 Units",
-    estimate: "Est. $260 / £210",
+    stage: "Pattern Stage",
+    collection: "Everyday Goods",
+    tag: "Alcantara Lining",
+    name: "The Valet & Tech Folio",
+    description: 'Holds up to 14" tablets, fountain pens, and passports with microfiber protection.',
+    estUsd: 260,
+    estGbp: 210,
+    status: "40 Available",
     image: `${IMG}AB6AXuCNQYq7IFe41Oj_nNRmUyjqMF9aTqV6bGL9lleBj6PH5N_vwMDWyQxHAvZHXTi0MdR-2U502QLVkJd1fe3x7ElnFOxwppmp-XJlxuipgb5isHZd7VfJ0ZZhNBrsuViLWlINAIWYAVWSIHYQaSAOHQm2EyTwzWcekZcQ_pfK4d0UWum7qj1yHQ3YuZKlpT6k_YzpBTKF4Cw-IXixYx_1sdlf1PFrQ4jOiWuANZRYS4Aq6E21pnVK1Btk`,
     imageAlt: "Zip-around leather tech folio and matching valet tray on an oak desk",
   },
@@ -252,38 +485,71 @@ export type CartItemInput = {
   priceUsd: number;
   priceGbp: number;
   material: string;
-  badge?: { label: string; tone: "primary" | "tertiary" };
   details: CartDetail[];
+  blurb?: string;
   editLabel?: { label: string; icon: string };
-  addOn?: { title: string; blurb: string };
 };
 
 export type CartItem = CartItemInput & { key: string; qty: number };
 
+/** [min, max] business days. */
+export type DayRange = [number, number];
+
+/** Islamabad bench time before dispatch, by productId. Anything unlisted ships from stock. */
+const MAKE_DAYS: Record<string, DayRange> = {
+  "edinburgh-field-set": [2, 3],
+  "highlands-harness": [5, 7],
+  "highlands-suite": [5, 7],
+  "heritage-moto": [10, 14],
+  "atelier-aviator": [14, 18],
+};
+const STOCK_DAYS: DayRange = [1, 2];
+
+/** DHL Express air from Islamabad, duties pre-paid. */
+export const TRANSIT_DAYS = {
+  uk: [3, 5],
+  scot: [4, 6],
+  eu: [4, 6],
+  us: [4, 6],
+} satisfies Record<string, DayRange>;
+
+export function makeDays(productId: string): DayRange {
+  return MAKE_DAYS[productId] ?? STOCK_DAYS;
+}
+
+/** Bench time for a whole order: it ships together once the slowest piece is finished. */
+export function orderMakeDays(productIds: string[]): DayRange {
+  return productIds.map(makeDays).reduce<DayRange>((a, b) => [Math.max(a[0], b[0]), Math.max(a[1], b[1])], STOCK_DAYS);
+}
+
+export function addDays(a: DayRange, b: DayRange): DayRange {
+  return [a[0] + b[0], a[1] + b[1]];
+}
+
+export function formatDays([min, max]: DayRange) {
+  return min === max ? `${min}` : `${min}–${max}`;
+}
+
 export const BALM: CartItemInput = {
   productId: "highlands-balm",
   name: "Highlands Leather Protection Balm & Beeswax Bar",
-  collection: "Atelier Add-On",
-  image: `${IMG}AB6AXuA7ZymDtFca5ePXiJ3HDzNNPY65GVT_9jZr8QtcrmTvlIU84i5SoJgzkKmccWX-Jio2BSvRZolH8I7aJ7miBYXIFOToTyG0ke1TM8OHBM5RD4XFAz1jBvmJU26EjbFtApakkP9zvT_yQQisP5ggCEDnk__pMDpSkvLhjZcy6BPgsQ-rtvGU2mFxDDei_PBHenv4Gu-JRXWBnWN_aBXJW7lVYiYYeiJVLWzZ3eXLRSPRX-obFwsJqF1I`,
-  imageAlt: "Tin of organic leather balm and beeswax conditioning bar on linen with Scottish heather",
+  collection: "Edinburgh Apothecary Pairing",
+  image: `${IMG}AB6AXuBpnQumKhAhjRGUeO2wuqdFv1G3jXJnTjSmNnxieJJgWhHkd4A5tGmhJJ9oIulevA5mgCN52Lcj0s8pVfxs33ZhnTYCJSiwqRn1lX0YZDM4N4JK7X-a3DAJqF2RBLsx0YXMWmP9PSaaEwdxADhRCJFGQR_zLii802yqwTSMLYmnV-w9R2jMxqlmS-xDA0p26-MZHtPZG5H6_9T1HICOipsisJa4HLJn7l_yDiBcygvtwwCoCAglZbfn`,
+  imageAlt: "Glass jar of organic Scottish beeswax and lanolin leather protection balm with a wooden spatula",
   priceUsd: 24,
   priceGbp: 20,
   material: "Conditioning Balm",
   details: [],
-  addOn: {
-    title: "Complementary Pairing",
-    blurb: "Formulated with natural lanolin and cold-pressed jojoba for Scottish wet climates.",
-  },
+  blurb: "Organic Scottish beeswax, cold-pressed neatsfoot oil, and highland pine resin. 120ml poured stoneware vessel.",
 };
 
-export const RECOMMENDED: (CartItemInput & { caption: string })[] = [
+export const RECOMMENDED: CartItemInput[] = [
   {
     productId: "brass-shoehorn",
     name: "Solid Cast Brass Shoehorn",
-    caption: "With saddle lanyard",
     collection: "Atelier Accessories",
-    image: `${IMG}AB6AXuDH9_Gv3_qzICQrBopZSFz6OZDfzRg026QMN42qRcPwjSx_c0_W0JwCgJt-7s6rNd0haLATvSBCLQdE4imSxtpfG2IovXZX0hqxtS55s-Rw1cGww6Mj_qdLrvcE4-bsQGcD0LEaL7CeQA8MXwGnJi6gJSK5vpzwyMqELdHO3FP5P0ystazI1WQb0pHPoBOmxUKHCL16RNFSjRbRXyvb6zkiNi9XBKp3tVkdiYiu2CcAAPm2xj5Pwim8`,
-    imageAlt: "Brass shoehorn with debossed leather lanyard",
+    image: `${IMG}AB6AXuDqEDjyALtar-TeTGH5Sf1tC-x2GRxxDq-a-BuOykBJVv7a4t8tlj6xC4ZyZL2aafPU-9yk9VNQaO3JruUslZz9VnchfHXryJnwVpxxxM002lAMUHmYAFu49trFL5m53fiBiKyiYebXpSejRwUVFfC7cz7hZZGHAFhqs4kprVHa6JUnkouxR8HbqCHL_JtxpvwTxMtc8XNlhHV-JhkpiFKFdVV3ouMoiHUaeoukQycWIj7s6JSksRkU`,
+    imageAlt: "Solid hand-cast heavy brass shoehorn engraved with the Vale & Rawat hallmark",
     priceUsd: 38,
     priceGbp: 30,
     material: "Sand-Cast Brass",
@@ -291,13 +557,12 @@ export const RECOMMENDED: (CartItemInput & { caption: string })[] = [
   },
   {
     productId: "highland-lead",
-    name: "The Highland 6ft Walking Lead",
-    caption: "Matching Cognac Tan",
+    name: "Highland 6ft Walking Lead",
     collection: "The Canine Collection",
-    image: `${IMG}AB6AXuB-Lvdhph_U9B6gJv7r7bbTBGlK3LWTP2yxl1M2curqAMqCLoMHMCeZOxz2gdKF-2lAGPe2uV3_RoWYd45ZMOpIDV9sEXB5MTQYpcVeLIgkzlgZ81xl18I3JPaO5QNA1UDJJM52mLdBxwPGns_mpHzb1BQ3jzdJnhcmV-wn4YFR8n247Sa-7OdDWrH1bOI7fMUqtEjMkcXJM_kMYHw8l6H6ZEB67ZyUNc-qrUzttITJXypkTS5XEt8B`,
-    imageAlt: "Vegetable tanned bridle leather dog lead with antique brass clasp",
-    priceUsd: 78,
-    priceGbp: 62,
+    image: `${IMG}AB6AXuAxk5A36q2fRdvzT5L-HTMjn2oYQvsa31vqc2PSK75TM_ZiW2KzBXp1YvtZAWL7axXC2U5wowSjgll4QL9UYWOSSHe4NsBUZka8fVHW3b_v23YZjotRJcyOEw9iEelwqmjUwi4_y7XSKhWVS4NQqBRWQ6Wxz6hWD8mYzJgr7MrK24fBryvwroogaSHsWqfbxJHmuakJh7RVYl_E5EkikGDTaVeKUZ_uhY4nTJVYXYjUnwML4BukfnGH`,
+    imageAlt: "Braided bridle leather six-foot dog walking lead with heavy brass trigger clasp coiled on stone",
+    priceUsd: 85,
+    priceGbp: 70,
     material: "Bridle Leather",
     details: [
       { label: "Color", value: "Cognac Tan" },
@@ -313,39 +578,36 @@ export const SEED_CART: CartItem[] = [
     productId: "highlands-harness",
     name: "The Highlands Ergonomic Canine Leather Harness",
     collection: "The Canine Collection",
-    image: `${IMG}AB6AXuBp1z6WpnL0XxNmeCsKiOw_PGlIj9NJaGcOqHzAKPOmxpJdpEevovI0F9CrwzYzf5hyTPX4zLsbxho1ffzsARUmq6Y1IGFG3k-M0J87vg3S8sPM7I6Y55JCW2vpZhiLkhRT6vrTodQfPSg7BuiKhVeWMsdz_N2Xo334sMq3UWRlPrHeL44-ccm8Xkp0aXsbrK4DC8C1_SbuF2hPcjMP7V30MDUfvn6WbYR0QaasJ9oPfhSS1E-J9opM`,
-    imageAlt: "Cognac tan leather canine harness with brass hardware and gold foil monogram BARNABY",
+    image: `${IMG}AB6AXuBdXU0oslp1QbLd8nZI5LA_8qJwPkdLk0UM4nHllE873Ej7DSn6UiFzq29xQYNX8060YLhhwkcavT5CrKX2tr5GdB0EUAJX2OS7s6RDLN_KH_JIBntqS4-soZZcU8bHAycE8YIpNnQqnl4nmQ9feLwO_uLqWwccB8zr2AL4LHhf7B24LbynPn8PRb792dphvSs7-JSsD6wodoOgOaQDqAqlZB05WHHzI9t0QtMxiIKU3huUEDvCuJDI`,
+    imageAlt: "Cognac tan hand-stitched bridle leather dog harness with brass hardware on a travertine workbench",
     priceUsd: 165,
     priceGbp: 135,
     material: "Tuscan Saddle Hide",
-    badge: { label: "Personalized", tone: "primary" },
     details: [
-      { label: "Color", value: "Cognac Tan" },
-      { label: "Size", value: 'Medium (Girth 22"-28")' },
-      { label: "Hardware", value: "Burnished Solid Brass" },
-      { label: "Debossing", value: "(Gold Foil)", highlight: '"BARNABY"' },
+      { label: "Harness Shade", value: "Cognac Tan" },
+      { label: "Dimension", value: "Medium (20-28 in)" },
+      { label: "Hardware", value: "Brushed Solid Brass" },
+      { label: "Blind Deboss", value: "", highlight: "BARNABY" },
     ],
-    editLabel: { label: "Edit Monogram", icon: "edit_note" },
+    editLabel: { label: "Edit Monogram", icon: "edit" },
   },
   {
     key: "seed-derby",
     qty: 1,
     productId: "kensington-derby",
     name: "The Kensington Derby Shoe",
-    collection: "Artisanal Footwear",
-    image: `${IMG}AB6AXuBZ170T-IQT3gsYKW8Y863cIyfC-Yao8TFO1kcbrwh6bCr9F0phhBfX2uMQ0cX1YxHBlJG_ghBckJ33MsgQUdg4QTYAayKWTqTSmyY3FdSyHH83V-BpPP1bA1hbGnQH_c_fjj1EEUebPgJUJP8JB_zSNt1BwwXEwa11t3FmQQaNl0gprfHaKuC9Cnk7KPU9Qe6D41qv7rNA0kG6WoCbVl9ZUO49bs7XInzZ2b7CD_tm8I8d2Tb9O93j`,
-    imageAlt: "Chestnut brown leather derby shoes on an aged oak table",
+    collection: "Mayfair Footwear Edition",
+    image: `${IMG}AB6AXuBrkPgu9lwwZsv5ia8QOYth2exUpj8CKX3wqN7tpglE48PZopRAJTym_T2rQFLbLFIAphbMuH3JkYeV_5Z694qDjuGKsbYMX6xEIIscX0JgpHJt-JUdDgDzr5O1T54uMYj6TlJLxjGwY69VY_bkqXrOUUO7sYH6HmWMXpT4J_Ai8BeSLelTehGZi14M2hN2EI9i5gQTgF-hs4vItbwTo4S5v6_klniRcRJwxU4FiX4mgW81s1pe-kch`,
+    imageAlt: "Hand-burnished deep chestnut derby shoes in vegetable tanned calfskin on an alabaster and oak plinth",
     priceUsd: 420,
     priceGbp: 340,
     material: "Tuscan Calfskin",
-    badge: { label: "Goodyear Welted", tone: "tertiary" },
     details: [
-      { label: "Color", value: "Hand-Burnished Chestnut" },
-      { label: "Size", value: "43 EU / 10 US / 9.5 UK" },
-      { label: "Sole", value: "Leather Channel Welt" },
-      { label: "Last", value: "British Almond Toe No. 04" },
+      { label: "Hide Burnish", value: "Chestnut Calfskin" },
+      { label: "Bespoke Size", value: "43 EU / 10 US" },
+      { label: "Welting", value: "Hand-Channeled Goodyear" },
+      { label: "Shoe Trees", value: "Solid Aromatic Cedar" },
     ],
-    editLabel: { label: "Adjust Fit Last", icon: "tune" },
   },
   { ...BALM, key: "seed-balm", qty: 1 },
 ];
