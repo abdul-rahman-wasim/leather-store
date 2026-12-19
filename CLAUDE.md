@@ -1,6 +1,6 @@
 @AGENTS.md
 
-# Vale & Rawat — leather store
+# Chamra House — leather store
 
 Next.js 16 (App Router) + React 19 + Tailwind v4 + TypeScript. No backend; static catalog data, client-side cart. Forms (RFQ, lookbook, invoice) email the export desk via EmailJS (browser SDK) behind reCAPTCHA v2, all through ONE shared template (Free plan allows 2) — env keys in `.env.example`, copy to `.env.local`.
 
@@ -42,7 +42,7 @@ src/
 - Styling: Tailwind utilities with theme tokens from `globals.css` (`bg-surface`, `text-on-surface`, `text-primary`, `font-headline-lg text-headline-lg`, ...). No raw hex colors, no CSS modules. New tokens go in `@theme`.
 - Icons: `<Icon name="material_symbol_name" />`, never inline SVG. The icon font is subset: add every new name to `ICON_NAMES` in `src/lib/icons.ts`, or it renders as plain text.
 - Images: plain `<img>` with descriptive `alt` (remote host not configured for `next/image`). Below the fold: `loading="lazy" decoding="async"`; the page's main/LCP image: `fetchPriority="high"`; thumbnails: `src={sized(url, px)}`.
-- Each non-home page exports `metadata` / `generateMetadata` with a `title` (layout applies `%s | Vale & Rawat`). New routes go in `sitemap.ts`; product pages add `openGraph.images` + Product JSON-LD (no `aggregateRating` until reviews are real).
+- Each non-home page exports `metadata` / `generateMetadata` with a `title` (layout applies `%s | Chamra House`). New routes go in `sitemap.ts`; product pages add `openGraph.images` + Product JSON-LD (no `aggregateRating` until reviews are real).
 - Responsive: header rows are fixed height (32px strip + 80px bar = `pt-28` in layout, `top-28` for sticky bars) — never let them wrap; trim or hide copy per breakpoint instead. Dense layouts (spec cards, forms, sidebars, 4-up grids) go multi-column at `xl`, not `lg`. Chips, badges and buttons get `whitespace-nowrap`; label/value rows get `shrink-0` labels.
 - Run `npm run lint` and `npm run build` before committing.
 
