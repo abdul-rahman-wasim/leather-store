@@ -33,7 +33,7 @@ function DeskAvatar({ size = "w-8 h-8 text-[10px]" }: { size?: string }) {
     <div
       className={`${size} rounded-full bg-primary-container text-secondary-container shrink-0 flex items-center justify-center font-headline font-semibold border border-gold/50 mt-1 shadow-sm`}
     >
-      VR
+      CH
     </div>
   );
 }

@@ -13,7 +13,7 @@ type StoreState = {
 };
 
 const STORAGE_KEY = "velluto-hide-store-v1";
-const INITIAL: StoreState = { cart: SEED_CART, region: "us", wishlist: [], rfq: ["VR-204"], rfqNotes: "" };
+const INITIAL: StoreState = { cart: SEED_CART, region: "us", wishlist: [], rfq: ["CH-204"], rfqNotes: "" };
 
 let state = INITIAL;
 let loaded = false;

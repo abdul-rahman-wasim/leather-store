@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { Icon } from "@/components/Icon";
 import { AtelierTeasers } from "@/components/shop/AtelierTeasers";
 import { ShopCatalog, type ShopFilter } from "@/components/shop/ShopCatalog";
-import { CATEGORY_LABELS, IMG, SHOP_FILTERS } from "@/lib/catalog";
+import { BRAND, CATEGORY_LABELS, IMG, SHOP_FILTERS } from "@/lib/catalog";
 
 
 export const dynamicParams = false;
@@ -44,7 +44,7 @@ export default async function ShopPage(props: PageProps<"/shop/[[...category]]">
               Formed by patient hands, never stamped in haste.
             </h2>
             <p className="font-body-md text-body-md text-on-surface-variant leading-relaxed">
-              Every hide selected by Vale &amp; Rawat undergoes a sixty-day conditioning period in organic bark
+              Every hide selected by {BRAND} undergoes a sixty-day conditioning period in organic bark
               extracts before being skived and saddle-stitched by hand in our Islamabad workshop.
             </p>
             <div className="grid grid-cols-3 gap-6 pt-4 border-t border-outline-variant/40">
@@ -115,7 +115,7 @@ export default async function ShopPage(props: PageProps<"/shop/[[...category]]">
                 Guaranteed DDP Delivery
               </p>
               <p className="font-body-sm text-body-sm text-on-surface-variant">
-                All customs duties, tariffs, and shipping insurance are pre-paid by Vale &amp; Rawat.
+                All customs duties, tariffs, and shipping insurance are pre-paid by {BRAND}.
               </p>
             </div>
           </div>

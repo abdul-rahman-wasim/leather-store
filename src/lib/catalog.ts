@@ -6,16 +6,16 @@ export const IMG = "https://lh3.googleusercontent.com/aida-public/";
 /** Ask the image host for a narrower rendition (its `=w<px>` suffix); use for thumbnails. */
 export const sized = (url: string, width: number) => (url.startsWith(IMG) ? `${url}=w${width}` : url);
 
-export const LOGO_SRC = "/vale-rawat-logo.svg";
+export const LOGO_SRC = "/logo.svg";
 
-export const BRAND = "Vale & Rawat";
+export const BRAND = "Chamra House";
 
 /** Islamabad export office contact points */
 export const TRADE_DESK = {
   phone: "+92 (51) 844-7900",
   tel: "tel:+92518447900",
   whatsapp: "https://wa.me/92518447900",
-  email: "export@valerawat.com",
+  email: "export@chamrahouse.com",
   address: "Plot 144, Sector I-9/2, Industrial Estate, Islamabad, 44000, Pakistan",
 };
 
@@ -77,7 +77,7 @@ export type ContractArticle = {
 /** OEM / private-label contract lines offered to trade buyers */
 export const CONTRACT_ARTICLES: ContractArticle[] = [
   {
-    code: "VR-101",
+    code: "CH-101",
     name: "Goodyear Welted Boots & Derbys",
     division: "Footwear Division",
     description:
@@ -95,7 +95,7 @@ export const CONTRACT_ARTICLES: ContractArticle[] = [
     sample: "Footwear Hides",
   },
   {
-    code: "VR-204",
+    code: "CH-204",
     name: "Canine Ergonomic Y-Harness",
     division: "K-9 & Tack",
     description:
@@ -113,7 +113,7 @@ export const CONTRACT_ARTICLES: ContractArticle[] = [
     sample: "Bridle Leather & Hardware",
   },
   {
-    code: "VR-308",
+    code: "CH-308",
     name: "Outerwear Aviator & Café Racer",
     division: "Garments",
     description:
@@ -131,7 +131,7 @@ export const CONTRACT_ARTICLES: ContractArticle[] = [
     sample: "Lambskin & Lining Swatches",
   },
   {
-    code: "VR-412",
+    code: "CH-412",
     name: "Belts & Horology Watch Straps",
     division: "Small Goods",
     description:
@@ -149,7 +149,7 @@ export const CONTRACT_ARTICLES: ContractArticle[] = [
     sample: "Bridle Leather Straps",
   },
   {
-    code: "VR-515",
+    code: "CH-515",
     name: "Waxed Canvas & Saddle Duffles",
     division: "Luggage",
     description:
@@ -167,7 +167,7 @@ export const CONTRACT_ARTICLES: ContractArticle[] = [
     sample: "Waxed Canvas & Hides",
   },
   {
-    code: "VR-620",
+    code: "CH-620",
     name: "Sand-Cast Brass Saddlery Hardware",
     division: "Foundry",
     description:
@@ -549,7 +549,7 @@ export const RECOMMENDED: CartItemInput[] = [
     name: "Solid Cast Brass Shoehorn",
     collection: "Atelier Accessories",
     image: `${IMG}AB6AXuDqEDjyALtar-TeTGH5Sf1tC-x2GRxxDq-a-BuOykBJVv7a4t8tlj6xC4ZyZL2aafPU-9yk9VNQaO3JruUslZz9VnchfHXryJnwVpxxxM002lAMUHmYAFu49trFL5m53fiBiKyiYebXpSejRwUVFfC7cz7hZZGHAFhqs4kprVHa6JUnkouxR8HbqCHL_JtxpvwTxMtc8XNlhHV-JhkpiFKFdVV3ouMoiHUaeoukQycWIj7s6JSksRkU`,
-    imageAlt: "Solid hand-cast heavy brass shoehorn engraved with the Vale & Rawat hallmark",
+    imageAlt: `Solid hand-cast heavy brass shoehorn engraved with the ${BRAND} hallmark`,
     priceUsd: 38,
     priceGbp: 30,
     material: "Sand-Cast Brass",

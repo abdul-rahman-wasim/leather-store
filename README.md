@@ -1,6 +1,6 @@
-# Vale & Rawat — Leather Store
+# Chamra House — Leather Store
 
-Storefront for **Vale & Rawat**, a leather atelier and contract manufacturer in Islamabad, Pakistan. The site does two jobs:
+Storefront for **Chamra House**, a leather atelier and contract manufacturer in Islamabad, Pakistan. The site does two jobs:
 
 - **B2B contract manufacturing**: OEM and private-label articles with MOQs, an indicative quote estimator, an RFQ portal and a batch tracker.
 - **Retail shop**: hand-welted shoes, canine harnesses and leads, and leather jackets, with a client-side cart and an invoice request.
@@ -93,6 +93,7 @@ src/
 - **Placeholder figures:** contract pricing, customisation costs and volume discounts in `catalog.ts` are marked `PLACEHOLDER`. Replace them with real factory pricing before launch.
 - **Delivery estimates** are bench time (`makeDays`) plus `TRANSIT_DAYS`. Change them in `catalog.ts`, never in components.
 - **New icons:** add the Material Symbol name to `ICON_NAMES` in `src/lib/icons.ts`, or it renders as plain text.
+- **Brand name:** `BRAND` and `LOGO_SRC` in `catalog.ts` (logo: `public/logo.svg`), and the default domain in `src/lib/site.ts`.
 - **Brand story:** everything is made in and shipped from the Islamabad factory. Use UK/EU place names only for destinations, customers or product style names.
 
 Full coding conventions (styling tokens, images, metadata, responsive rules) are in [CLAUDE.md](CLAUDE.md).
