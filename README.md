@@ -1,36 +1,108 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Vale & Rawat — Leather Store
 
-## Getting Started
+Storefront for **Vale & Rawat**, a leather atelier and contract manufacturer in Islamabad, Pakistan. The site does two jobs:
 
-First, run the development server:
+- **B2B contract manufacturing**: OEM and private-label articles with MOQs, an indicative quote estimator, an RFQ portal and a batch tracker.
+- **Retail shop**: hand-welted shoes, canine harnesses and leads, and leather jackets, with a client-side cart and an invoice request.
+
+There is no backend. Catalog data is static, the cart lives in `localStorage`, and every form (RFQ, lookbook request, invoice request) emails the export desk through EmailJS behind reCAPTCHA v2. No payments are taken online: the desk replies with an invoice and a payment link.
+
+## Tech stack
+
+- [Next.js 16](https://nextjs.org) (App Router, statically generated) with React 19
+- TypeScript
+- Tailwind CSS v4 (design tokens in `src/app/globals.css`)
+- [EmailJS](https://www.emailjs.com) browser SDK and Google reCAPTCHA v2
+- Material Symbols icon font (subset to the icons actually used)
+
+## Getting started
+
+Requirements: Node.js 20+ and npm.
 
 ```bash
+npm install
+cp .env.example .env.local   # then fill in the keys, see below
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Environment variables
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+All keys are public: they end up in the browser bundle. `.env.example` explains each one.
 
-## Learn More
+| Variable | Purpose |
+| --- | --- |
+| `NEXT_PUBLIC_SITE_URL` | Production origin, no trailing slash. Used for Open Graph images, `sitemap.xml`, `robots.txt` and structured data. |
+| `NEXT_PUBLIC_EMAILJS_SERVICE_ID` | EmailJS service. |
+| `NEXT_PUBLIC_EMAILJS_TEMPLATE_ID` | The one shared EmailJS template that every form uses (the free plan allows 2). |
+| `NEXT_PUBLIC_EMAILJS_PUBLIC_KEY` | EmailJS public key. |
+| `NEXT_PUBLIC_RECAPTCHA_SITE_KEY` | reCAPTCHA v2 checkbox site key. Add `localhost` and the production domain to the key's domains. |
 
-To learn more about Next.js, take a look at the following resources:
+**EmailJS template setup:**
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- Variables: `{{form}}`, `{{subject}}`, `{{name}}`, `{{reply_to}}`, `{{message}}`.
+- Subject: `[{{form}}] {{subject}}`. Reply To: `{{reply_to}}`.
+- Body: `<div style="white-space: pre-line">{{message}}</div>`, which keeps the line breaks.
+- In the template settings, turn on reCAPTCHA V2 verification and paste in the reCAPTCHA secret key.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Without these keys the site still runs, but the forms can't send.
 
-## Deploy on Vercel
+## Scripts
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Start the dev server |
+| `npm run build` | Production build (static generation) |
+| `npm run start` | Serve the production build |
+| `npm run lint` | Run ESLint |
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Run `npm run lint` and `npm run build` before every commit.
+
+## Pages
+
+| Route | Page |
+| --- | --- |
+| `/` | Home: hero carousel, factory credentials, contract article catalog, quote estimator, RFQ portal, batch tracker, provenance |
+| `/shop`, `/shop/shoes`, `/shop/canine`, `/shop/jackets`, `/shop/preview` | Shop with category filters |
+| `/products/highlands-ergonomic-harness` | Product page with a harness configurator |
+| `/cart` | Cart, dispatch countdown and invoice request |
+
+Also generated: `sitemap.xml`, `robots.txt`, an Open Graph share image, the favicon and a branded 404 page.
+
+Site-wide: a floating "Islamabad Export Desk" chat with a WhatsApp handoff, an email-gated lookbook request, and toast notifications.
+
+## Project structure
+
+```
+src/
+  app/                 Routes, root layout, globals.css (theme tokens), sitemap/robots/OG image
+  components/          Shared UI (Header, Footer, Icon, Toast, Concierge, Lookbook, WhatsAppLink)
+    home/ shop/ product/ cart/   Feature components, grouped by page
+  lib/
+    catalog.ts         All product and contract data, prices, lead times, quote pricing
+    store.ts           Cart / region / wishlist / RFQ store (useSyncExternalStore + localStorage)
+    site.ts            Site URL, description, JSON-LD helper
+    emailjs.ts         useEmailForm(): sends any form through the shared template
+    icons.ts           Allowed icon names (the font is subset to these)
+```
+
+## Editing content
+
+- **Products and contract articles** live only in `src/lib/catalog.ts`. Each retail product has both `priceUsd` and `priceGbp`.
+- **Placeholder figures:** contract pricing, customisation costs and volume discounts in `catalog.ts` are marked `PLACEHOLDER`. Replace them with real factory pricing before launch.
+- **Delivery estimates** are bench time (`makeDays`) plus `TRANSIT_DAYS`. Change them in `catalog.ts`, never in components.
+- **New icons:** add the Material Symbol name to `ICON_NAMES` in `src/lib/icons.ts`, or it renders as plain text.
+- **Brand story:** everything is made in and shipped from the Islamabad factory. Use UK/EU place names only for destinations, customers or product style names.
+
+Full coding conventions (styling tokens, images, metadata, responsive rules) are in [CLAUDE.md](CLAUDE.md).
+
+## Contributing
+
+1. Branch off the latest `origin/dev` with `feat/<slug>`, `fix/<slug>`, `docs/<slug>` or `chore/<slug>`. Never commit directly to `dev` or `main`.
+2. Write one-line [conventional commits](https://www.conventionalcommits.org), for example `feat: add hero image carousel to home page`.
+3. Push the branch and open a PR into `dev`. Once `dev` is reviewed, it goes to `main` through a PR from `dev`.
+
+## Deployment
+
+The site is fully static and deploys to any Next.js host, such as [Vercel](https://vercel.com). Set the environment variables above in the host's dashboard, with `NEXT_PUBLIC_SITE_URL` as the production domain.
