@@ -8,12 +8,14 @@ import { Icon } from "./Icon";
 import { openLookbook } from "./Lookbook";
 import { WhatsAppLink } from "./WhatsAppLink";
 
+/** `short` is shown at xl, where the full labels would crowd the fixed-height bar. */
 const NAV = [
-  { label: "Contract Articles", href: "/#catalog-section" },
-  { label: "Atelier Audit", href: "/#factory-credentials" },
-  { label: "B2B RFQ Portal", href: "/#rfq-portal" },
-  { label: "Track Commission", href: "/#production-tracker" },
-  { label: "Leather Standards", href: "/#provenance" },
+  { label: "Contract Articles", short: "Articles", href: "/#catalog-section" },
+  { label: "Categories", href: "/categories" },
+  { label: "Workshop & Process", short: "Workshop", href: "/workshop" },
+  { label: "B2B RFQ Portal", short: "RFQ Portal", href: "/#rfq-portal" },
+  { label: "Track Commission", short: "Tracker", href: "/#production-tracker" },
+  { label: "Leather Standards", short: "Standards", href: "/#provenance" },
 ];
 
 export function Header() {
@@ -78,7 +80,14 @@ export function Header() {
         <nav className="hidden xl:flex items-center gap-5 2xl:gap-7 whitespace-nowrap text-[11px] 2xl:text-[12px] uppercase font-semibold tracking-wider 2xl:tracking-widest text-on-surface-variant">
           {NAV.map((item) => (
             <Link key={item.href} href={item.href} className="nav-link hover:text-on-surface transition-colors">
-              {item.label}
+              {item.short ? (
+                <>
+                  <span className="2xl:hidden">{item.short}</span>
+                  <span className="hidden 2xl:inline">{item.label}</span>
+                </>
+              ) : (
+                item.label
+              )}
             </Link>
           ))}
         </nav>
