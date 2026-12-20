@@ -33,15 +33,38 @@ export function whatsappRfqLink(codes: string[]) {
   return whatsappLink(text);
 }
 
-/** Private-label options offered on contract orders. Costs are PLACEHOLDERS (USD) — replace with factory pricing before launch. */
+/**
+ * Private-label branding and packaging options offered on contract orders.
+ * Costs are PLACEHOLDERS (USD) — replace with factory pricing before launch. A setup of 0 means no one-time cost.
+ */
 export const CUSTOMIZATIONS = [
-  { id: "deboss", label: "Blind Deboss / Hot-Foil Brand Monogram", perUnit: 1.5, setup: 120, setupLabel: "brass die" },
-  { id: "brass", label: "Custom Sand-Cast Brass Mold Casting", perUnit: 3, setup: 350, setupLabel: "casting mold" },
-  { id: "label", label: "Custom Woven Neck / Interior Fabric Label", perUnit: 0.6, setup: 80, setupLabel: "loom setup" },
-  { id: "lasts", label: "Bespoke Lasting / Anatomical Wooden Molds", perUnit: 0, setup: 900, setupLabel: "lasts & molds" },
+  { id: "deboss", group: "branding", label: "Blind Deboss / Hot-Foil Brand Monogram", perUnit: 1.5, setup: 120, setupLabel: "brass die" },
+  { id: "brass", group: "branding", label: "Custom Sand-Cast Brass Mold Casting", perUnit: 3, setup: 350, setupLabel: "casting mold" },
+  { id: "label", group: "branding", label: "Custom Woven Neck / Interior Fabric Label", perUnit: 0.6, setup: 80, setupLabel: "loom setup" },
+  { id: "lasts", group: "branding", label: "Bespoke Lasting / Anatomical Wooden Molds", perUnit: 0, setup: 900, setupLabel: "lasts & molds" },
+  { id: "box", group: "packaging", label: "Custom Printed Rigid Gift Box", perUnit: 2.2, setup: 150, setupLabel: "print plates" },
+  { id: "dustbag", group: "packaging", label: "Logo-Printed Cotton Dust Bag", perUnit: 1.1, setup: 60, setupLabel: "screen setup" },
+  { id: "hangtag", group: "packaging", label: "Branded Hangtag & Care Card", perUnit: 0.35, setup: 40, setupLabel: "print setup" },
+  { id: "polybag", group: "packaging", label: "Recycled Poly Bag & Barcode Label", perUnit: 0.15, setup: 0, setupLabel: "" },
 ] as const;
 
 export type CustomizationId = (typeof CUSTOMIZATIONS)[number]["id"];
+export type Customization = (typeof CUSTOMIZATIONS)[number];
+
+export const CUSTOMIZATION_GROUPS = [
+  { id: "branding", label: "Private Label Options" },
+  { id: "packaging", label: "Packaging & Presentation" },
+] as const;
+
+const optionMoney = (n: number) =>
+  `$${n.toLocaleString("en-US", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 })}`;
+
+/** "+$1.50 / unit · $120 brass die", leaving out whichever part is zero. */
+export function customizationCost(c: Customization) {
+  return [c.perUnit ? `+${optionMoney(c.perUnit)} / unit` : "", c.setup ? `${optionMoney(c.setup)} ${c.setupLabel}` : ""]
+    .filter(Boolean)
+    .join(" · ");
+}
 
 /** Volume discount by order size in multiples of MOQ, largest first. PLACEHOLDERS. */
 const VOLUME_TIERS = [

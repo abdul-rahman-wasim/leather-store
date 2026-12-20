@@ -2,11 +2,20 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { CUSTOMIZATIONS, type CustomizationId, type Finish } from "@/lib/catalog";
+import {
+  CUSTOMIZATIONS,
+  CUSTOMIZATION_GROUPS,
+  customizationCost,
+  type CustomizationId,
+  type Finish,
+} from "@/lib/catalog";
 import { actions, useStore } from "@/lib/store";
 import { toast } from "../Toast";
 
-const money = (n: number) => `$${n.toLocaleString("en-US", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 })}`;
+/** On article pages the branding group reads as tooling. */
+const GROUPS = CUSTOMIZATION_GROUPS.map((g) =>
+  g.id === "branding" ? { ...g, label: "Private-Label & Bespoke Tooling" } : g,
+);
 
 function FinishPicker({
   label,
@@ -75,7 +84,8 @@ export function ArticleConfigurator({
   const [metal, setMetal] = useState(hardware[0]?.name ?? "");
   const [chosen, setChosen] = useState<CustomizationId[]>([]);
   const [feedback, setFeedback] = useState("");
-  const options = CUSTOMIZATIONS.filter((c) => privateLabel.includes(c.id));
+  // Branding options are per article; packaging applies to every line.
+  const options = CUSTOMIZATIONS.filter((c) => privateLabel.includes(c.id) || c.group === "packaging");
 
   /** Replace this article's spec line in the RFQ notes (one line per article). */
   const writeNote = (line: string, prefix: string) => {
@@ -114,13 +124,14 @@ export function ArticleConfigurator({
         <FinishPicker label="Hardware Finish" options={hardware} value={metal} onChange={setMetal} cols="grid-cols-2" />
       )}
 
-      {options.length > 0 && (
-        <fieldset>
-          <legend className="block font-label-md text-label-md uppercase text-primary mb-space-sm">
-            Private-Label &amp; Bespoke Tooling
-          </legend>
+      {GROUPS.map((g) => {
+        const group = options.filter((c) => c.group === g.id);
+        if (!group.length) return null;
+        return (
+        <fieldset key={g.id}>
+          <legend className="block font-label-md text-label-md uppercase text-primary mb-space-sm">{g.label}</legend>
           <div className="space-y-2.5">
-            {options.map((c) => (
+            {group.map((c) => (
               <label
                 key={c.id}
                 className="flex items-center justify-between gap-space-md border border-outline-variant bg-surface-container-low px-space-md py-3 cursor-pointer hover:border-primary-container transition-colors"
@@ -137,16 +148,20 @@ export function ArticleConfigurator({
                   <span className="font-body-md text-body-md text-primary">{c.label}</span>
                 </span>
                 <span className="shrink-0 text-right font-label-sm text-label-sm uppercase text-on-surface-variant">
-                  {c.perUnit > 0 && <span className="block whitespace-nowrap">+{money(c.perUnit)} / unit</span>}
-                  <span className="block whitespace-nowrap">
-                    {money(c.setup)} {c.setupLabel}
-                  </span>
+                  {customizationCost(c)
+                    .split(" · ")
+                    .map((part) => (
+                      <span key={part} className="block whitespace-nowrap">
+                        {part}
+                      </span>
+                    ))}
                 </span>
               </label>
             ))}
           </div>
         </fieldset>
-      )}
+        );
+      })}
 
       <div className="flex flex-col gap-space-sm pt-space-sm">
         <button

@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { CONTRACT_ARTICLES, HARNESS_SLUG, SHOP_FILTERS, articleHref } from "@/lib/catalog";
+import { GUIDES, guideHref } from "@/lib/guides";
 import { SITE_URL } from "@/lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -14,6 +15,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: `${SITE_URL}${articleHref(a.code)}`,
       changeFrequency: "monthly" as const,
       priority: 0.7,
+    })),
+    { url: `${SITE_URL}/faq`, changeFrequency: "monthly", priority: 0.6 },
+    { url: `${SITE_URL}/guides`, changeFrequency: "weekly", priority: 0.6 },
+    ...GUIDES.map((g) => ({
+      url: `${SITE_URL}${guideHref(g.slug)}`,
+      lastModified: g.published,
+      changeFrequency: "yearly" as const,
+      priority: 0.5,
     })),
   ];
 }
