@@ -1,31 +1,101 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { BRAND, CONTRACT_ARTICLES, TRADE_DESK, TRANSIT_DAYS, formatDays } from "@/lib/catalog";
+import Link from "next/link";
+import {
+  BRAND,
+  CONTRACT_ARTICLES,
+  TRADE_DESK,
+  TRANSIT_DAYS,
+  articleHref,
+  contractSpec,
+  formatDays,
+  whatsappLink,
+} from "@/lib/catalog";
+import { FAQ } from "@/lib/faq";
 import { Icon } from "./Icon";
 import { WhatsAppLink } from "./WhatsAppLink";
 
-type Message = { id: number; from: "buyer" | "desk"; text: string; query?: string };
+type ReplyLink = { href: string; label: string };
+type Reply = { text: string; link?: ReplyLink };
+type Message = { id: number; from: "buyer" | "desk"; text: string; query?: string; link?: ReplyLink };
 
 const QUICK_PROMPTS = [
-  { label: "Boot MOQs", text: "What are your MOQ requirements for custom embossed boots?" },
-  { label: "Swatch Kits", text: "Can we order sample swatch sets with REACH certificates?" },
-  { label: "Air Logistics", text: "What is your DDP air freight transit time to the UK and US?" },
+  { label: "MOQs", text: "What are your minimum order quantities?" },
+  { label: "Samples", text: "Can I get a sample before a bulk order?" },
+  { label: "Packaging", text: "Can you supply branded packaging?" },
+  { label: "Shipping", text: "How long does DDP air freight take to the UK and US?" },
+  { label: "Factory Visit", text: "Can we audit or tour the factory?" },
 ];
 
-const MOQS = CONTRACT_ARTICLES.map((a) => `${a.code} ${a.moq} ${a.unit.toLowerCase()}`).join(", ");
+/** Words a buyer might use for each contract line. */
+const ARTICLE_WORDS: Record<string, RegExp> = {
+  "CH-101": /boot|shoe|derby|oxford|footwear|welt|loafer/,
+  "CH-204": /harness|dog|canine|k-?9|leash|\btack\b|equestrian/,
+  "CH-308": /jacket|aviator|outerwear|coat|bomber|shearling|garment/,
+  "CH-412": /belt|watch|strap|small goods/,
+  "CH-515": /bag|duffle|duffel|luggage|holdall|weekender/,
+  "CH-620": /brass|buckle|hardware|d-?ring|foundry|casting/,
+};
+
+const faqAnswer = (question: RegExp) => FAQ.flatMap((s) => s.items).find((i) => question.test(i.q))!.a;
 
 /** Automated first answer from site data; every reply also offers a personal follow-up on WhatsApp. */
-function replyTo(query: string) {
+function replyTo(query: string): Reply {
   const q = query.toLowerCase();
-  if (/moq|minimum|how many/.test(q)) return `Contract MOQs per article: ${MOQS}. The estimator on the home page prices any volume.`;
-  if (/swatch|sample/.test(q))
-    return "Swatch kits ship with REACH paperwork. Press \"Sample\" on any contract article to add a kit to your RFQ, then submit the form.";
-  if (/freight|ship|deliver|transit|ddp|air/.test(q))
-    return `After production, DHL Express from Islamabad takes ${formatDays(TRANSIT_DAYS.uk)} business days to the UK and ${formatDays(TRANSIT_DAYS.us)} to the EU and US, duties pre-paid. Ocean freight is quoted per order.`;
-  if (/price|cost|quote|pricing/.test(q))
-    return "The instant estimator on the home page gives indicative FOB pricing; submit an RFQ for confirmed costing within 24 hours.";
-  return "That one needs a person. Send it to the export desk on WhatsApp for a personal reply.";
+  const article = CONTRACT_ARTICLES.find((a) => q.includes(a.code.toLowerCase()) || ARTICLE_WORDS[a.code]?.test(q));
+
+  if (/^(hi|hello|hey|salaam|assalam)/.test(q))
+    return { text: "Hello! Ask me about MOQs, samples, pricing, packaging, shipping or a specific product line." };
+  if (article && !/retail|single|one (pair|piece)|ship|freight|transit|deliver|pay|nda|visit|audit|certif|packag|dust|box|tag/.test(q))
+    return {
+      text: `${article.code} ${article.name}: MOQ ${article.moq} ${article.unit.toLowerCase()}, samples in ${contractSpec(article.specs, /sample/i)}, production ${contractSpec(article.specs, /production/i)}. Indicative volume pricing and finish options are on the article page.`,
+      link: { href: articleHref(article.code), label: `View Art # ${article.code}` },
+    };
+  if (/moq|minimum|how many|quantity/.test(q))
+    return { text: faqAnswer(/minimum order/), link: { href: "/categories", label: "Compare contract lines" } };
+  if (/swatch/.test(q)) return { text: faqAnswer(/swatches/), link: { href: "/categories", label: "Browse contract lines" } };
+  if (/sample|prototype/.test(q)) {
+    const fee = /fee|cost|price|charge/.test(q);
+    return {
+      text: fee ? faqAnswer(/sample fee/) : `${faqAnswer(/sample before/)} ${faqAnswer(/samples take/)}`,
+      link: { href: "/faq#samples", label: "Sample FAQ" },
+    };
+  }
+  if (/packag|box|dust ?bag|hang ?tag|poly ?bag|gift/.test(q))
+    return { text: faqAnswer(/branded packaging/), link: { href: "/#quote-estimator", label: "Price packaging in the estimator" } };
+  if (/logo|brand|label|deboss|emboss|foil|private/.test(q))
+    return { text: faqAnswer(/private-label branding/), link: { href: "/#quote-estimator", label: "Open the quote estimator" } };
+  if (/pay|deposit|invoice|\bterms\b|l\/c|bank|transfer/.test(q))
+    return { text: faqAnswer(/payment terms/), link: { href: "/faq#pricing", label: "Pricing & payment FAQ" } };
+  if (/price|cost|quote|pricing|cheap|discount/.test(q))
+    return { text: faqAnswer(/prices on the site/), link: { href: "/#quote-estimator", label: "Open the quote estimator" } };
+  if (/freight|ship|deliver|transit|\bair\b|\bsea\b|lead time|how long/.test(q) && !/incoterm|\bfob\b|\bcif\b/.test(q))
+    return {
+      text: `Air freight from Islamabad takes ${formatDays(TRANSIT_DAYS.uk)} days to the UK, ${formatDays(TRANSIT_DAYS.eu)} to the EU and ${formatDays(TRANSIT_DAYS.us)} to the US after production, duties pre-paid on DDP. Production times are listed on each article page; ocean freight is quoted per order.`,
+      link: { href: "/faq#shipping", label: "Shipping FAQ" },
+    };
+  if (/incoterm|\bfob\b|\bcif\b|ddp|dut(y|ies)|customs/.test(q))
+    return { text: faqAnswer(/Incoterms/), link: { href: "/faq#shipping", label: "Shipping FAQ" } };
+  if (/nda|confidential/.test(q)) return { text: faqAnswer(/NDA/) };
+  if (/visit|audit|tour|factory|facility|workshop|process|quality|qc|inspect/.test(q))
+    return { text: faqAnswer(/visit or audit/), link: { href: "/workshop", label: "Workshop & Process" } };
+  if (/certif|sedex|iso|reach|lwg|complian/.test(q))
+    return { text: faqAnswer(/certifications/), link: { href: "/faq#quality", label: "Quality & compliance FAQ" } };
+  if (/tech ?pack|design|sketch|custom|own/.test(q))
+    return { text: faqAnswer(/work from my design/), link: { href: "/guides/leather-goods-tech-pack", label: "Tech pack guide" } };
+  if (/capacity|volume|how much can/.test(q)) return { text: faqAnswer(/How much can you produce/) };
+  if (/retail|shop|single|one (pair|piece)|just one|personal/.test(q))
+    return {
+      text: "For single pieces, our retail shop sells finished shoes, harnesses and jackets; add them to your satchel and we email an invoice with a payment link.",
+      link: { href: "/shop", label: "Visit the shop" },
+    };
+  if (/order|rfq|buy|start/.test(q))
+    return { text: faqAnswer(/place an order/), link: { href: "/#rfq-portal", label: "Open the RFQ portal" } };
+  return {
+    text: "That one needs a person. Send it to the export desk on WhatsApp for a personal reply, or browse the FAQ.",
+    link: { href: "/faq", label: "Read the FAQ" },
+  };
 }
 
 function DeskAvatar({ size = "w-8 h-8 text-[10px]" }: { size?: string }) {
@@ -71,7 +141,8 @@ export function Concierge() {
     setMessages((m) => [...m, { id: nextId.current++, from: "buyer", text: query }]);
     clearTimeout(replyTimer.current);
     replyTimer.current = setTimeout(() => {
-      setMessages((m) => [...m, { id: nextId.current++, from: "desk", text: replyTo(query), query }]);
+      const reply = replyTo(query);
+      setMessages((m) => [...m, { id: nextId.current++, from: "desk", text: reply.text, link: reply.link, query }]);
     }, 600);
   }
 
@@ -136,8 +207,9 @@ export function Concierge() {
               </div>
               <div className="bg-surface-container-lowest saddle-stitch text-on-surface p-4 rounded-2xl rounded-tl-sm shadow-sm leading-relaxed">
                 <p className="mb-2">
-                  Welcome to {BRAND} Atelier &amp; Manufacture. I answer the common questions on MOQs, swatches, freight
-                  and pricing straight away.
+                  Welcome to {BRAND} Atelier &amp; Manufacture. I answer common questions straight away: MOQs,
+                  samples, pricing, packaging, shipping, factory visits, or any product line (try &ldquo;boots&rdquo; or
+                  &ldquo;CH-204&rdquo;).
                 </p>
                 <p className="text-on-surface-variant font-light">
                   For anything else, the export desk replies personally on WhatsApp or at {TRADE_DESK.email}.
@@ -163,10 +235,19 @@ export function Concierge() {
                   <span className="text-[10px] text-on-surface font-semibold">Export Desk Assistant</span>
                   <div className="bg-surface-container-lowest saddle-stitch text-on-surface p-3.5 rounded-2xl rounded-tl-sm shadow-sm leading-relaxed">
                     {m.text}
+                    {m.link && (
+                      <Link
+                        className="mt-2 flex items-center gap-1.5 text-[11px] font-semibold text-primary hover:underline"
+                        href={m.link.href}
+                        onClick={() => setOpen(false)}
+                      >
+                        <Icon name="arrow_forward" className="text-[14px]" /> {m.link.label}
+                      </Link>
+                    )}
                     {m.query && (
                       <a
-                        className="mt-2 flex items-center gap-1.5 text-[11px] font-semibold text-accent-saddle hover:underline"
-                        href={`${TRADE_DESK.whatsapp}?text=${encodeURIComponent(m.query)}`}
+                        className="mt-1.5 flex items-center gap-1.5 text-[11px] font-semibold text-accent-saddle hover:underline"
+                        href={whatsappLink(m.query)}
                         target="_blank"
                         rel="noopener noreferrer"
                       >
@@ -227,14 +308,14 @@ export function Concierge() {
       <div className="fixed bottom-6 right-4 sm:right-8 z-50 flex items-center gap-3">
         <WhatsAppLink
           className="flex items-center gap-2 bg-primary text-surface px-4 py-3 rounded-full shadow-2xl border-2 border-secondary-container/70 hover:border-secondary-container transition-all active:scale-95 animate-candle-glow"
-          title="Chat on WhatsApp"
+          title="Contact us on WhatsApp"
         >
           <span className="w-8 h-8 rounded-full bg-secondary-container text-primary flex items-center justify-center shadow">
             <Icon name="chat" className="text-[18px]" />
           </span>
           <span className="hidden sm:flex flex-col text-left leading-tight pr-1">
             <span className="flex items-center gap-1.5">
-              <span className="font-headline text-[13px] text-surface tracking-wide">Factory Desk</span>
+              <span className="font-headline text-[13px] text-surface tracking-wide">Contact Us</span>
               <span className="bg-emerald-900 text-emerald-200 text-[8px] uppercase tracking-wider px-1 rounded font-bold">
                 WhatsApp
               </span>
@@ -247,7 +328,7 @@ export function Concierge() {
           aria-expanded={open}
           aria-controls="export-desk-chat"
           className="w-12 h-12 rounded-full bg-secondary-container text-primary flex items-center justify-center shadow-2xl border-2 border-primary hover:scale-105 active:scale-95 transition-all"
-          title="Open Atelier Concierge Desk"
+          title="Ask the export desk assistant"
           type="button"
           onClick={() => setOpen((o) => !o)}
         >

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BRAND, CONTRACT_ARTICLES, LOGO_SRC, TRADE_DESK } from "@/lib/catalog";
+import { BRAND, CONTRACT_ARTICLES, LOGO_SRC, TRADE_DESK, articleHref } from "@/lib/catalog";
 import { Icon } from "./Icon";
 import { LookbookButton } from "./Lookbook";
 import { WhatsAppLink } from "./WhatsAppLink";
@@ -68,7 +68,7 @@ export function Footer() {
             <ul className="space-y-2 text-xs text-on-surface-variant font-light">
               {programs.map((a) => (
                 <li key={a.code}>
-                  <Link className={LINK} href="/#catalog-section">
+                  <Link className={LINK} href={articleHref(a.code)}>
                     Art # {a.code} {a.name}
                   </Link>
                 </li>
@@ -86,6 +86,26 @@ export function Footer() {
               <li>
                 <Link className={LINK} href="/#production-tracker">
                   Track Commission Batch
+                </Link>
+              </li>
+              <li>
+                <Link className={LINK} href="/categories">
+                  Contract Categories &amp; MOQs
+                </Link>
+              </li>
+              <li>
+                <Link className={LINK} href="/workshop">
+                  Workshop &amp; Process
+                </Link>
+              </li>
+              <li>
+                <Link className={LINK} href="/faq">
+                  Contract FAQ
+                </Link>
+              </li>
+              <li>
+                <Link className={LINK} href="/guides">
+                  Manufacturing Guides
                 </Link>
               </li>
               <li>

@@ -8,12 +8,16 @@ import { Icon } from "./Icon";
 import { openLookbook } from "./Lookbook";
 import { WhatsAppLink } from "./WhatsAppLink";
 
+/** The desktop bar shows `short` (the full labels do not fit the fixed-height bar); the mobile menu shows `label`. */
 const NAV = [
-  { label: "Contract Articles", href: "/#catalog-section" },
-  { label: "Atelier Audit", href: "/#factory-credentials" },
-  { label: "B2B RFQ Portal", href: "/#rfq-portal" },
-  { label: "Track Commission", href: "/#production-tracker" },
-  { label: "Leather Standards", href: "/#provenance" },
+  { label: "Contract Articles", short: "Articles", href: "/#catalog-section" },
+  { label: "Categories", href: "/categories" },
+  { label: "Workshop & Process", short: "Workshop", href: "/workshop" },
+  { label: "B2B RFQ Portal", short: "RFQ Portal", href: "/#rfq-portal" },
+  { label: "Track Commission", short: "Tracker", href: "/#production-tracker" },
+  { label: "Leather Standards", short: "Standards", href: "/#provenance" },
+  { label: "Guides", href: "/guides" },
+  { label: "FAQ", href: "/faq" },
 ];
 
 export function Header() {
@@ -75,10 +79,10 @@ export function Header() {
             />
           </Link>
         </div>
-        <nav className="hidden xl:flex items-center gap-5 2xl:gap-7 whitespace-nowrap text-[11px] 2xl:text-[12px] uppercase font-semibold tracking-wider 2xl:tracking-widest text-on-surface-variant">
+        <nav className="hidden xl:flex items-center gap-5 2xl:gap-6 whitespace-nowrap text-[11px] 2xl:text-[12px] uppercase font-semibold tracking-wider text-on-surface-variant">
           {NAV.map((item) => (
             <Link key={item.href} href={item.href} className="nav-link hover:text-on-surface transition-colors">
-              {item.label}
+              {item.short ?? item.label}
             </Link>
           ))}
         </nav>

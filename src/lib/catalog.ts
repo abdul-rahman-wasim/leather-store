@@ -8,6 +8,45 @@ export const sized = (url: string, width: number) => (url.startsWith(IMG) ? `${u
 
 export const LOGO_SRC = "/logo.svg";
 
+/**
+ * Real workshop photography and footage from free stock libraries (Pexels / Unsplash licenses: free for
+ * commercial use, no attribution required; credits kept here). STAND-INS: these show other workshops, not our
+ * Islamabad floor. Replace with our own photos and factory video before launch (TODO.md §1).
+ */
+const pexels = (id: number, ext = "jpeg") =>
+  `https://images.pexels.com/photos/${id}/pexels-photo-${id}.${ext}?auto=compress&cs=tinysrgb&${
+    ext === "png" ? "w=1200&fm=jpg&q=70" : "w=1600"
+  }`;
+
+export const STOCK = {
+  /** Pexels 14690250 — tkirkgoz. */
+  tannery: {
+    src: pexels(14690250),
+    alt: "Two tannery workers holding up freshly tanned leather hides in front of a wooden tanning drum",
+  },
+  /** Unsplash an44PeEll_w — Cohen Berg. */
+  patternTracing: {
+    src: "https://images.unsplash.com/photo-1787070534639-8fc823677aff?w=1600&q=80&fm=jpg",
+    alt: "Artisan's hands tracing a paper shoe pattern onto a leather hide with a pen",
+  },
+  /** Pexels 5894255 — Anna Shvets. */
+  sewingMachine: {
+    src: pexels(5894255),
+    alt: "Craftsman in an apron working at an industrial sewing machine in a bright workshop",
+  },
+  /** Pexels 33436210 — Edgar Martinez. */
+  leatherRolls: {
+    src: pexels(33436210, "png"),
+    alt: "Rolls of finished leather in black, olive and brown laid side by side",
+  },
+  /** Pexels video 4452762 — Vlada Karpovich (10 s, 1920×1080, 5.6 MB). */
+  benchVideo: {
+    src: "https://videos.pexels.com/video-files/4452762/4452762-hd_1920_1080_25fps.mp4",
+    poster: "https://images.pexels.com/videos/4452762/cut-handcrafted-handmade-leather-4452762.jpeg?auto=compress&w=1600",
+    label: "Close-up of an artisan's hands shaping a cut leather strip at the workbench",
+  },
+};
+
 export const BRAND = "Chamra House";
 
 /** Islamabad export office contact points */
@@ -19,6 +58,9 @@ export const TRADE_DESK = {
   address: "Plot 144, Sector I-9/2, Industrial Estate, Islamabad, 44000, Pakistan",
 };
 
+/** wa.me link to the export desk with a pre-filled message. */
+export const whatsappLink = (text: string) => `${TRADE_DESK.whatsapp}?text=${encodeURIComponent(text)}`;
+
 /** wa.me link to the export desk, pre-filled with the RFQ articles (or a general opener when none are attached). */
 export function whatsappRfqLink(codes: string[]) {
   const items = CONTRACT_ARTICLES.filter((a) => codes.includes(a.code));
@@ -27,18 +69,41 @@ export function whatsappRfqLink(codes: string[]) {
         .map((a) => `• ${a.code} ${a.name} (MOQ ${a.moq} ${a.unit})`)
         .join("\n")}`
     : `Hello ${BRAND} export desk, I'd like to discuss a contract manufacturing order.`;
-  return `${TRADE_DESK.whatsapp}?text=${encodeURIComponent(text)}`;
+  return whatsappLink(text);
 }
 
-/** Private-label options offered on contract orders. Costs are PLACEHOLDERS (USD) — replace with factory pricing before launch. */
+/**
+ * Private-label branding and packaging options offered on contract orders.
+ * Costs are PLACEHOLDERS (USD) — replace with factory pricing before launch. A setup of 0 means no one-time cost.
+ */
 export const CUSTOMIZATIONS = [
-  { id: "deboss", label: "Blind Deboss / Hot-Foil Brand Monogram", perUnit: 1.5, setup: 120, setupLabel: "brass die" },
-  { id: "brass", label: "Custom Sand-Cast Brass Mold Casting", perUnit: 3, setup: 350, setupLabel: "casting mold" },
-  { id: "label", label: "Custom Woven Neck / Interior Fabric Label", perUnit: 0.6, setup: 80, setupLabel: "loom setup" },
-  { id: "lasts", label: "Bespoke Lasting / Anatomical Wooden Molds", perUnit: 0, setup: 900, setupLabel: "lasts & molds" },
+  { id: "deboss", group: "branding", label: "Blind Deboss / Hot-Foil Brand Monogram", perUnit: 1.5, setup: 120, setupLabel: "brass die" },
+  { id: "brass", group: "branding", label: "Custom Sand-Cast Brass Mold Casting", perUnit: 3, setup: 350, setupLabel: "casting mold" },
+  { id: "label", group: "branding", label: "Custom Woven Neck / Interior Fabric Label", perUnit: 0.6, setup: 80, setupLabel: "loom setup" },
+  { id: "lasts", group: "branding", label: "Bespoke Lasting / Anatomical Wooden Molds", perUnit: 0, setup: 900, setupLabel: "lasts & molds" },
+  { id: "box", group: "packaging", label: "Custom Printed Rigid Gift Box", perUnit: 2.2, setup: 150, setupLabel: "print plates" },
+  { id: "dustbag", group: "packaging", label: "Logo-Printed Cotton Dust Bag", perUnit: 1.1, setup: 60, setupLabel: "screen setup" },
+  { id: "hangtag", group: "packaging", label: "Branded Hangtag & Care Card", perUnit: 0.35, setup: 40, setupLabel: "print setup" },
+  { id: "polybag", group: "packaging", label: "Recycled Poly Bag & Barcode Label", perUnit: 0.15, setup: 0, setupLabel: "" },
 ] as const;
 
 export type CustomizationId = (typeof CUSTOMIZATIONS)[number]["id"];
+export type Customization = (typeof CUSTOMIZATIONS)[number];
+
+export const CUSTOMIZATION_GROUPS = [
+  { id: "branding", label: "Private Label Options" },
+  { id: "packaging", label: "Packaging & Presentation" },
+] as const;
+
+const optionMoney = (n: number) =>
+  `$${n.toLocaleString("en-US", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 })}`;
+
+/** "+$1.50 / unit · $120 brass die", leaving out whichever part is zero. */
+export function customizationCost(c: Customization) {
+  return [c.perUnit ? `+${optionMoney(c.perUnit)} / unit` : "", c.setup ? `${optionMoney(c.setup)} ${c.setupLabel}` : ""]
+    .filter(Boolean)
+    .join(" · ");
+}
 
 /** Volume discount by order size in multiples of MOQ, largest first. PLACEHOLDERS. */
 const VOLUME_TIERS = [
@@ -59,6 +124,26 @@ export function estimateQuote(article: ContractArticle, qty: number, options: Cu
   return { unit, setup, total: unit * qty + setup, discount };
 }
 
+/** Indicative price per volume tier for an article (its MOQ unit price less VOLUME_TIERS discounts), smallest order first. */
+export function volumeTiers(article: ContractArticle) {
+  const asc = [...VOLUME_TIERS].reverse();
+  return asc.map((t, i) => {
+    const next = asc[i + 1];
+    return {
+      min: Math.max(article.moq, article.moq * t.minMultiple),
+      max: next ? article.moq * next.minMultiple - 1 : null,
+      unit: article.unitPrice * (1 - t.discount),
+      discount: t.discount,
+    };
+  });
+}
+
+/** Value of the first spec row whose label matches, e.g. contractSpec(a.specs, /sample/i). */
+export const contractSpec = (specs: [string, string][], match: RegExp) =>
+  specs.find(([label]) => match.test(label))?.[1] ?? "On request";
+
+export const articleHref = (code: string) => `/articles/${code.toLowerCase()}`;
+
 export type ContractArticle = {
   code: string;
   name: string;
@@ -72,12 +157,40 @@ export type ContractArticle = {
   imageAlt: string;
   specs: [label: string, value: string][];
   sample: string;
+  /** Category this line is filed under on /categories, e.g. "Footwear". */
+  line: string;
+  /** Material or finish choices shown on category cards. */
+  options: [label: string, value: string];
+  /** Workshop photo of the line, used on /categories, /workshop and the article page. */
+  workshop: { image: string; imageAlt: string };
+  /** Caption for the home page "Live Bench Production" strip; lines without one are left out of it. */
+  bench?: { label: string; caption: string };
+  /** Full article page content; lines without it get a page built from the fields above. */
+  detail?: ArticleDetail;
+};
+
+/** A selectable finish on an article page; `swatch` is a theme background utility. */
+export type Finish = { name: string; swatch: string };
+
+export type ArticleDetail = {
+  title: string;
+  intro: string;
+  badges: { icon: string; label: string }[];
+  /** Extra photos after the workshop shot. */
+  gallery: { image: string; imageAlt: string; label: string }[];
+  leathers: Finish[];
+  hardware: Finish[];
+  privateLabel: CustomizationId[];
+  techSpecs: [label: string, value: string][];
+  sizing?: { columns: string[]; rows: string[][] };
+  provenance?: { icon: string; title: string; text: string }[];
 };
 
 /** OEM / private-label contract lines offered to trade buyers */
 export const CONTRACT_ARTICLES: ContractArticle[] = [
   {
     code: "CH-101",
+    line: "Footwear",
     name: "Goodyear Welted Boots & Derbys",
     division: "Footwear Division",
     description:
@@ -93,9 +206,16 @@ export const CONTRACT_ARTICLES: ContractArticle[] = [
       ["Private Branding", "Embossed Sockliner & Custom Last"],
     ],
     sample: "Footwear Hides",
+    options: ["Leather Options", "Full-Grain Calf, Pull-Up, Suede"],
+    workshop: {
+      image: `${IMG}AB6AXuDha00oZxywzPUaO7SrxrmP50b1wxY0fZnhU7zKGdHS_LEsopFwSRS8mLUHxlUoi8lGVVidVUYCCADQnC8jYvbIf9rFYDIdmF30FVsz9nxizaZsmWbatOVAeivVs-gO5FJfHrTH_8UJP3X_oRixlWYqChfa_hJE5Ef9x1GyFcKB82QEuVAJp-l8kiaXrsU3nZ9herA5vU0EmFRGAkxQcBGt8bama5jj6otYGfE3grc`,
+      imageAlt: "Goodyear-welted leather boot in progress on a wooden last, surrounded by brass tacks, an awl, waxed linen thread and a cobbler's hammer",
+    },
+    bench: { label: "Footwear", caption: "Hand-Welting Goodyear Boots on Wooden Lasts" },
   },
   {
     code: "CH-204",
+    line: "Canine & Equestrian",
     name: "Canine Ergonomic Y-Harness",
     division: "K-9 & Tack",
     description:
@@ -111,9 +231,85 @@ export const CONTRACT_ARTICLES: ContractArticle[] = [
       ["Private Branding", "Brass Buckle Casting & Blind Stamp"],
     ],
     sample: "Bridle Leather & Hardware",
+    options: ["Leather Options", "English Bridle, Latigo, Waxed Harness"],
+    workshop: {
+      image: `${IMG}AB6AXuDh45-vTSqDz4GTlksj2pXq8kb1C_wOWT3P7AOv-RIoqMacCSqTXD2NYCm7lN2m13j7nDVyxx5ku5SdKEv_CkqUPHigqgnCCRpfKUpWBA0IrfW2MvAaf3kijtycCnk68M3VGNYrud5NUKyO1HuLQUUV6ankqYB9TyostV3XxS_HakY4ArndvY4r7WnxkBM4J4yE5IMtSjRc9T_VF6pGef7qk8hIwbmHO35MQNcbd_o`,
+      imageAlt: "Bridle leather canine Y-harness clamped in a wooden stitching pony beside waxed linen thread, stitching awls and sand-cast brass D-rings",
+    },
+    bench: { label: "Canine Tack", caption: "Two-Needle Saddle Stitching Bridle Harnesses" },
+    detail: {
+      title: "Anatomical Bridle Leather Canine Y-Harness",
+      intro:
+        "Engineered for unrestricted scapular articulation. Cut from 4.2mm full-grain vegetable-tanned bridle butt and hand-stitched with waxed Irish linen.",
+      badges: [
+        { icon: "verified", label: "REACH Compliant" },
+        { icon: "fitness_center", label: "450kg Tensile Rated" },
+      ],
+      gallery: [
+        {
+          label: "Saddle Stitch",
+          image: `${IMG}AB6AXuDagXI_GNv9YhKT8Ve2FoEnAjtsT2w8u8WvRvLEggKjae5zS08hmOdquozMzWTo1IUbJoiUZuFLkHY_f8HD4s5lC2LO0ZvTK3zNxEZrJjsLIOON43w-BByFwSzyOwgHhwphDLPbgjHxLDLwfKxju-vML3rKRb4BfIWQWBUSU7Kvwrw6TzRj9js62uwbjUSY4cP55FZGQpkxYpzYiYcfE2aJR1M6o1wUvV1jdtpsGOM`,
+          imageAlt: "Macro view of two-needle hand saddle stitching with waxed linen thread along a thick cognac bridle leather edge",
+        },
+        {
+          label: "Brass Foundry",
+          image: `${IMG}AB6AXuBjfQFSbKSBSQIV9j-FCF1pFm75ZWFmexfU-VgOosd15vsuOhZrLYrYX48SmQgIlWpVOyMW2dQuQqg5b2sIr684dMHjjTi-A6H4-wlf-INx9g8XuukXTtti9niwCqjfB6VlSD4KuepcUIL2NLr6M5Na0p3EW_mOrMRgS9sl8wncFIxKziQZ5RVpiKT3eY3CRUJQYyy3RsGIs4EH5hIKI5yuB1-dn_POn9V3UfwIXLk`,
+          imageAlt: "Sand-cast antique brass D-ring and roller buckle riveted to a dark espresso bridle leather strap",
+        },
+      ],
+      leathers: [
+        { name: "Cognac", swatch: "bg-secondary" },
+        { name: "Espresso", swatch: "bg-primary-container" },
+        { name: "Forest Bark", swatch: "bg-tertiary-container" },
+      ],
+      hardware: [
+        { name: "Sand-Cast Antique Brass", swatch: "bg-secondary-container" },
+        { name: "Brushed Nickel", swatch: "bg-surface-dim" },
+      ],
+      privateLabel: ["deboss", "brass"],
+      techSpecs: [
+        ["Hide Grade", "4.2mm Full-Grain Bridle Butt"],
+        ["Tannage", "Oak-Bark & Mimosa Pit Tanned"],
+        ["Stitching", "7 SPI Two-Needle Waxed Linen"],
+        ["Hardware Tensile", "450kg Certified Pull Load"],
+        ["Edge Treatment", "3-Stage Beeswax & Tokonole Burnish"],
+      ],
+      sizing: {
+        columns: ["Size", "Neck Circumference", "Chest Girth", "Strap Width", "D-Ring Gauge"],
+        rows: [
+          ["S", "32 – 40 cm", "44 – 56 cm", "18 mm", "4.0 mm"],
+          ["M", "38 – 48 cm", "54 – 68 cm", "22 mm", "4.5 mm"],
+          ["L", "46 – 58 cm", "66 – 84 cm", "25 mm", "5.0 mm"],
+          ["XL", "54 – 68 cm", "80 – 102 cm", "28 mm", "5.5 mm"],
+        ],
+      },
+      provenance: [
+        {
+          icon: "eco",
+          title: "LWG Gold-Rated Hides",
+          text: "Every butt is traceable to a batch-certified tannery lot, with zero heavy-metal runoff.",
+        },
+        {
+          icon: "handyman",
+          title: "Two-Needle Saddle Stitch",
+          text: "Lock-stitched by hand at 7 stitches per inch; if one loop abrades, the remaining seam holds under load.",
+        },
+        {
+          icon: "hardware",
+          title: "Sand-Cast Brass Foundry",
+          text: "Solid non-welded D-rings and roller buckles individually tension-tested to 450kg prior to assembly.",
+        },
+        {
+          icon: "qr_code_2",
+          title: "Islamabad Batch Ledger",
+          text: "Each production run is serialized with craftsman initials, hide lot number, and tensile test certificate.",
+        },
+      ],
+    },
   },
   {
     code: "CH-308",
+    line: "Outerwear",
     name: "Outerwear Aviator & Café Racer",
     division: "Garments",
     description:
@@ -129,9 +325,16 @@ export const CONTRACT_ARTICLES: ContractArticle[] = [
       ["Private Branding", "Woven Neck Label, Custom Pullers"],
     ],
     sample: "Lambskin & Lining Swatches",
+    options: ["Leather Options", "Lambskin, Shearling, Drum-Dyed Goat"],
+    workshop: {
+      image: `${IMG}AB6AXuA8-lvHQHUis_gV1i6cRbAeBhIciZvB0_gW1fI-rM61OgkqEDp-a6JLVWx6m-y5jHcyd-ArkR7MadmNAgbDLY0yF5pjEtfSzUu6y02gp5_xLgxBRFq_iH1NC6cmxBkRROao_Riwi2h0JDvdp37Z44qzkwj8A_YHhBB-T9Z_uN8D1J83n_LMtx1eU3H3PBdK_g2dqE7P37osII7K6wtW8g0eEOMgJiVpWjSc_vTBOtk`,
+      imageAlt: "Brown lambskin aviator jacket laid out on a wooden pattern-cutting table with sleeve patterns, brass pattern weights, shears and shearling collar pieces",
+    },
+    bench: { label: "Outerwear", caption: "Pattern Cutting & Shearling Collar Assembly" },
   },
   {
     code: "CH-412",
+    line: "Belts & Straps",
     name: "Belts & Horology Watch Straps",
     division: "Small Goods",
     description:
@@ -147,9 +350,16 @@ export const CONTRACT_ARTICLES: ContractArticle[] = [
       ["Private Branding", "Hot Foil / Blind Deboss / Custom Buckle"],
     ],
     sample: "Bridle Leather Straps",
+    options: ["Leather Options", "Pit-Tanned Veg Bend, Pueblo, Shell Cordovan"],
+    workshop: {
+      image: `${IMG}AB6AXuAwa2iXw-iaVdSyuUFov9uy3co4me4hVNWfBV5s6xPp0hj0_VSzGbIZSclMpdpZfCLsGQY2AecSOyqdXg0dudxeHME4PL3RG_uaKUB_fGo0cTeI-GGK-T1fLDq-XkVkk7kNo9ZqHP3qx-hJ3ppMwtH7U2qEUr9IeGKyveUomxQI0h9F_P5VfXgx4-UCDCoChvHhqI1_f6r0lziREmqyXdcTwpZk1z7D8_TG54aQuRE`,
+      imageAlt: "Vegetable-tanned belts and watch straps with a wooden edge slicker, beeswax and a tray of solid brass buckles on the workbench",
+    },
+    bench: { label: "Small Goods", caption: "Beeswax Edge Burnishing Belts & Watch Straps" },
   },
   {
     code: "CH-515",
+    line: "Luggage",
     name: "Waxed Canvas & Saddle Duffles",
     division: "Luggage",
     description:
@@ -165,9 +375,15 @@ export const CONTRACT_ARTICLES: ContractArticle[] = [
       ["Private Branding", "Luggage Tag Deboss & Rivet Logo"],
     ],
     sample: "Waxed Canvas & Hides",
+    options: ["Leather Options", "Bridle Trim + Waxed Canvas, Full-Grain Saddle"],
+    workshop: {
+      image: `${IMG}AB6AXuBt0piRdFGzPr7zHjRHEJsghdwCKF16h1cpA00l7GdCWcFUvoW9bHavw1jOh2uJdIbONZSlXTz9tPHoaMdhVppNQ9CMOd1Mwlho8ICdYlSP3oBAyBUoaN5BdVF8YsDkpz43HCzQGxliNP5c8BmQcYIBSJzdPpL1U6JUHgE-_m6wvJD8P5i-3Q30QM8NJ83WwblBnv8yMt7KTl8plNbz8FXvvCwLi8W8Q5ihGto3Xeg`,
+      imageAlt: "Weekender duffle in dark cognac bridle leather and olive waxed canvas on a wooden cutting table, with brass D-rings, rolled handles and linen thread spools",
+    },
   },
   {
     code: "CH-620",
+    line: "Brass Hardware",
     name: "Sand-Cast Brass Saddlery Hardware",
     division: "Foundry",
     description:
@@ -183,6 +399,11 @@ export const CONTRACT_ARTICLES: ContractArticle[] = [
       ["Private Tooling", "Custom CNC 3D Logo Engraving"],
     ],
     sample: "Solid Brass Castings",
+    options: ["Finish Options", "Raw Tumbled, Antique Bronze, Brushed Nickel"],
+    workshop: {
+      image: `${IMG}AB6AXuAK1OZtyF0oEqYobweuC2AWwAYTTUUTeeykLHt01NjuCzMOc2bkBUyVUeipG36FJN84xwoft2zNkNjIeG7Ja4ngALirbgY_rANZXFs1bL1JDWxq_KqKSgKkJZFwjm6vJcCbRjmnHj-vHQIMljPdT9Z-03HgdTcV6kPGL4kGiQAoCDNlHi1EQrLE-PtvGhORomWfMZjKFG7BgVMqhfKbf2Q4VGNJcZB2_nrkCAKGI_E`,
+      imageAlt: "Sand-cast brass buckles, roller bars, D-rings and trigger snaps on an oiled walnut foundry tray beside casting sand and files",
+    },
   },
 ];
 

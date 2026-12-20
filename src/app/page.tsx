@@ -5,7 +5,7 @@ import { BatchTracker } from "@/components/home/BatchTracker";
 import { HeroCarousel, type HeroSlide } from "@/components/home/HeroCarousel";
 import { QuoteEstimator } from "@/components/home/QuoteEstimator";
 import { RfqPortal } from "@/components/home/RfqPortal";
-import { BRAND, CONTRACT_ARTICLES, IMG, LOGO_SRC, TRADE_DESK } from "@/lib/catalog";
+import { BRAND, CONTRACT_ARTICLES, IMG, LOGO_SRC, STOCK, TRADE_DESK, articleHref } from "@/lib/catalog";
 import { SITE_DESCRIPTION, SITE_URL, jsonLd } from "@/lib/site";
 
 const HERO_IMG =`${IMG}AB6AXuDgaIgUltyX9WIw1EsfhtDXu5vFrXYz-_Gabh0PApS-x453to42xs6gc6kublziMWbtMBaR3Gd2G5Iu3Q9uKqixA4UiEVCo8vz5on0EvF2Bd6sDfKsM0_r-bCxmuG0SYRpGFDmt-0XAcalTv_swRVRVuggjIG8HL-2w8ZP-zF4z_IuZIURJ_6vjZM1KcmLGdqcMgunsHomHf98KqqC3OWhyakPcNodB2CLwqETeyHyEDVrPgxBL6NuT`;
@@ -59,8 +59,8 @@ const PROVENANCE = [
     title: "60-Day Mimosa Immersion",
     text: "Full-grain bovine and equine hides steeped in mimosa, quebracho, and chestnut barks. 100% free of synthetic chromium salts, guaranteeing an earthy bouquet that darkens gracefully over decades.",
     footnote: "REACH Annex XVII Certified",
-    image: `${IMG}AB6AXuADAfE0EL_wrWp2lfY0MurvOwRrwwRyETC-gq6w_mH1MVwQJHO5KaiAEEuPZ2rvctzHfp4VgtI-lepTYYKtAPgWxkjvDrDYEwFqkwb2P2kQhzwB8TTniRQXzdGvqtyF-9NIBaespU9t03flNUzdnmUAdZQ9bKWIEo-N_T_l7K5bmEySNBhHF-7n310ixko89QRkY1ZEET4BUmtKB4UKwoS33sdDqOPGv1RRe6Mh6n1K-yaEv6Rtaq2h`,
-    alt: "Open-air vegetable tanning vats filled with chestnut and mimosa tannins",
+    image: STOCK.tannery.src,
+    alt: STOCK.tannery.alt,
   },
   {
     eyebrow: "Bench Standards",
@@ -97,11 +97,15 @@ const HERO_SLIDES: HeroSlide[] = [
     caption: "Clicking Floor • Sector I-9/2, Islamabad",
   },
   articleSlide(0),
-  provenanceSlide(0),
+  { src: STOCK.patternTracing.src, alt: STOCK.patternTracing.alt, caption: "Pattern Drafting • Hand-Traced Templates" },
   articleSlide(1),
   provenanceSlide(1),
   articleSlide(2),
+  { src: STOCK.sewingMachine.src, alt: STOCK.sewingMachine.alt, caption: "Assembly • Industrial Lockstitch Machines" },
 ];
+
+/** Contract lines with a workshop photo, for the "Live Bench Production" strip. */
+const BENCH = CONTRACT_ARTICLES.flatMap((a) => (a.bench ? [{ code: a.code, bench: a.bench, photo: a.workshop }] : []));
 
 const CONTAINER = "max-w-360 mx-auto px-margin md:px-12";
 const EYEBROW = "text-xs font-semibold tracking-eyebrow uppercase text-accent-saddle block";
@@ -290,7 +294,11 @@ export default function Home() {
                 </div>
                 <div className="p-6">
                   <div className="flex items-start justify-between gap-2 mb-1">
-                    <h3 className="font-headline text-xl text-on-surface">{a.name}</h3>
+                    <h3 className="font-headline text-xl text-on-surface">
+                      <Link className="hover:text-accent-saddle transition-colors" href={articleHref(a.code)}>
+                        {a.name}
+                      </Link>
+                    </h3>
                     <span className="text-[10px] font-semibold text-secondary uppercase bg-surface-container px-2 py-0.5 rounded shrink-0 mt-1">
                       {a.division}
                     </span>
@@ -309,6 +317,43 @@ export default function Home() {
               <ArticleActions article={a} />
             </article>
           ))}
+        </div>
+        <div id="live-bench-production" className="mt-16 pt-12 border-t border-outline-variant/30 scroll-mt-40">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-4">
+            <div>
+              <span className="text-[11px] font-semibold tracking-eyebrow uppercase text-accent-saddle block mb-1">
+                Islamabad Atelier Floor
+              </span>
+              <h3 className="font-headline text-2xl sm:text-3xl text-on-surface font-normal">
+                Live Bench Production: Manufacturing in Progress
+              </h3>
+            </div>
+            <span className="shrink-0 whitespace-nowrap text-xs text-on-surface-variant font-medium bg-surface-container-low px-3 py-1.5 rounded border border-outline-variant/30">
+              Sector <span className="whitespace-nowrap">I-9/2</span> Workbenches
+            </span>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6">
+            {BENCH.map(({ code, bench, photo }) => (
+              <figure
+                key={code}
+                className="group bg-surface-container-lowest border border-outline-variant/30 rounded-lg overflow-hidden shadow-xs"
+              >
+                <div className="relative aspect-4/3 bg-surface-container-low overflow-hidden">
+                  <img
+                    loading="lazy"
+                    decoding="async"
+                    className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                    alt={photo.imageAlt}
+                    src={photo.image}
+                  />
+                  <div className="absolute top-3 left-3 whitespace-nowrap bg-primary text-surface text-[10px] tracking-eyebrow font-semibold uppercase px-2.5 py-1 rounded-sm border border-secondary-container/40">
+                    Art # {code} • {bench.label}
+                  </div>
+                </div>
+                <figcaption className="p-4 text-xs font-medium text-on-surface leading-snug">{bench.caption}</figcaption>
+              </figure>
+            ))}
+          </div>
         </div>
       </section>
 
