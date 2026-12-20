@@ -1,4 +1,4 @@
-import { CONTRACT_ARTICLES } from "./catalog";
+import { CONTRACT_ARTICLES, STOCK } from "./catalog";
 
 /**
  * Buyer guides shown on /guides. DRAFT starter articles: review for accuracy and tone before launch (TODO.md).
@@ -86,8 +86,8 @@ export const GUIDES: Guide[] = [
     category: "Getting Started",
     published: "2026-12-20",
     readMinutes: 6,
-    image: photo("CH-308").image,
-    imageAlt: photo("CH-308").imageAlt,
+    image: STOCK.patternTracing.src,
+    imageAlt: STOCK.patternTracing.alt,
     related: ["CH-308", "CH-412", "CH-515"],
     sections: [
       {
@@ -138,8 +138,8 @@ export const GUIDES: Guide[] = [
     category: "Materials",
     published: "2026-12-20",
     readMinutes: 5,
-    image: photo("CH-412").image,
-    imageAlt: photo("CH-412").imageAlt,
+    image: STOCK.leatherRolls.src,
+    imageAlt: STOCK.leatherRolls.alt,
     related: ["CH-204", "CH-412", "CH-308"],
     sections: [
       {

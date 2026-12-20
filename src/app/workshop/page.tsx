@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { ProcessTimeline, type Stage } from "@/components/workshop/ProcessTimeline";
-import { BRAND, CONTRACT_ARTICLES, TRANSIT_DAYS, formatDays, whatsappLink } from "@/lib/catalog";
+import { BRAND, CONTRACT_ARTICLES, STOCK, TRANSIT_DAYS, formatDays, whatsappLink } from "@/lib/catalog";
 
 const DESCRIPTION =
   "Inside our 45,000 sq. ft. bespoke leatherworks and export facility—where heritage hand-welting meets audited industrial precision.";
@@ -147,6 +147,32 @@ export default function WorkshopPage() {
           </p>
         </div>
         <ProcessTimeline stages={STAGES} />
+      </section>
+
+      <section className={`${SECTION} py-space-2xl`}>
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-gutter items-center">
+          <div className="xl:col-span-4">
+            <p className={EYEBROW}>At the Bench</p>
+            <h2 className={`${H2} mb-space-md`}>Hand Finishing, Piece by Piece</h2>
+            <p className="font-body-md text-body-md text-on-surface-variant">
+              Machines cut and close the seams; hands do the rest. Every strap, welt and edge is shaped, skived and
+              finished at a workbench before it reaches inspection.
+            </p>
+          </div>
+          <div className="xl:col-span-8 border border-outline-variant bg-surface-container overflow-hidden">
+            <video
+              className="w-full aspect-video object-cover"
+              src={STOCK.benchVideo.src}
+              poster={STOCK.benchVideo.poster}
+              aria-label={STOCK.benchVideo.label}
+              controls
+              muted
+              loop
+              playsInline
+              preload="none"
+            />
+          </div>
+        </div>
       </section>
 
       <section className={`${SECTION} py-space-2xl`}>

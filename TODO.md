@@ -5,8 +5,17 @@ Tick them off as they land. Everything in `src/lib/catalog.ts` marked `PLACEHOLD
 
 ## 1. Real photos and video (high priority)
 
-Every image on the site is currently AI-generated from the Stitch design. Experienced trade buyers notice, and
+Most images on the site are AI-generated from the Stitch design. Experienced trade buyers notice, and
 competitors (e.g. Casupo, IK Apparel) show real factory tours.
+
+Real stock stand-ins are in use (`STOCK` in `src/lib/catalog.ts`, free Pexels/Unsplash licenses). They show
+**other** workshops, so swap each for our own footage before launch:
+
+- [ ] Home provenance card "60-Day Mimosa Immersion": tannery workers with hides (Pexels 14690250)
+- [ ] Home hero carousel slide 3: pattern tracing on leather (Unsplash an44PeEll_w); also the tech-pack guide image
+- [ ] Home hero carousel slide 7: craftsman at an industrial sewing machine (Pexels 5894255)
+- [ ] Tanning guide image: rolls of finished leather (Pexels 33436210)
+- [ ] `/workshop` "At the Bench" video: hands shaping a leather strip (Pexels video 4452762)
 
 - [ ] Factory tour video (2–4 min walkthrough of the Islamabad floor), for `/workshop` and the home page
 - [ ] Hero shots of the workshop floor (home hero carousel: 6 slides)

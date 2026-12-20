@@ -5,7 +5,7 @@ import { BatchTracker } from "@/components/home/BatchTracker";
 import { HeroCarousel, type HeroSlide } from "@/components/home/HeroCarousel";
 import { QuoteEstimator } from "@/components/home/QuoteEstimator";
 import { RfqPortal } from "@/components/home/RfqPortal";
-import { BRAND, CONTRACT_ARTICLES, IMG, LOGO_SRC, TRADE_DESK, articleHref } from "@/lib/catalog";
+import { BRAND, CONTRACT_ARTICLES, IMG, LOGO_SRC, STOCK, TRADE_DESK, articleHref } from "@/lib/catalog";
 import { SITE_DESCRIPTION, SITE_URL, jsonLd } from "@/lib/site";
 
 const HERO_IMG =`${IMG}AB6AXuDgaIgUltyX9WIw1EsfhtDXu5vFrXYz-_Gabh0PApS-x453to42xs6gc6kublziMWbtMBaR3Gd2G5Iu3Q9uKqixA4UiEVCo8vz5on0EvF2Bd6sDfKsM0_r-bCxmuG0SYRpGFDmt-0XAcalTv_swRVRVuggjIG8HL-2w8ZP-zF4z_IuZIURJ_6vjZM1KcmLGdqcMgunsHomHf98KqqC3OWhyakPcNodB2CLwqETeyHyEDVrPgxBL6NuT`;
@@ -59,8 +59,8 @@ const PROVENANCE = [
     title: "60-Day Mimosa Immersion",
     text: "Full-grain bovine and equine hides steeped in mimosa, quebracho, and chestnut barks. 100% free of synthetic chromium salts, guaranteeing an earthy bouquet that darkens gracefully over decades.",
     footnote: "REACH Annex XVII Certified",
-    image: `${IMG}AB6AXuADAfE0EL_wrWp2lfY0MurvOwRrwwRyETC-gq6w_mH1MVwQJHO5KaiAEEuPZ2rvctzHfp4VgtI-lepTYYKtAPgWxkjvDrDYEwFqkwb2P2kQhzwB8TTniRQXzdGvqtyF-9NIBaespU9t03flNUzdnmUAdZQ9bKWIEo-N_T_l7K5bmEySNBhHF-7n310ixko89QRkY1ZEET4BUmtKB4UKwoS33sdDqOPGv1RRe6Mh6n1K-yaEv6Rtaq2h`,
-    alt: "Open-air vegetable tanning vats filled with chestnut and mimosa tannins",
+    image: STOCK.tannery.src,
+    alt: STOCK.tannery.alt,
   },
   {
     eyebrow: "Bench Standards",
@@ -97,10 +97,11 @@ const HERO_SLIDES: HeroSlide[] = [
     caption: "Clicking Floor • Sector I-9/2, Islamabad",
   },
   articleSlide(0),
-  provenanceSlide(0),
+  { src: STOCK.patternTracing.src, alt: STOCK.patternTracing.alt, caption: "Pattern Drafting • Hand-Traced Templates" },
   articleSlide(1),
   provenanceSlide(1),
   articleSlide(2),
+  { src: STOCK.sewingMachine.src, alt: STOCK.sewingMachine.alt, caption: "Assembly • Industrial Lockstitch Machines" },
 ];
 
 /** Contract lines with a workshop photo, for the "Live Bench Production" strip. */
