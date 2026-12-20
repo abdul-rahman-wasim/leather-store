@@ -4,7 +4,9 @@ import { useState } from "react";
 import {
   CONTRACT_ARTICLES,
   CUSTOMIZATIONS,
+  CUSTOMIZATION_GROUPS,
   QUOTE_SPREAD,
+  customizationCost,
   estimateQuote,
   formatPrice,
   type CustomizationId,
@@ -117,10 +119,11 @@ export function QuoteEstimator() {
           )}
         </div>
 
-        <fieldset>
-          <legend className={LABEL}>Private Label Options</legend>
+        {CUSTOMIZATION_GROUPS.map((g) => (
+        <fieldset key={g.id}>
+          <legend className={LABEL}>{g.label}</legend>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-on-surface">
-            {CUSTOMIZATIONS.map((c) => (
+            {CUSTOMIZATIONS.filter((c) => c.group === g.id).map((c) => (
               <label
                 key={c.id}
                 className="flex items-start gap-2 bg-surface-container-low p-2.5 rounded cursor-pointer border border-outline-variant/20 hover:border-outline-variant"
@@ -133,15 +136,13 @@ export function QuoteEstimator() {
                 />
                 <span>
                   {c.label}
-                  <span className="block text-[10px] text-on-surface-variant mt-0.5">
-                    {c.perUnit ? `+${usd(c.perUnit)} / unit · ` : ""}
-                    {usd(c.setup)} {c.setupLabel}
-                  </span>
+                  <span className="block text-[10px] text-on-surface-variant mt-0.5">{customizationCost(c)}</span>
                 </span>
               </label>
             ))}
           </div>
         </fieldset>
+        ))}
       </div>
 
       <div

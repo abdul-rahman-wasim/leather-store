@@ -174,7 +174,7 @@ export default async function ArticlePage(props: PageProps<"/articles/[code]">) 
               sampleLead={contractSpec(a.specs, /sample/i)}
               leathers={d?.leathers}
               hardware={d?.hardware}
-              privateLabel={d?.privateLabel ?? CUSTOMIZATIONS.map((c) => c.id)}
+              privateLabel={d?.privateLabel ?? CUSTOMIZATIONS.filter((c) => c.group === "branding").map((c) => c.id)}
             />
           </div>
         </div>

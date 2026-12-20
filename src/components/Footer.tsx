@@ -99,6 +99,16 @@ export function Footer() {
                 </Link>
               </li>
               <li>
+                <Link className={LINK} href="/faq">
+                  Contract FAQ
+                </Link>
+              </li>
+              <li>
+                <Link className={LINK} href="/guides">
+                  Manufacturing Guides
+                </Link>
+              </li>
+              <li>
                 <LookbookButton className={LINK} source="Footer">
                   Request 2026 Lookbook (PDF)
                 </LookbookButton>

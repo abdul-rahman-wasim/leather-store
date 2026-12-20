@@ -204,7 +204,7 @@ export function RfqPortal() {
           </div>
           <fieldset>
             <legend className="block text-[11px] font-semibold uppercase tracking-wider text-on-surface mb-2">
-              Required Private Label Customizations
+              Required Private Label &amp; Packaging Options
             </legend>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-on-surface">
               {CUSTOMIZATIONS.map((c, i) => (

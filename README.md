@@ -69,7 +69,9 @@ Run `npm run lint` and `npm run build` before every commit.
 | `/cart` | Cart, dispatch countdown and invoice request |
 | `/categories` | Contract categories: filterable lines with workshop photos and RFQ toggles |
 | `/workshop` | Workshop & Process: six-stage process timeline, bench photos, factory audit booking |
-| `/articles/ch-101` … `/articles/ch-620` | Contract article pages: gallery, indicative volume pricing, finishes, private-label options |
+| `/articles/ch-101` … `/articles/ch-620` | Contract article pages: gallery, indicative volume pricing, finishes, private-label and packaging options |
+| `/faq` | Contract FAQ: minimums, samples, pricing, packaging, shipping, compliance |
+| `/guides`, `/guides/<slug>` | Buyer guides (content in `src/lib/guides.ts`) |
 
 Also generated: `sitemap.xml`, `robots.txt`, an Open Graph share image, the favicon and a branded 404 page.
 
@@ -100,6 +102,8 @@ src/
 - **Brand story:** everything is made in and shipped from the Islamabad factory. Use UK/EU place names only for destinations, customers or product style names.
 
 Full coding conventions (styling tokens, images, metadata, responsive rules) are in [CLAUDE.md](CLAUDE.md).
+
+Launch to-dos (real photos, certificates, sample fees, payment terms, RFQ upload) are tracked in [TODO.md](TODO.md).
 
 ## Contributing
 
