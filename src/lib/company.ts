@@ -1,6 +1,6 @@
 import { IMG, STOCK } from "./catalog";
 
-/** Factory facts shown on Home and About. DRAFT: facility size, headcount and certificates await confirmation (TODO.md §2, §3). */
+/** Factory facts shown on About. DRAFT: facility size, headcount and certificates await confirmation (TODO.md §2, §3). */
 export const CREDENTIALS = [
   {
     icon: "domain",
@@ -54,4 +54,11 @@ export const PROVENANCE = [
     image: `${IMG}AB6AXuBqEboT7u1wVD02K1gporw9B1xu4ZhqPweWezoYPvYcScHTGaug0ENznwzbxgCFdnofObPqYeHrzNxOxvyK9MqcgELlPRW5nnUGIw8uL_oMGxMsKqy0JUK-lfsb077gBqta3PhyxrRZsFdQQVPA8cR9V12i_HBG-rl6YAGcC3y-K6BjEU_-AzZmgWqvvBrkmE4u3LuiORiUgDEoEnlE_GLAeAWDvYWgr1-kHUFrH1bI3jLpfV-w3EF5`,
     alt: "Foundry craftsman pouring molten brass into sand casting molds",
   },
+];
+
+/** Certificates named on Home and in the footer. DRAFT until confirmed (TODO.md §2). */
+export const CERTIFICATES = [
+  { short: "SEDEX", name: "Sedex SMETA" },
+  { short: "ISO 9001", name: "ISO 9001:2015" },
+  { short: "REACH", name: "REACH" },
 ];

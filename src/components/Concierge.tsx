@@ -21,6 +21,7 @@ type Reply = { text: string; link?: ReplyLink };
 type Message = { id: number; from: "buyer" | "desk"; text: string; query?: string; link?: ReplyLink };
 
 const QUICK_PROMPTS = [
+  { label: "Get a Quote", text: "How do I request a quote?" },
   { label: "MOQs", text: "What are your minimum order quantities?" },
   { label: "Samples", text: "Can I get a sample before a bulk order?" },
   { label: "Packaging", text: "Can you supply branded packaging?" },
@@ -47,6 +48,8 @@ function replyTo(query: string): Reply {
 
   if (/^(hi|hello|hey|salaam|assalam)/.test(q))
     return { text: "Hello! Ask me about MOQs, samples, pricing, packaging, shipping or a specific product line." };
+  if (/(request|get|send|make)\b.{0,12}\bquote|quote list|how (do|can) i order|place an order/.test(q))
+    return { text: faqAnswer(/place an order/), link: { href: "/contact", label: "Request a quote" } };
   if (article && !/retail|single|one (pair|piece)|ship|freight|transit|deliver|pay|nda|visit|audit|certif|packag|dust|box|tag/.test(q))
     return {
       text: `${article.code} ${article.name}: MOQ ${article.moq} ${article.unit.toLowerCase()}, samples in ${contractSpec(article.specs, /sample/i)}, production ${contractSpec(article.specs, /production/i)}. Indicative volume pricing and finish options are on its category page.`,

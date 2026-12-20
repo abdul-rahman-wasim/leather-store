@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Icon } from "@/components/Icon";
-import { CONTRACT_ARTICLES, catalogHref, lineProducts } from "@/lib/catalog";
-import { SIZES, responsive } from "@/lib/images";
+import { CategoryTiles } from "@/components/products/CategoryTiles";
 
 const DESCRIPTION =
   "Six private-label product lines made in our Islamabad factory. Pick a category to see styles, minimums, lead times and branding options.";
@@ -42,43 +40,7 @@ export default function ProductsPage() {
         </div>
         <p className="xl:col-span-5 font-body-lg text-body-lg text-on-surface-variant">{DESCRIPTION}</p>
       </div>
-
-      <ul className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-gutter-mobile md:gap-gutter">
-        {CONTRACT_ARTICLES.map((a, i) => {
-          const photo = a.gallery?.[0] ?? { image: a.image, imageAlt: a.imageAlt };
-          const styles = lineProducts(a.code).length;
-          return (
-            <li key={a.code}>
-              <Link
-                href={catalogHref(a.slug)}
-                className="group flex flex-col h-full border border-outline-variant bg-surface-container-low hover:border-primary transition-colors"
-              >
-                <div className="aspect-4/3 overflow-hidden bg-surface-container border-b border-outline-variant">
-                  <img
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                    alt={photo.imageAlt}
-                    {...responsive(photo.image, SIZES.third)}
-                    {...(i < 3 ? { fetchPriority: "high" as const } : { loading: "lazy" as const, decoding: "async" as const })}
-                  />
-                </div>
-                <div className="p-space-lg flex items-center justify-between gap-space-md">
-                  <div className="min-w-0">
-                    <h2 className="font-headline-sm text-headline-sm text-primary">{a.line}</h2>
-                    <p className="font-body-sm text-body-sm text-on-surface-variant mt-1">
-                      MOQ from {a.moq} {a.unit.toLowerCase()}
-                      {styles > 0 && ` · ${styles} ${styles === 1 ? "style" : "styles"}`}
-                    </p>
-                  </div>
-                  <Icon
-                    name="arrow_forward"
-                    className="shrink-0 text-secondary text-[22px] transition-transform group-hover:translate-x-1"
-                  />
-                </div>
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
+      <CategoryTiles eager />
     </div>
   );
 }
