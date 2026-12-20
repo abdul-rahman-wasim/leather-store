@@ -1,17 +1,15 @@
 import Link from "next/link";
 import { BRAND, CONTRACT_ARTICLES, TRADE_DESK, catalogHref } from "@/lib/catalog";
+import { CERTIFICATES } from "@/lib/company";
 import { LookbookButton } from "./Lookbook";
 import { WhatsAppLink } from "./WhatsAppLink";
-
-/** Same certificates as lib/company.ts CREDENTIALS. DRAFT until confirmed (TODO.md §2). */
-const CERTIFICATES = ["SEDEX", "ISO 9001", "REACH"];
 
 const COMPANY = [
   { label: "Manufacturing", href: "/manufacturing" },
   { label: "About", href: "/about" },
   { label: "FAQ", href: "/faq" },
   { label: "Guides", href: "/guides" },
-  { label: "Contact & Quote", href: "/contact" },
+  { label: "Request a Quote", href: "/contact" },
 ];
 
 const HEADING = "text-[12px] font-semibold tracking-eyebrow uppercase text-secondary-container mb-5";
@@ -75,10 +73,11 @@ export function Footer() {
             <ul className="flex flex-wrap gap-2 mb-4">
               {CERTIFICATES.map((c) => (
                 <li
-                  key={c}
+                  key={c.short}
+                  title={c.name}
                   className="whitespace-nowrap border border-secondary-container/70 px-3 py-1 text-[11px] font-semibold tracking-wider uppercase"
                 >
-                  {c}
+                  {c.short}
                 </li>
               ))}
             </ul>

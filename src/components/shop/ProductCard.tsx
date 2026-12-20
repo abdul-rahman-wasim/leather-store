@@ -74,7 +74,7 @@ export function ProductCard({ product, priority = false }: { product: Product; p
             </Link>
           </h3>
           <p className="font-body-sm text-body-sm text-on-surface-variant mt-1">
-            {product.material} · {product.tag}
+            {product.material === product.tag ? product.material : `${product.material} · ${product.tag}`}
           </p>
         </div>
         <div className="flex items-center justify-between gap-2">

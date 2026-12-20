@@ -158,8 +158,6 @@ export type ContractArticle = {
   options: [label: string, value: string];
   /** Workshop photo of the line, used on /products, /manufacturing and the category page. */
   workshop: { image: string; imageAlt: string };
-  /** Caption for the home page "Live Bench Production" strip; lines without one are left out of it. */
-  bench?: { label: string; caption: string };
   /** Full category page content; lines without it get a page built from the fields above. */
   detail?: ArticleDetail;
   /** Real photos/clips for the category page gallery, replacing the workshop + finished AI images there. */
@@ -209,7 +207,6 @@ export const CONTRACT_ARTICLES: ContractArticle[] = [
       image: `${IMG}AB6AXuDha00oZxywzPUaO7SrxrmP50b1wxY0fZnhU7zKGdHS_LEsopFwSRS8mLUHxlUoi8lGVVidVUYCCADQnC8jYvbIf9rFYDIdmF30FVsz9nxizaZsmWbatOVAeivVs-gO5FJfHrTH_8UJP3X_oRixlWYqChfa_hJE5Ef9x1GyFcKB82QEuVAJp-l8kiaXrsU3nZ9herA5vU0EmFRGAkxQcBGt8bama5jj6otYGfE3grc`,
       imageAlt: "Goodyear-welted leather boot in progress on a wooden last, surrounded by brass tacks, an awl, waxed linen thread and a cobbler's hammer",
     },
-    bench: { label: "Footwear", caption: "Hand-Welting Goodyear Boots on Wooden Lasts" },
     gallery: [
       { image: "/media/shoes/kensington-derby-front-1080.webp", imageAlt: "Brown brogued cap-toe derbies from the footwear line", label: "Derby" },
       {
@@ -251,7 +248,6 @@ export const CONTRACT_ARTICLES: ContractArticle[] = [
       image: `${IMG}AB6AXuDh45-vTSqDz4GTlksj2pXq8kb1C_wOWT3P7AOv-RIoqMacCSqTXD2NYCm7lN2m13j7nDVyxx5ku5SdKEv_CkqUPHigqgnCCRpfKUpWBA0IrfW2MvAaf3kijtycCnk68M3VGNYrud5NUKyO1HuLQUUV6ankqYB9TyostV3XxS_HakY4ArndvY4r7WnxkBM4J4yE5IMtSjRc9T_VF6pGef7qk8hIwbmHO35MQNcbd_o`,
       imageAlt: "Bridle leather canine Y-harness clamped in a wooden stitching pony beside waxed linen thread, stitching awls and sand-cast brass D-rings",
     },
-    bench: { label: "Canine Tack", caption: "Two-Needle Saddle Stitching Bridle Harnesses" },
     detail: {
       title: "Anatomical Bridle Leather Canine Y-Harness",
       intro:
@@ -346,7 +342,6 @@ export const CONTRACT_ARTICLES: ContractArticle[] = [
       image: `${IMG}AB6AXuA8-lvHQHUis_gV1i6cRbAeBhIciZvB0_gW1fI-rM61OgkqEDp-a6JLVWx6m-y5jHcyd-ArkR7MadmNAgbDLY0yF5pjEtfSzUu6y02gp5_xLgxBRFq_iH1NC6cmxBkRROao_Riwi2h0JDvdp37Z44qzkwj8A_YHhBB-T9Z_uN8D1J83n_LMtx1eU3H3PBdK_g2dqE7P37osII7K6wtW8g0eEOMgJiVpWjSc_vTBOtk`,
       imageAlt: "Brown lambskin aviator jacket laid out on a wooden pattern-cutting table with sleeve patterns, brass pattern weights, shears and shearling collar pieces",
     },
-    bench: { label: "Outerwear", caption: "Pattern Cutting & Shearling Collar Assembly" },
   },
   {
     code: "CH-412",
@@ -372,7 +367,6 @@ export const CONTRACT_ARTICLES: ContractArticle[] = [
       image: `${IMG}AB6AXuAwa2iXw-iaVdSyuUFov9uy3co4me4hVNWfBV5s6xPp0hj0_VSzGbIZSclMpdpZfCLsGQY2AecSOyqdXg0dudxeHME4PL3RG_uaKUB_fGo0cTeI-GGK-T1fLDq-XkVkk7kNo9ZqHP3qx-hJ3ppMwtH7U2qEUr9IeGKyveUomxQI0h9F_P5VfXgx4-UCDCoChvHhqI1_f6r0lziREmqyXdcTwpZk1z7D8_TG54aQuRE`,
       imageAlt: "Vegetable-tanned belts and watch straps with a wooden edge slicker, beeswax and a tray of solid brass buckles on the workbench",
     },
-    bench: { label: "Small Goods", caption: "Beeswax Edge Burnishing Belts & Watch Straps" },
   },
   {
     code: "CH-515",
@@ -887,6 +881,18 @@ export const TRANSIT_DAYS = {
 export function formatDays([min, max]: DayRange) {
   return min === max ? `${min}` : `${min}–${max}`;
 }
+
+/** Products on the home page "Featured Products" grid, in order. */
+export const FEATURED_IDS = [
+  "kensington-derby",
+  "mayfair-loafer",
+  "balmoral-oxford",
+  "chelsea-horsebit-loafer",
+  "highlands-harness",
+  "city-minimalist",
+  "atelier-aviator",
+  "heritage-moto",
+];
 
 /** Contract line a product belongs to (its MOQ, unit and lead times). */
 export const productLine = (p: Pick<Product, "category">) =>

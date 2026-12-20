@@ -1,11 +1,8 @@
 # Chamra House — Leather Store
 
-Storefront for **Chamra House**, a leather atelier and contract manufacturer in Islamabad, Pakistan. The site does two jobs:
+Trade catalogue for **Chamra House**, a trade-only private-label leather goods manufacturer in Islamabad, Pakistan. Brands and retailers browse six product lines (footwear, dog harnesses and leads, jackets, belts and straps, bags, brass hardware), add styles or whole lines to a quote list, and send it to the export desk. There are no retail prices and no checkout.
 
-- **B2B contract manufacturing**: OEM and private-label articles with MOQs, an indicative quote estimator, an RFQ portal and a batch tracker.
-- **Retail shop**: hand-welted shoes, canine harnesses and leads, and leather jackets, with a client-side cart and an invoice request.
-
-There is no backend. Catalog data is static, the cart lives in `localStorage`, and every form (RFQ, lookbook request, invoice request) emails the export desk through EmailJS behind reCAPTCHA v2. No payments are taken online: the desk replies with an invoice and a payment link.
+There is no backend. Catalog data is static, the quote list lives in `localStorage`, and every form (quote request, lookbook request) emails the export desk through EmailJS behind reCAPTCHA v2.
 
 ## Tech stack
 
@@ -29,7 +26,7 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ### Environment variables
 
-All keys are public: they end up in the browser bundle. `.env.example` explains each one.
+The `NEXT_PUBLIC_` keys are public: they end up in the browser bundle. `.env.example` explains each one.
 
 | Variable | Purpose |
 | --- | --- |
@@ -38,6 +35,7 @@ All keys are public: they end up in the browser bundle. `.env.example` explains 
 | `NEXT_PUBLIC_EMAILJS_TEMPLATE_ID` | The one shared EmailJS template that every form uses (the free plan allows 2). |
 | `NEXT_PUBLIC_EMAILJS_PUBLIC_KEY` | EmailJS public key. |
 | `NEXT_PUBLIC_RECAPTCHA_SITE_KEY` | reCAPTCHA v2 checkbox site key. Add `localhost` and the production domain to the key's domains. |
+| `ALLOWED_DEV_ORIGINS` | Optional, dev only: extra origins allowed to load the dev server (e.g. a phone on your LAN), comma-separated. Not public. |
 
 **EmailJS template setup:**
 
@@ -63,19 +61,21 @@ Run `npm run lint` and `npm run build` before every commit.
 
 | Route | Page |
 | --- | --- |
-| `/` | Home: hero carousel, factory credentials, contract article catalog, quote estimator, RFQ portal, batch tracker, provenance |
-| `/shop`, `/shop/shoes`, `/shop/canine`, `/shop/jackets`, `/shop/preview` | Shop with category filters |
-| `/products/highlands-ergonomic-harness` | Product page with a harness configurator |
-| `/cart` | Cart, dispatch countdown and invoice request |
-| `/categories` | Contract categories: filterable lines with workshop photos and RFQ toggles |
-| `/workshop` | Workshop & Process: six-stage process timeline, bench photos, factory audit booking |
-| `/articles/ch-101` … `/articles/ch-620` | Contract article pages: gallery, indicative volume pricing, finishes, private-label and packaging options |
-| `/faq` | Contract FAQ: minimums, samples, pricing, packaging, shipping, compliance |
+| `/` | Home: hero carousel, key facts, the 6 product lines, featured products, how it works, compliance, quote call to action |
+| `/products` | All 6 product lines as category tiles |
+| `/catalog/footwear` … `/catalog/brass-hardware` | Category pages: MOQ and lead-time facts, product grid, gallery, indicative volume pricing, finishes and branding options |
+| `/products/<id>` | Product pages: photos and video, colour choice, size run, MOQ, Add to Quote List, Request a Sample |
+| `/manufacturing` | How We Manufacture: process timeline, MOQ and lead-time table, quote estimator, branding and packaging, batch tracker, workshop floor |
+| `/about` | Company, factory credentials, materials and standards, buyer guides |
+| `/contact` | Request a Quote: the quote list, buyer and shipping form, export desk contacts |
+| `/faq` | Trade FAQ: minimums, samples, pricing, packaging, shipping, compliance |
 | `/guides`, `/guides/<slug>` | Buyer guides (content in `src/lib/guides.ts`) |
+
+Old addresses (`/shop`, `/categories`, `/workshop`, `/articles/*`, `/cart`) redirect permanently to their new pages; the list is `MOVED` in `next.config.ts`.
 
 Also generated: `sitemap.xml`, `robots.txt`, an Open Graph share image, the favicon and a branded 404 page.
 
-Site-wide: a floating "Islamabad Export Desk" chat with a WhatsApp handoff, an email-gated lookbook request, and toast notifications.
+Site-wide: a header with a Products menu and a "Get a Quote (n)" button, a floating "Islamabad Export Desk" chat with a WhatsApp handoff, an email-gated catalogue request, and toast notifications.
 
 ## Project structure
 
@@ -83,10 +83,11 @@ Site-wide: a floating "Islamabad Export Desk" chat with a WhatsApp handoff, an e
 src/
   app/                 Routes, root layout, globals.css (theme tokens), sitemap/robots/OG image
   components/          Shared UI (Header, Footer, Icon, Toast, Concierge, Lookbook, WhatsAppLink)
-    home/ shop/ product/ cart/   Feature components, grouped by page
+    home/ products/ shop/ product/ quote/ workshop/ article/   Feature components, grouped by page
   lib/
-    catalog.ts         All product and contract data, prices, lead times, quote pricing
-    store.ts           Cart / region / wishlist / RFQ store (useSyncExternalStore + localStorage)
+    catalog.ts         All product and contract line data, lead times, indicative contract pricing, quote-line helpers
+    company.ts         Factory credentials, provenance and certificates (About, Home, footer)
+    store.ts           Quote list store (useSyncExternalStore + localStorage)
     site.ts            Site URL, description, JSON-LD helper
     emailjs.ts         useEmailForm(): sends any form through the shared template
     icons.ts           Allowed icon names (the font is subset to these)
@@ -94,16 +95,17 @@ src/
 
 ## Editing content
 
-- **Products and contract articles** live only in `src/lib/catalog.ts`. Each retail product has both `priceUsd` and `priceGbp`.
+- **Products and contract lines** live only in `src/lib/catalog.ts`. A product's MOQ, unit and lead times come from its contract line; its catalogue number (e.g. `CH-101-03`) from its position in that line. Home's featured products are `FEATURED_IDS`.
 - **Placeholder figures:** contract pricing, customisation costs and volume discounts in `catalog.ts` are marked `PLACEHOLDER`. Replace them with real factory pricing before launch.
-- **Delivery estimates** are bench time (`makeDays`) plus `TRANSIT_DAYS`. Change them in `catalog.ts`, never in components.
+- **Lead times** come from each contract line's specs and `TRANSIT_DAYS`. Change them in `catalog.ts`, never in components.
+- **Certificates and factory facts** in `src/lib/company.ts` are drafts until confirmed (see TODO.md).
 - **New icons:** add the Material Symbol name to `ICON_NAMES` in `src/lib/icons.ts`, or it renders as plain text.
 - **Brand name:** `BRAND` and `LOGO_SRC` in `catalog.ts` (logo: `public/logo.svg`), and the default domain in `src/lib/site.ts`.
 - **Brand story:** everything is made in and shipped from the Islamabad factory. Use UK/EU place names only for destinations, customers or product style names.
 
 Full coding conventions (styling tokens, images, metadata, responsive rules) are in [CLAUDE.md](CLAUDE.md).
 
-Launch to-dos (real photos, certificates, sample fees, payment terms, RFQ upload) are tracked in [TODO.md](TODO.md).
+Launch to-dos (real photos, certificates, sample fees, payment terms, file upload on the quote form) are tracked in [TODO.md](TODO.md).
 
 ## Contributing
 
