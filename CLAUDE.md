@@ -2,7 +2,7 @@
 
 # Chamra House — leather store
 
-Next.js 16 (App Router) + React 19 + Tailwind v4 + TypeScript. No backend; static catalog data, client-side cart. Forms (RFQ, lookbook, invoice) email the export desk via EmailJS (browser SDK) behind reCAPTCHA v2, all through ONE shared template (Free plan allows 2) — env keys in `.env.example`, copy to `.env.local`.
+Next.js 16 (App Router) + React 19 + Tailwind v4 + TypeScript. Trade-only (no retail prices or checkout). No backend; static catalog data, client-side quote list. Forms (quote request, lookbook) email the export desk via EmailJS (browser SDK) behind reCAPTCHA v2, all through ONE shared template (Free plan allows 2) — env keys in `.env.example`, copy to `.env.local`.
 
 ## Structure
 
@@ -15,27 +15,25 @@ src/
     not-found.tsx         Branded 404; robots.ts, sitemap.ts, opengraph-image.tsx (share card), icon.svg (favicon)
     products/             All 6 product lines as category tiles
     catalog/[slug]/       Category page per contract line (/catalog/footwear): facts, product grid, gallery, volume tiers, specs; statically generated from CONTRACT_ARTICLES (slug)
-    products/[id]/        Generic product page (footwear: gallery + video, tone/size pickers); products/<slug>/ folders override it
+    products/[id]/        Product page for every product: gallery (+ video for footwear), colour choice, size run, MOQ, Add to Quote List / Request a Sample
     manufacturing/        How We Manufacture (process timeline, MOQ + lead-time table, quote estimator, branding/packaging, batch tracker, workshop floor, factory visit)
     about/                Company, credentials and provenance (data in lib/company.ts), guide links
-    contact/              Contact cards + RFQ form (home/RfqPortal)
-    cart/                 Cart
+    contact/              Request a Quote: quote list + buyer/shipping form (quote/QuoteRequest) + export desk card
     faq/                  Contract FAQ (accordion + FAQPage JSON-LD), content in lib/faq.ts
     guides/[slug]/        Buyer guides (index + article pages + Article JSON-LD), content in lib/guides.ts
   components/
-    MediaGallery (photos + videos with thumbnails; category and product pages), Header (trade strip + Products menu of the 6 lines + Get a Quote), Footer, Icon (Icon + Stars), Toast (toast() + <Toast/> pill, mounted in layout), WhatsAppLink (wa.me link prefilled with RFQ articles — use for every WhatsApp CTA)
+    MediaGallery (photos + videos with thumbnails; category and product pages), Header (trade strip + Products menu of the 6 lines + Get a Quote), Footer, Icon (Icon + Stars), Toast (toast() + <Toast/> pill, mounted in layout), WhatsAppLink (wa.me link prefilled with the quote list — use for every WhatsApp CTA)
     Concierge.tsx         Floating "Islamabad Export Desk" chat + WhatsApp launcher (automated replies from site data, each with a WhatsApp handoff), mounted in layout
     Lookbook.tsx          openLookbook(source) / <LookbookButton> + <LookbookDialog/> email-gated PDF request, mounted in layout
-    home/ shop/ product/ cart/ workshop/ article/   Feature components, grouped by page (home/RfqPortal sends the RFQ, home/Recaptcha is the v2 widget, home/QuoteEstimator gives indicative contract costing, cart/InvoiceRequest emails the satchel — no online payments; the desk replies with an invoice + payment link)
+    home/ shop/ product/ quote/ workshop/ article/   Feature components, grouped by page (quote/QuoteRequest sends the quote list, home/Recaptcha is the v2 widget, home/QuoteEstimator gives indicative contract costing, shop/ProductCard and product/ProductQuoteBox add products, article/ArticleConfigurator adds whole lines)
   lib/
-    catalog.ts            Types, PRODUCTS, CATEGORY_LABELS, image URLs, formatPrice, lead times (makeDays, TRANSIT_DAYS), contract pricing (unitPrice, CUSTOMIZATIONS with branding + packaging groups, estimateQuote, volumeTiers — PLACEHOLDER figures), contract line data (slug, line name, workshop photo, bench caption, optional `detail` for full category pages), catalogHref / articleHref / categoryHref / lineProducts
+    catalog.ts            Types, PRODUCTS, CATEGORY_LABELS, image URLs, TRANSIT_DAYS + formatDays, contract pricing (unitPrice, CUSTOMIZATIONS with branding + packaging groups, estimateQuote, volumeTiers — PLACEHOLDER figures), contract line data (slug, line name, workshop photo, bench caption, optional `detail` for full category pages), catalogHref / articleHref / categoryHref / lineProducts, productLine / artNo (CH-101-03), quoteSubject / quoteLines / whatsappQuoteLink
     company.ts            CREDENTIALS + PROVENANCE (Home, About). DRAFT facts and certificates (TODO.md §2, §3)
-    store.ts              Cart/region/wishlist/RFQ store (useSyncExternalStore + localStorage)
+    store.ts              Quote list store: product or whole-line items with qty + details, notes (useSyncExternalStore + localStorage)
     site.ts               SITE_URL (NEXT_PUBLIC_SITE_URL), SITE_DESCRIPTION, jsonLd() for <script type="application/ld+json">
     emailjs.ts            useEmailForm(): send({ form, subject, name, replyTo, details }) via the shared template + reCAPTCHA + status/error
     images.ts             imgUrl / responsive() / SIZES: WebP srcsets for lh3, Pexels, Unsplash and local /media/<name>-<480|800|1080>.webp
     faq.ts, guides.ts     FAQ and guide content (figures pulled from catalog.ts; add a guide by appending to GUIDES)
-    useDispatchCountdown.ts  Countdown to 18:00 dispatch cutoff (harness + cart)
 ```
 
 ## Guidelines
@@ -43,10 +41,10 @@ src/
 - Read `node_modules/next/dist/docs/` before using Next APIs. Use typed helpers `PageProps<"/route">` / `LayoutProps<"/">`; `params` is a Promise — `await` it.
 - Server Components by default. Add `"use client"` only to leaf components needing state/effects/store; keep pages as server components.
 - Import via `@/` alias (`@/lib/...`, `@/components/...`).
-- Product/catalog data lives in `src/lib/catalog.ts` only — never hardcode products in components. Prices carry both `priceUsd` and `priceGbp`; display with `formatPrice`.
+- Product/catalog data lives in `src/lib/catalog.ts` only — never hardcode products in components. Trade-only: no retail prices; the only figures are indicative contract costs (`estimateQuote`, `volumeTiers`, PLACEHOLDER).
 - Client state: read with `useStore()`, mutate with `actions.*` from `src/lib/store.ts`. No other state libraries.
 - Brand story: everything is made in, and shipped from, the Islamabad factory. No UK/EU offices, workshops or dispatch hubs. UK/EU place names only as destinations, customers or product style names.
-- Delivery estimates = bench time (`makeDays` / `orderMakeDays`) + `TRANSIT_DAYS`, shown with `formatDays`. Never hardcode day counts in components.
+- Lead times come from each contract line's specs (`contractSpec(a.specs, /sample|production/i)`) and `TRANSIT_DAYS` (`formatDays`). Never hardcode day counts in components.
 - UI source of truth: Stitch project "Chamra House B2B Catalogue" (id 5951915056447734598; trade-only redesign: Trade Catalogue, Footwear Catalogue, product, How We Manufacture, Request a Quote + mobile). Match layout and copy, but keep real product photos/names, the SVG logo, TRADE_DESK contact data and catalog.ts figures over the mock-up's.
 - Moved routes keep working through permanent redirects in `next.config.ts` (`MOVED`): add an entry whenever a public URL changes.
 - Styling: Tailwind utilities with theme tokens from `globals.css` (`bg-surface`, `text-on-surface`, `text-primary`, `font-headline-lg text-headline-lg`, ...). No raw hex colors, no CSS modules. New tokens go in `@theme`.

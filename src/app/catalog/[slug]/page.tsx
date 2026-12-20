@@ -216,6 +216,8 @@ export default async function CatalogPage(props: PageProps<"/catalog/[slug]">) {
             <ArticleConfigurator
               code={a.code}
               name={a.name}
+              moq={a.moq}
+              unit={a.unit.toLowerCase()}
               sample={a.sample}
               sampleLead={contractSpec(a.specs, /sample/i)}
               leathers={d?.leathers}

@@ -87,8 +87,8 @@ function replyTo(query: string): Reply {
   if (/capacity|volume|how much can/.test(q)) return { text: faqAnswer(/How much can you produce/) };
   if (/retail|shop|single|one (pair|piece)|just one|personal/.test(q))
     return {
-      text: "For single pieces, our retail shop sells finished shoes, harnesses and jackets; add them to your satchel and we email an invoice with a payment link.",
-      link: { href: "/products", label: "Browse products" },
+      text: "We're a trade-only manufacturer, so we don't sell single pieces. Brands and retailers can order from the MOQ, and samples can be ordered singly before a bulk run.",
+      link: { href: "/products", label: "See MOQs by product" },
     };
   if (/order|rfq|buy|start/.test(q))
     return { text: faqAnswer(/place an order/), link: { href: "/contact", label: "Get a quote" } };

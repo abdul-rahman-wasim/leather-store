@@ -102,7 +102,7 @@ export default function FaqPage() {
             href="/contact"
             className="inline-flex items-center justify-center whitespace-nowrap bg-primary-container text-surface px-7 py-3.5 font-label-md text-label-md uppercase hover:bg-tertiary-container transition-colors duration-200"
           >
-            Submit an RFQ
+            Request a Quote
           </Link>
           <WhatsAppLink className="inline-flex items-center justify-center whitespace-nowrap border border-primary-container text-primary px-7 py-3.5 font-label-md text-label-md uppercase hover:bg-primary-container hover:text-surface transition-colors duration-200">
             WhatsApp the Desk

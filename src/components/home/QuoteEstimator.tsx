@@ -8,10 +8,9 @@ import {
   QUOTE_SPREAD,
   customizationCost,
   estimateQuote,
-  formatPrice,
   type CustomizationId,
 } from "@/lib/catalog";
-import { actions, useStore } from "@/lib/store";
+import { actions } from "@/lib/store";
 import { Icon } from "../Icon";
 import { toast } from "../Toast";
 
@@ -20,13 +19,12 @@ const FIELD =
   "w-full bg-surface-container-low border border-outline-variant/40 rounded-sm px-3.5 py-2.5 text-xs text-on-surface focus:outline-none focus:border-primary";
 const MULTIPLES = [1, 2, 5, 10];
 
-const usd = (n: number) => formatPrice(n, n, "USD");
+const usd = (n: number) => `$${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const range = (n: number) => `${usd(n * (1 - QUOTE_SPREAD))} – ${usd(n * (1 + QUOTE_SPREAD))}`;
 const spec = (specs: [string, string][], match: RegExp) => specs.find(([label]) => match.test(label))?.[1] ?? "On request";
 
-/** Indicative contract costing: article × volume × private-label options, handed to the RFQ form. */
+/** Indicative contract costing: article × volume × private-label options, added to the quote list. */
 export function QuoteEstimator() {
-  const { rfqNotes } = useStore();
   const [code, setCode] = useState(CONTRACT_ARTICLES[0].code);
   const [qtyInput, setQtyInput] = useState(String(CONTRACT_ARTICLES[0].moq));
   const [options, setOptions] = useState<CustomizationId[]>([]);
@@ -41,14 +39,17 @@ export function QuoteEstimator() {
     setOptions((o) => (o.includes(id) ? o.filter((x) => x !== id) : [...o, id]));
   }
 
-  function sendAsRfq() {
-    const line = `Estimate: ${article.code} ${article.name} × ${qty} ${article.unit}${
-      chosen.length ? ` with ${chosen.map((c) => c.label).join(", ")}` : ""
-    }. Indicative ${range(quote.unit)} per unit, ${range(quote.total)} total FOB Islamabad.`;
-    actions.addRfq(article.code);
-    actions.setRfqNotes(rfqNotes ? `${rfqNotes}\n${line}` : line);
-    toast(`${article.code} estimate attached to your RFQ.`);
-    document.getElementById("rfq-portal")?.scrollIntoView({ behavior: "smooth" });
+  function addToQuote() {
+    actions.addQuote({
+      kind: "line",
+      ref: article.code,
+      qty,
+      details: [
+        ...(chosen.length ? [{ label: "Options", value: chosen.map((c) => c.label).join("; ") }] : []),
+        { label: "Estimate", value: `${range(quote.unit)} / unit FOB` },
+      ],
+    });
+    toast(`${article.code} × ${qty} ${article.unit.toLowerCase()} added to your quote list`);
   }
 
   return (
@@ -178,14 +179,14 @@ export function QuoteEstimator() {
         <button
           className="w-full bg-secondary-container text-primary hover:bg-secondary-fixed-dim transition-all active:scale-95 text-xs font-semibold tracking-eyebrow uppercase py-4 rounded-sm shadow flex items-center justify-center gap-2"
           type="button"
-          onClick={sendAsRfq}
+          onClick={addToQuote}
         >
           <Icon name="request_quote" className="text-[18px]" />
-          Send This Estimate as an RFQ
+          Add to Quote List
         </button>
         <p className="text-[11px] text-surface-dim/80 font-light leading-relaxed">
           FOB Islamabad, excluding freight and duties. Indicative ±{Math.round(QUOTE_SPREAD * 100)}%; your confirmed
-          factory costing follows within 24 hours of the RFQ.
+          factory costing follows within 24 hours of your quote request.
         </p>
       </div>
     </div>

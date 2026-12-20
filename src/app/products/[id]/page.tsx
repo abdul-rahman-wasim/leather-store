@@ -2,23 +2,27 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MediaGallery, type GalleryItem } from "@/components/MediaGallery";
-import { ProductBuyBox } from "@/components/product/ProductBuyBox";
+import { Icon } from "@/components/Icon";
+import { ProductQuoteBox } from "@/components/product/ProductQuoteBox";
 import { ProductCard } from "@/components/shop/ProductCard";
-import { BRAND, CATEGORY_LABELS, PRODUCTS, categoryHref, productHref } from "@/lib/catalog";
+import { BRAND, CATEGORY_LABELS, PRODUCTS, artNo, categoryHref, productHref } from "@/lib/catalog";
 import { SITE_URL, absoluteImage, jsonLd } from "@/lib/site";
 
-/** Generic product page for products without a dedicated route (currently footwear). */
-const PAGED = PRODUCTS.filter((p) => productHref(p) === `/products/${p.id}`);
+const CUSTOMISE = [
+  { icon: "approval", title: "Your logo", text: "Blind deboss, foil stamp or woven labels with your brand mark." },
+  { icon: "palette", title: "Your leathers & colours", text: "Any hide, tannage and colour, matched to your swatch." },
+  { icon: "package_2", title: "Your packaging", text: "Printed boxes, dust bags, hangtags and barcoded poly bags." },
+];
 
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return PAGED.map((p) => ({ id: p.id }));
+  return PRODUCTS.map((p) => ({ id: p.id }));
 }
 
 async function getProduct(props: PageProps<"/products/[id]">) {
   const { id } = await props.params;
-  const product = PAGED.find((p) => p.id === id);
+  const product = PRODUCTS.find((p) => p.id === id);
   if (!product) notFound();
   return product;
 }
@@ -44,7 +48,7 @@ export default async function ProductPage(props: PageProps<"/products/[id]">) {
           : []),
       ]
     : [{ image: p.image, imageAlt: p.imageAlt, label: p.name }];
-  const related = PAGED.filter((o) => o.category === p.category && o.id !== p.id).slice(0, 4);
+  const related = PRODUCTS.filter((o) => o.category === p.category && o.id !== p.id).slice(0, 4);
 
   // No aggregateRating until there are real customer reviews (Google's review-snippet policy).
   const productLd = jsonLd({
@@ -53,14 +57,9 @@ export default async function ProductPage(props: PageProps<"/products/[id]">) {
     description: p.description,
     image: (media?.gallery ?? [{ image: p.image }]).map((g) => absoluteImage(g.image)),
     material: p.material,
+    sku: artNo(p),
     brand: { "@type": "Brand", name: BRAND },
-    offers: {
-      "@type": "Offer",
-      url: `${SITE_URL}/products/${p.id}`,
-      price: p.priceUsd,
-      priceCurrency: "USD",
-      availability: "https://schema.org/InStock",
-    },
+    url: `${SITE_URL}${productHref(p)}`,
   });
 
   return (
@@ -98,15 +97,17 @@ export default async function ProductPage(props: PageProps<"/products/[id]">) {
           <div className="xl:col-span-5 min-w-0 flex flex-col gap-space-lg">
             <div className="border-b border-outline-variant pb-space-lg">
               <div className="flex flex-wrap items-center justify-between gap-space-sm mb-space-sm font-label-sm text-label-sm uppercase">
-                <span className="text-secondary">{p.tag}</span>
-                <span className="text-on-surface-variant">{p.stock}</span>
+                <span className="text-secondary">
+                  {CATEGORY_LABELS[p.category]} · Art # {artNo(p)}
+                </span>
+                <span className="text-on-surface-variant">{p.tag}</span>
               </div>
               <h1 className="font-headline-lg-mobile text-headline-lg-mobile md:font-headline-lg md:text-headline-lg text-primary mb-space-md">
                 {p.name}
               </h1>
               <p className="font-body-md text-body-md text-on-surface-variant">{p.description}</p>
             </div>
-            <ProductBuyBox product={p} />
+            <ProductQuoteBox product={p} />
             {p.specs && (
               <dl className="border-t border-outline-variant divide-y divide-outline-variant">
                 {p.specs.map(([label, value]) => (
@@ -119,6 +120,27 @@ export default async function ProductPage(props: PageProps<"/products/[id]">) {
             )}
           </div>
         </div>
+      </section>
+
+      <section className="py-space-2xl border-b border-outline-variant">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-space-md mb-space-lg">
+          <h2 className="font-headline-md text-headline-md text-primary">Customise for your brand</h2>
+          <Link
+            href="/manufacturing#branding"
+            className="whitespace-nowrap font-label-sm text-label-sm uppercase text-secondary hover:text-primary"
+          >
+            All branding options
+          </Link>
+        </div>
+        <ul className="grid grid-cols-1 md:grid-cols-3 gap-gutter-mobile md:gap-gutter">
+          {CUSTOMISE.map((c) => (
+            <li key={c.title} className="border border-outline-variant bg-surface-container-low p-space-lg">
+              <Icon name={c.icon} className="text-secondary mb-space-sm" />
+              <h3 className="font-headline-sm text-headline-sm text-primary mb-space-xs">{c.title}</h3>
+              <p className="font-body-sm text-body-sm text-on-surface-variant">{c.text}</p>
+            </li>
+          ))}
+        </ul>
       </section>
 
       {related.length > 0 && (

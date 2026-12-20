@@ -125,7 +125,7 @@ export const GUIDES: Guide[] = [
       {
         heading: "Sending it to us",
         paragraphs: [
-          "Add the articles closest to your design to your RFQ, describe the changes in the notes, and email the tech pack to the export desk after you submit. We review it and reply with costing, sample options and lead times.",
+          "Add the styles closest to your design to your quote list, describe the changes in the message, and email the tech pack to the export desk after you submit. We review it and reply with costing, sample options and lead times.",
         ],
       },
     ],
