@@ -99,7 +99,7 @@ export default function FaqPage() {
         </div>
         <div className="flex flex-col sm:flex-row gap-space-sm shrink-0">
           <Link
-            href="/#rfq-portal"
+            href="/contact"
             className="inline-flex items-center justify-center whitespace-nowrap bg-primary-container text-surface px-7 py-3.5 font-label-md text-label-md uppercase hover:bg-tertiary-container transition-colors duration-200"
           >
             Submit an RFQ

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Icon, Stars } from "@/components/Icon";
 import { AddSuiteButton } from "@/components/product/AddSuiteButton";
 import { HarnessConfigurator } from "@/components/product/HarnessConfigurator";
-import { BRAND, HARNESS_SLUG, IMG, PRODUCTS } from "@/lib/catalog";
+import { BRAND, CATEGORY_LABELS, HARNESS_SLUG, IMG, PRODUCTS, categoryHref } from "@/lib/catalog";
 import { SITE_URL, jsonLd } from "@/lib/site";
 import { SIZES, responsive } from "@/lib/images";
 
@@ -134,8 +134,8 @@ export default function HarnessPage() {
             Atelier
           </Link>
           <span className="text-outline/40">/</span>
-          <Link className="hover:text-primary transition-colors" href="/shop/canine">
-            The Canine Collection
+          <Link className="hover:text-primary transition-colors" href={categoryHref("canine")}>
+            {CATEGORY_LABELS.canine}
           </Link>
           <span className="text-outline/40">/</span>
           <span className="text-primary font-semibold">The Highlands Ergonomic Harness</span>

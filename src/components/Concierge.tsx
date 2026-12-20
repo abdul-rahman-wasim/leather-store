@@ -49,12 +49,12 @@ function replyTo(query: string): Reply {
     return { text: "Hello! Ask me about MOQs, samples, pricing, packaging, shipping or a specific product line." };
   if (article && !/retail|single|one (pair|piece)|ship|freight|transit|deliver|pay|nda|visit|audit|certif|packag|dust|box|tag/.test(q))
     return {
-      text: `${article.code} ${article.name}: MOQ ${article.moq} ${article.unit.toLowerCase()}, samples in ${contractSpec(article.specs, /sample/i)}, production ${contractSpec(article.specs, /production/i)}. Indicative volume pricing and finish options are on the article page.`,
-      link: { href: articleHref(article.code), label: `View Art # ${article.code}` },
+      text: `${article.code} ${article.name}: MOQ ${article.moq} ${article.unit.toLowerCase()}, samples in ${contractSpec(article.specs, /sample/i)}, production ${contractSpec(article.specs, /production/i)}. Indicative volume pricing and finish options are on its category page.`,
+      link: { href: articleHref(article.code), label: `View ${article.line}` },
     };
   if (/moq|minimum|how many|quantity/.test(q))
-    return { text: faqAnswer(/minimum order/), link: { href: "/categories", label: "Compare contract lines" } };
-  if (/swatch/.test(q)) return { text: faqAnswer(/swatches/), link: { href: "/categories", label: "Browse contract lines" } };
+    return { text: faqAnswer(/minimum order/), link: { href: "/products", label: "Compare product lines" } };
+  if (/swatch/.test(q)) return { text: faqAnswer(/swatches/), link: { href: "/products", label: "Browse product lines" } };
   if (/sample|prototype/.test(q)) {
     const fee = /fee|cost|price|charge/.test(q);
     return {
@@ -63,23 +63,23 @@ function replyTo(query: string): Reply {
     };
   }
   if (/packag|box|dust ?bag|hang ?tag|poly ?bag|gift/.test(q))
-    return { text: faqAnswer(/branded packaging/), link: { href: "/#quote-estimator", label: "Price packaging in the estimator" } };
+    return { text: faqAnswer(/branded packaging/), link: { href: "/manufacturing#quote-estimator", label: "Price packaging in the estimator" } };
   if (/logo|brand|label|deboss|emboss|foil|private/.test(q))
-    return { text: faqAnswer(/private-label branding/), link: { href: "/#quote-estimator", label: "Open the quote estimator" } };
+    return { text: faqAnswer(/private-label branding/), link: { href: "/manufacturing#quote-estimator", label: "Open the quote estimator" } };
   if (/pay|deposit|invoice|\bterms\b|l\/c|bank|transfer/.test(q))
     return { text: faqAnswer(/payment terms/), link: { href: "/faq#pricing", label: "Pricing & payment FAQ" } };
   if (/price|cost|quote|pricing|cheap|discount/.test(q))
-    return { text: faqAnswer(/prices on the site/), link: { href: "/#quote-estimator", label: "Open the quote estimator" } };
+    return { text: faqAnswer(/prices on the site/), link: { href: "/manufacturing#quote-estimator", label: "Open the quote estimator" } };
   if (/freight|ship|deliver|transit|\bair\b|\bsea\b|lead time|how long/.test(q) && !/incoterm|\bfob\b|\bcif\b/.test(q))
     return {
-      text: `Air freight from Islamabad takes ${formatDays(TRANSIT_DAYS.uk)} days to the UK, ${formatDays(TRANSIT_DAYS.eu)} to the EU and ${formatDays(TRANSIT_DAYS.us)} to the US after production, duties pre-paid on DDP. Production times are listed on each article page; ocean freight is quoted per order.`,
+      text: `Air freight from Islamabad takes ${formatDays(TRANSIT_DAYS.uk)} days to the UK, ${formatDays(TRANSIT_DAYS.eu)} to the EU and ${formatDays(TRANSIT_DAYS.us)} to the US after production, duties pre-paid on DDP. Production times are listed on each category page; ocean freight is quoted per order.`,
       link: { href: "/faq#shipping", label: "Shipping FAQ" },
     };
   if (/incoterm|\bfob\b|\bcif\b|ddp|dut(y|ies)|customs/.test(q))
     return { text: faqAnswer(/Incoterms/), link: { href: "/faq#shipping", label: "Shipping FAQ" } };
   if (/nda|confidential/.test(q)) return { text: faqAnswer(/NDA/) };
   if (/visit|audit|tour|factory|facility|workshop|process|quality|qc|inspect/.test(q))
-    return { text: faqAnswer(/visit or audit/), link: { href: "/workshop", label: "Workshop & Process" } };
+    return { text: faqAnswer(/visit or audit/), link: { href: "/manufacturing", label: "How we manufacture" } };
   if (/certif|sedex|iso|reach|lwg|complian/.test(q))
     return { text: faqAnswer(/certifications/), link: { href: "/faq#quality", label: "Quality & compliance FAQ" } };
   if (/tech ?pack|design|sketch|custom|own/.test(q))
@@ -88,10 +88,10 @@ function replyTo(query: string): Reply {
   if (/retail|shop|single|one (pair|piece)|just one|personal/.test(q))
     return {
       text: "For single pieces, our retail shop sells finished shoes, harnesses and jackets; add them to your satchel and we email an invoice with a payment link.",
-      link: { href: "/shop", label: "Visit the shop" },
+      link: { href: "/products", label: "Browse products" },
     };
   if (/order|rfq|buy|start/.test(q))
-    return { text: faqAnswer(/place an order/), link: { href: "/#rfq-portal", label: "Open the RFQ portal" } };
+    return { text: faqAnswer(/place an order/), link: { href: "/contact", label: "Get a quote" } };
   return {
     text: "That one needs a person. Send it to the export desk on WhatsApp for a personal reply, or browse the FAQ.",
     link: { href: "/faq", label: "Read the FAQ" },

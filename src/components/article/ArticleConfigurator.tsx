@@ -12,7 +12,7 @@ import {
 import { actions, useStore } from "@/lib/store";
 import { toast } from "../Toast";
 
-/** On article pages the branding group reads as tooling. */
+/** On category pages the branding group reads as tooling. */
 const GROUPS = CUSTOMIZATION_GROUPS.map((g) =>
   g.id === "branding" ? { ...g, label: "Private-Label & Bespoke Tooling" } : g,
 );
@@ -182,7 +182,7 @@ export function ArticleConfigurator({
       {feedback && (
         <p role="status" className="font-body-sm text-body-sm text-secondary border-l-2 border-secondary pl-3 py-1">
           {feedback}{" "}
-          <Link href="/#rfq-portal" className="underline font-semibold whitespace-nowrap">
+          <Link href="/contact" className="underline font-semibold whitespace-nowrap">
             Open RFQ portal
           </Link>
         </p>

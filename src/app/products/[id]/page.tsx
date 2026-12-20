@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { MediaGallery, type GalleryItem } from "@/components/MediaGallery";
 import { ProductBuyBox } from "@/components/product/ProductBuyBox";
 import { ProductCard } from "@/components/shop/ProductCard";
-import { BRAND, CATEGORY_LABELS, PRODUCTS, productHref } from "@/lib/catalog";
+import { BRAND, CATEGORY_LABELS, PRODUCTS, categoryHref, productHref } from "@/lib/catalog";
 import { SITE_URL, absoluteImage, jsonLd } from "@/lib/site";
 
 /** Generic product page for products without a dedicated route (currently footwear). */
@@ -77,7 +77,7 @@ export default async function ProductPage(props: PageProps<"/products/[id]">) {
             /
           </li>
           <li>
-            <Link className="hover:text-primary transition-colors" href={`/shop/${p.category}`}>
+            <Link className="hover:text-primary transition-colors" href={categoryHref(p.category)}>
               {CATEGORY_LABELS[p.category]}
             </Link>
           </li>
@@ -126,7 +126,7 @@ export default async function ProductPage(props: PageProps<"/products/[id]">) {
           <div className="flex items-end justify-between gap-space-md mb-space-lg">
             <h2 className="font-headline-md text-headline-md text-primary">More {CATEGORY_LABELS[p.category]}</h2>
             <Link
-              href={`/shop/${p.category}`}
+              href={categoryHref(p.category)}
               className="whitespace-nowrap font-label-sm text-label-sm uppercase text-secondary hover:text-primary"
             >
               View all
