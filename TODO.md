@@ -89,3 +89,23 @@ Buyers currently email tech packs separately. EmailJS's free plan doesn't send a
 
 - [ ] Review the three starter guides in `src/lib/guides.ts` (accuracy, tone) and keep publishing (aim: 1–2 a month)
 - [ ] Review FAQ answers on `/faq` once sample fees and payment terms are decided
+
+## 9. Optimisations (found 2026-12-21, not started)
+
+- [ ] Phone hero: serve a portrait crop of the hero image to phones (largest-paint is ~4.5 s on slow 4G)
+- [ ] Self-host the Material Symbols icon font (Google Fonts stylesheet blocks first paint)
+- [ ] Load the EmailJS library only when a form is submitted (it ships on every page via the layout's Lookbook)
+- [ ] Load the chat bot (Concierge + FAQ text) only when it is opened
+- [ ] Long cache headers for `public/media` in `next.config.ts` (currently re-validated every visit)
+- [ ] Repo weight: move product media to Git LFS or a storage bucket as the catalog grows
+- [ ] Run Lighthouse on shop, cart and shoe product pages
+
+## 10. Fixes (found 2026-12-21, not started)
+
+- [ ] New visitors start with a demo harness in the satchel and CH-204 in the RFQ ("RFQ (1)"): start both empty
+- [ ] Shop card "Add to Satchel" on shoes adds no size: send to the product page or ask for a size
+- [ ] Rename the localStorage key `velluto-hide-store-v1` (old brand) before launch; renaming clears saved carts
+- [ ] Product pages for canine and outerwear products (reuse `/products/[id]`)
+- [ ] Branded error page (`error.tsx` / `global-error.tsx`)
+- [ ] Security headers (frame-ancestors / CSP, referrer policy, etc.)
+- [ ] Analytics to measure RFQ and satchel conversions
