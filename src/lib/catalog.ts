@@ -167,6 +167,8 @@ export type ContractArticle = {
   bench?: { label: string; caption: string };
   /** Full article page content; lines without it get a page built from the fields above. */
   detail?: ArticleDetail;
+  /** Real photos/clips for the article page gallery, replacing the workshop + finished AI images there. */
+  gallery?: (MediaImage & { video?: string })[];
 };
 
 /** A selectable finish on an article page; `swatch` is a theme background utility. */
@@ -212,6 +214,22 @@ export const CONTRACT_ARTICLES: ContractArticle[] = [
       imageAlt: "Goodyear-welted leather boot in progress on a wooden last, surrounded by brass tacks, an awl, waxed linen thread and a cobbler's hammer",
     },
     bench: { label: "Footwear", caption: "Hand-Welting Goodyear Boots on Wooden Lasts" },
+    gallery: [
+      { image: "/media/shoes/kensington-derby-front-1080.webp", imageAlt: "Brown brogued cap-toe derbies from the footwear line", label: "Derby" },
+      {
+        image: "/media/shoes/whitehall-cap-toe-oxford-photo-1080.webp",
+        imageAlt: "Black box-calf cap-toe oxfords from the footwear line",
+        label: "Oxford",
+      },
+      { image: "/media/shoes/balmoral-oxford-top-1080.webp", imageAlt: "Cognac brogue oxfords, top view", label: "Brogue" },
+      { image: "/media/shoes/mayfair-loafer-top-1080.webp", imageAlt: "Espresso penny loafers, top view", label: "Loafer" },
+      {
+        image: "/media/shoes/holborn-suede-derby-on-foot-1080.webp",
+        imageAlt: "Navy suede derbies worn with chinos",
+        label: "On Foot",
+        video: "/media/shoes/holborn-suede-derby-on-foot.mp4",
+      },
+    ],
   },
   {
     code: "CH-204",
@@ -415,6 +433,56 @@ export function formatPrice(usd: number, gbp: number, currency: Currency) {
   return `${symbol}${value.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
+/** A photo on a product or article page; `label` names the angle in the thumbnail strip. */
+export type MediaImage = { image: string; imageAlt: string; label: string };
+
+/** Our own product photography and video, rendered into public/media (see TODO.md for the build script notes). */
+export type ProductMedia = {
+  gallery: MediaImage[];
+  /** Turntable or product clip, also played on the shop card on hover. */
+  video: string;
+  /** On-foot clip shown on the product page when we have one. */
+  onFootVideo?: string;
+  /** Product shot on pure white: shown uncropped and blended into the card background. */
+  cutout: boolean;
+};
+
+const SHOE_MEDIA = "/media/shoes";
+const TURNTABLE = [
+  ["top", "Top"],
+  ["front", "Front"],
+  ["back", "Heel"],
+] as const;
+const PRODUCT_CLIP = [
+  ["front", "Front"],
+  ["pair", "Pair"],
+  ["angle", "Angle"],
+] as const;
+
+/** `image`, `imageAlt` and `media` for a shoe whose stills and clips live in public/media/shoes/<slug>-*. */
+function shoeMedia(
+  slug: string,
+  alt: string,
+  views: typeof TURNTABLE | typeof PRODUCT_CLIP,
+  onFoot = false,
+  photo = false,
+): Pick<Product, "image" | "imageAlt" | "media"> {
+  const still = (view: string) => `${SHOE_MEDIA}/${slug}-${view}-1080.webp`;
+  const gallery: MediaImage[] = views.map(([view, label]) => ({ image: still(view), imageAlt: `${alt}, ${label.toLowerCase()} view`, label }));
+  if (photo) gallery.push({ image: still("photo"), imageAlt: `${alt}, studio photo`, label: "Studio" });
+  if (onFoot) gallery.push({ image: still("on-foot"), imageAlt: `${alt}, worn`, label: "On Foot" });
+  return {
+    image: gallery[0].image,
+    imageAlt: alt,
+    media: {
+      gallery,
+      video: `${SHOE_MEDIA}/${slug}.mp4`,
+      onFootVideo: onFoot ? `${SHOE_MEDIA}/${slug}-on-foot.mp4` : undefined,
+      cutout: views === TURNTABLE,
+    },
+  };
+}
+
 export type Product = {
   id: string;
   category: Category;
@@ -434,6 +502,8 @@ export type Product = {
   specs?: [label: string, value: string][];
   /** Dedicated page that overrides the generic /products/<id> route. */
   href?: string;
+  /** Real photos and video; products without it still use the AI image. */
+  media?: ProductMedia;
   addedOrder: number;
 };
 
@@ -443,6 +513,8 @@ export const TONES: Record<string, { name: string; short: string }> = {
   "#3B251E": { name: "Espresso Brown", short: "Espresso" },
   "#1C1A19": { name: "Midnight Onyx", short: "Onyx" },
   "#5E583A": { name: "Highland Olive Tan", short: "Olive Tan" },
+  "#4A1C22": { name: "Oxblood Burgundy", short: "Oxblood" },
+  "#1F2A44": { name: "Navy Suede", short: "Navy" },
 };
 
 /** Size runs per category, chosen on the product page and recorded on the cart line. */
@@ -452,7 +524,9 @@ export const SIZE_RUNS: Record<Category, { label: string; sizes: string[] }> = {
   canine: { label: "Harness Size", sizes: ["S", "M", "L"] },
 };
 
-export const productHref = (p: Pick<Product, "id" | "href">) => p.href ?? `/products/${p.id}`;
+/** Product detail page: a dedicated route (`href`), the generic /products/<id> page for footwear, or none. */
+export const productHref = (p: Pick<Product, "id" | "href" | "category">) =>
+  p.href ?? (p.category === "shoes" ? `/products/${p.id}` : undefined);
 
 /** Shop sub-routes: /shop/<filter>. */
 export const SHOP_FILTERS = ["shoes", "canine", "jackets", "preview"] as const;
@@ -470,20 +544,19 @@ export const PRODUCTS: Product[] = [
     collection: "Footwear",
     tag: "Goodyear Welted",
     name: "The Kensington Derby",
-    description: "Tuscan calfskin conditioned with chestnut oil and oil-treated water-resistant sole.",
+    description: "Rich brown Tuscan calf derby with a brogued cap toe and an oil-treated, water-resistant sole.",
     priceUsd: 420,
     priceGbp: 340,
-    image: `${IMG}AB6AXuCscKxzmbI4ZrvTcGQwybFBj9HjUzMQsoaUbOhqczD9OPHlXfQjgVf_3fypP7iJ8ag0_7vFLwa7I6XsbM1pAMBlKY-TLHVJ8jXs2gLOOpbzzfYsJ7mPNBXFIFM9IZIzXk2k6JHEwH93dTMCSj0mHG8JtIhiEkK9CJu4f5i7F4JXVTUmqNBTLP8se4imweROR_zwqoAneKpamf0hUJfwbf0W13tT1_EkLs9pqVK_LElRTjWG3TKAHHIu`,
-    imageAlt: "Hand-welted Kensington Derby shoes in chestnut cognac Tuscan calfskin on a limestone pedestal",
+    ...shoeMedia("kensington-derby", "Kensington Derbies in rich brown calfskin with a brogued cap toe and open lacing", PRODUCT_CLIP, true),
     stock: "In Stock • Ready to Ship",
     material: "Tuscan Calfskin",
     specs: [
-      ["Upper", "Tuscan calfskin conditioned with chestnut oil"],
+      ["Upper", "Rich brown Tuscan calfskin, brogued cap toe"],
       ["Construction", "Goodyear welted, hand-lasted in Islamabad"],
       ["Sole", "Oil-treated, water-resistant leather sole"],
       ["Care", "Wax polish monthly; rest on cedar shoe trees"],
     ],
-    swatches: ["#8E431E", "#3B251E", "#1C1A19"],
+    swatches: ["#3B251E", "#8E431E", "#1C1A19"],
     addedOrder: 3,
   },
   {
@@ -535,8 +608,7 @@ export const PRODUCTS: Product[] = [
     description: "Burnished espresso French calf with channel soles and brass heel nails for lasting wear.",
     priceUsd: 395,
     priceGbp: 320,
-    image: `${IMG}AB6AXuBVhl-nl_5c3tFT9AF6WzIOVhEBgNFvOdbjxSJMltR9iTOu6vP8vtg9vmjH7hAnWatDkIvb1oCnfxhATNMKr884OQmMlf-GZ6f2UG9U2wXr_4oltDr8RbjMJcCoF5sTOg97yrFTRMMPdlNzES02umXOYBci2wsbFdr7wCvjduVR7puCePlokDoHcHhfEL_BigOttGe5-QT6OG4vccbp_WtyFYKqUP_XOMQKyk9CJAlbNpyQChHPITzF`,
-    imageAlt: "Mayfair Penny Loafers in burnished espresso leather on an oak parquet floor",
+    ...shoeMedia("mayfair-loafer", "Mayfair Penny Loafers in burnished espresso calfskin", TURNTABLE),
     stock: "In Stock",
     material: "French Calfskin",
     specs: [
@@ -597,17 +669,16 @@ export const PRODUCTS: Product[] = [
     id: "balmoral-oxford",
     category: "shoes",
     collection: "Footwear",
-    tag: "Museum Calf",
+    tag: "Burnished Calf",
     name: "The Balmoral Oxford",
-    description: "Marbled museum calfskin with closed lacing and beveled fiddleback waist sole.",
+    description: "Hand-burnished cognac calf with brogue detailing, closed lacing and a bevelled fiddleback waist.",
     priceUsd: 450,
     priceGbp: 365,
-    image: `${IMG}AB6AXuCymMsIn49G2EgV9k-NBxgA6AOm_VG7D4SyQ_Cfja097csR5z3cnXhUp9Z6n82-62x3jDDZLWbRlcSQl01FQpGASohCvVTZKinuWxF7izktPYJYUYFPHQpbYxMjUX_H7n1EIpoR5oEmQxu0YUzz4Uleh63yBW9-FA61DnrFpE8zWBzhIUvPdCMDOJzw0qjYtSufO5uKmCjFx9jlNYDuX2wE61SyXE2Kyx9T0zgD80GGesIEay-lRTlA`,
-    imageAlt: "Balmoral Oxford shoe in hand-buffed museum calf with brogue perforations in a classic study",
+    ...shoeMedia("balmoral-oxford", "Balmoral Oxfords in burnished cognac calf with brogue detailing and closed lacing", TURNTABLE),
     stock: "In Stock",
-    material: "Museum Calf",
+    material: "Burnished Calfskin",
     specs: [
-      ["Upper", "Marbled museum calfskin"],
+      ["Upper", "Hand-burnished cognac calfskin with brogue detailing"],
       ["Lacing", "Closed Balmoral lacing"],
       ["Sole", "Leather sole with bevelled fiddleback waist"],
       ["Care", "Wax polish monthly; rest on cedar shoe trees"],
@@ -636,6 +707,238 @@ export const PRODUCTS: Product[] = [
     ],
     swatches: ["#5E583A", "#1C1A19"],
     addedOrder: 1,
+  },
+  // New footwear from our own product media. PLACEHOLDER prices and DRAFT specs: confirm before launch (TODO.md).
+  {
+    id: "regent-patina-oxford",
+    category: "shoes",
+    collection: "Footwear",
+    tag: "Hand Patina",
+    name: "The Regent Patina Oxford",
+    description: "Black calf cap-toe oxford with a hand-applied burgundy patina across the vamp and toe.",
+    priceUsd: 465,
+    priceGbp: 375,
+    ...shoeMedia("regent-patina-oxford", "Regent Patina Oxford in black calf with a burgundy hand patina", TURNTABLE),
+    stock: "In Stock",
+    material: "Patina Calfskin",
+    specs: [
+      ["Upper", "Black calfskin with hand-applied burgundy patina"],
+      ["Style", "Cap-toe oxford, closed lacing"],
+      ["Sole", "Black leather sole"],
+      ["Care", "Neutral wax polish only, to protect the patina"],
+    ],
+    swatches: ["#1C1A19", "#4A1C22"],
+    addedOrder: 8,
+  },
+  {
+    id: "belgravia-bit-loafer",
+    category: "shoes",
+    collection: "Footwear",
+    tag: "Pebble Grain",
+    name: "The Belgravia Bit Loafer",
+    description: "Black pebble-grain loafer with a slim metal bit and a stacked tan heel.",
+    priceUsd: 385,
+    priceGbp: 310,
+    ...shoeMedia("belgravia-bit-loafer", "Belgravia Bit Loafers in black pebble-grain leather with a metal bit and stacked tan heel", TURNTABLE),
+    stock: "In Stock",
+    material: "Pebble-Grain Calf",
+    specs: [
+      ["Upper", "Black pebble-grain calfskin"],
+      ["Detail", "Metal bit across the vamp"],
+      ["Heel", "Stacked heel with natural tan edge"],
+      ["Care", "Brush off dust; condition monthly"],
+    ],
+    swatches: ["#1C1A19"],
+    addedOrder: 9,
+  },
+  {
+    id: "chelsea-horsebit-loafer",
+    category: "shoes",
+    collection: "Footwear",
+    tag: "Lug Sole",
+    name: "The Chelsea Horsebit Loafer",
+    description: "Chocolate pebble-grain loafer with a gold-tone horsebit on a cushioned rubber sole.",
+    priceUsd: 375,
+    priceGbp: 300,
+    ...shoeMedia("chelsea-horsebit-loafer", "Chelsea Horsebit Loafers in chocolate pebble-grain leather with a gold-tone horsebit and gum rubber sole", TURNTABLE),
+    stock: "In Stock",
+    material: "Pebble-Grain Calf",
+    specs: [
+      ["Upper", "Chocolate pebble-grain calfskin"],
+      ["Detail", "Gold-tone horsebit hardware"],
+      ["Sole", "Cushioned gum rubber sole"],
+      ["Care", "Brush off dust; condition monthly"],
+    ],
+    swatches: ["#3B251E"],
+    addedOrder: 10,
+  },
+  {
+    id: "marylebone-tassel-loafer",
+    category: "shoes",
+    collection: "Footwear",
+    tag: "Burnished Calf",
+    name: "The Marylebone Tassel Loafer",
+    description: "Burnished brown calf loafer with a tasselled lace and brogued cap toe.",
+    priceUsd: 395,
+    priceGbp: 320,
+    ...shoeMedia("marylebone-tassel-loafer", "Marylebone Tassel Loafers in burnished brown calf with tassels and a brogued cap toe", TURNTABLE),
+    stock: "In Stock",
+    material: "Burnished Calfskin",
+    specs: [
+      ["Upper", "Hand-burnished brown calfskin"],
+      ["Detail", "Tasselled lace; brogued cap toe"],
+      ["Sole", "Black leather sole"],
+      ["Care", "Wax polish monthly; rest on cedar shoe trees"],
+    ],
+    swatches: ["#3B251E", "#8E431E"],
+    addedOrder: 11,
+  },
+  {
+    id: "knightsbridge-gusset-brogue",
+    category: "shoes",
+    collection: "Footwear",
+    tag: "Slip-On",
+    name: "The Knightsbridge Gusset Brogue",
+    description: "Espresso burnished brogue with elastic side gussets: the look of a lace-up, the ease of a slip-on.",
+    priceUsd: 425,
+    priceGbp: 345,
+    ...shoeMedia("knightsbridge-gusset-brogue", "Knightsbridge Gusset Brogues in burnished espresso calf with elastic side gussets and brogued toe", TURNTABLE),
+    stock: "In Stock",
+    material: "Burnished Calfskin",
+    specs: [
+      ["Upper", "Hand-burnished espresso calfskin"],
+      ["Fastening", "Elastic side gussets, no laces"],
+      ["Detail", "Brogued cap toe"],
+      ["Care", "Wax polish monthly; rest on cedar shoe trees"],
+    ],
+    swatches: ["#3B251E"],
+    addedOrder: 12,
+  },
+  {
+    id: "soho-crossover-loafer",
+    category: "shoes",
+    collection: "Footwear",
+    tag: "Soft Grain",
+    name: "The Soho Crossover Loafer",
+    description: "Unlined-look black grained loafer with a crossover strap and a slim, flexible profile.",
+    priceUsd: 365,
+    priceGbp: 295,
+    ...shoeMedia("soho-crossover-loafer", "Soho Crossover Loafers in black grained leather with a crossover strap", TURNTABLE),
+    stock: "In Stock",
+    material: "Grained Calfskin",
+    specs: [
+      ["Upper", "Black grained calfskin"],
+      ["Detail", "Crossover saddle strap"],
+      ["Sole", "Slim black leather sole"],
+      ["Care", "Brush off dust; condition monthly"],
+    ],
+    swatches: ["#1C1A19"],
+    addedOrder: 13,
+  },
+  {
+    id: "windsor-oxblood-oxford",
+    category: "shoes",
+    collection: "Footwear",
+    tag: "Oxblood Calf",
+    name: "The Windsor Oxblood Oxford",
+    description: "Deep oxblood calf oxford with a clean seamed toe and hand-burnished shading.",
+    priceUsd: 445,
+    priceGbp: 360,
+    ...shoeMedia("windsor-oxblood-oxford", "Windsor Oxblood Oxfords in deep burgundy burnished calf with closed lacing", TURNTABLE),
+    stock: "In Stock",
+    material: "Burnished Calfskin",
+    specs: [
+      ["Upper", "Oxblood calfskin, hand-burnished"],
+      ["Style", "Oxford, closed lacing"],
+      ["Sole", "Black leather sole"],
+      ["Care", "Burgundy or neutral wax polish monthly"],
+    ],
+    swatches: ["#4A1C22"],
+    addedOrder: 14,
+  },
+  {
+    id: "hampstead-two-tone-oxford",
+    category: "shoes",
+    collection: "Footwear",
+    tag: "Suede & Calf",
+    name: "The Hampstead Two-Tone Oxford",
+    description: "Chocolate suede quarters paired with a polished cognac calf cap toe and heel.",
+    priceUsd: 455,
+    priceGbp: 370,
+    ...shoeMedia("hampstead-two-tone-oxford", "Hampstead Two-Tone Oxfords with chocolate suede quarters and a polished cognac calf cap toe", TURNTABLE),
+    stock: "In Stock",
+    material: "Suede & Calfskin",
+    specs: [
+      ["Upper", "Chocolate suede with polished cognac calf cap and heel"],
+      ["Style", "Cap-toe oxford, closed lacing"],
+      ["Sole", "Black leather sole"],
+      ["Care", "Suede brush and protector spray; wax the calf panels"],
+    ],
+    swatches: ["#3B251E", "#8E431E"],
+    addedOrder: 15,
+  },
+  {
+    id: "holborn-suede-derby",
+    category: "shoes",
+    collection: "Footwear",
+    tag: "Navy Suede",
+    name: "The Holborn Suede Derby",
+    description: "Navy suede cap-toe derby with open lacing: dressed up or down, from tailoring to chinos.",
+    priceUsd: 395,
+    priceGbp: 320,
+    ...shoeMedia("holborn-suede-derby", "Holborn Suede Derbies in navy suede with a cap toe and open lacing", PRODUCT_CLIP, true),
+    stock: "In Stock",
+    material: "Calf Suede",
+    specs: [
+      ["Upper", "Navy calf suede"],
+      ["Style", "Cap-toe derby, open lacing"],
+      ["Sole", "Black leather sole"],
+      ["Care", "Suede brush and protector spray"],
+    ],
+    swatches: ["#1F2A44"],
+    addedOrder: 16,
+  },
+  {
+    id: "whitehall-cap-toe-oxford",
+    category: "shoes",
+    collection: "Footwear",
+    tag: "Box Calf",
+    name: "The Whitehall Cap-Toe Oxford",
+    description: "The black cap-toe oxford every wardrobe needs: polished box calf and closed lacing.",
+    priceUsd: 425,
+    priceGbp: 345,
+    ...shoeMedia("whitehall-cap-toe-oxford", "Whitehall Cap-Toe Oxfords in polished black box calf", PRODUCT_CLIP, true, true),
+    stock: "In Stock",
+    material: "Box Calf",
+    specs: [
+      ["Upper", "Polished black box calf"],
+      ["Style", "Cap-toe oxford, closed lacing"],
+      ["Sole", "Black leather sole"],
+      ["Care", "Black wax polish monthly; rest on cedar shoe trees"],
+    ],
+    swatches: ["#1C1A19"],
+    addedOrder: 17,
+  },
+  {
+    id: "temple-wholecut-oxford",
+    category: "shoes",
+    collection: "Footwear",
+    tag: "Wholecut",
+    name: "The Temple Wholecut Oxford",
+    description: "A plain-toe black oxford with clean lines and a high polish for formal dress.",
+    priceUsd: 435,
+    priceGbp: 350,
+    ...shoeMedia("temple-wholecut-oxford", "Temple Plain-Toe Oxfords in polished black calf", PRODUCT_CLIP),
+    stock: "In Stock",
+    material: "Polished Calf",
+    specs: [
+      ["Upper", "Polished black calfskin"],
+      ["Style", "Plain-toe oxford, closed lacing"],
+      ["Sole", "Black leather sole"],
+      ["Care", "Black wax polish monthly; rest on cedar shoe trees"],
+    ],
+    swatches: ["#1C1A19"],
+    addedOrder: 18,
   },
 ];
 

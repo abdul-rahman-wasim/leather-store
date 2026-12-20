@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArticleConfigurator } from "@/components/article/ArticleConfigurator";
-import { ArticleGallery } from "@/components/article/ArticleGallery";
 import { Icon } from "@/components/Icon";
+import { MediaGallery, type GalleryItem } from "@/components/MediaGallery";
 import {
   BRAND,
   CONTRACT_ARTICLES,
@@ -13,7 +13,7 @@ import {
   contractSpec,
   volumeTiers,
 } from "@/lib/catalog";
-import { SITE_URL, jsonLd } from "@/lib/site";
+import { SITE_URL, absoluteImage, jsonLd } from "@/lib/site";
 
 export const dynamicParams = false;
 
@@ -35,7 +35,7 @@ export async function generateMetadata(props: PageProps<"/articles/[code]">): Pr
   return {
     title: `Art # ${a.code}: ${title}`,
     description,
-    openGraph: { title, description, images: [{ url: a.workshop.image, alt: a.workshop.imageAlt }] },
+    openGraph: { title, description, images: [{ url: absoluteImage((a.gallery?.[0] ?? a.workshop).image), alt: (a.gallery?.[0] ?? a.workshop).imageAlt }] },
   };
 }
 
@@ -49,7 +49,7 @@ export default async function ArticlePage(props: PageProps<"/articles/[code]">) 
   const intro = d?.intro ?? a.description;
   const unit = a.unit.toLowerCase();
   const tiers = volumeTiers(a);
-  const images = [
+  const images: GalleryItem[] = a.gallery ?? [
     { image: a.workshop.image, imageAlt: a.workshop.imageAlt, label: "Workshop" },
     ...(d?.gallery ?? [{ image: a.image, imageAlt: a.imageAlt, label: "Finished" }]),
   ];
@@ -60,7 +60,7 @@ export default async function ArticlePage(props: PageProps<"/articles/[code]">) 
     name: title,
     description: intro,
     sku: a.code,
-    image: images.map((i) => i.image),
+    image: images.map((i) => absoluteImage(i.image)),
     brand: { "@type": "Brand", name: BRAND },
     url: `${SITE_URL}${articleHref(a.code)}`,
   });
@@ -99,7 +99,7 @@ export default async function ArticlePage(props: PageProps<"/articles/[code]">) 
       <section className="pt-space-xl pb-space-2xl border-b border-outline-variant">
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-gutter-mobile md:gap-gutter items-start">
           <div className="xl:col-span-7 min-w-0">
-            <ArticleGallery images={images} />
+            <MediaGallery items={images} />
           </div>
 
           <div className="xl:col-span-5 min-w-0 flex flex-col gap-space-lg">

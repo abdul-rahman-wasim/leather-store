@@ -23,7 +23,10 @@ Real stock stand-ins are in use (`STOCK` in `src/lib/catalog.ts`, free Pexels/Un
 - [ ] Finished-product photo per contract line (`image` in `CONTRACT_ARTICLES`)
 - [ ] Bench photos for `/workshop` (footwear, saddlery, outerwear cutting, finishing)
 - [ ] Detail shots for article pages (stitching, hardware, edges); CH-204 has a 3-photo gallery today
-- [ ] Retail product photos (shop and product pages)
+- [x] Footwear product photos and clips: 14 shoes from our own media (`public/media/shoes`, built from
+      `D:\Etsy\Shoe Videos`: WebP stills at 480/800/1080px, 720px H.264 clips, no audio)
+- [ ] Retail product photos for canine and outerwear (still AI images)
+- [ ] Confirm names, PLACEHOLDER prices and DRAFT specs for the 11 new shoes (`PRODUCTS` in `catalog.ts`)
 - [ ] Team / artisan portraits (optional, strong trust signal)
 
 ## 2. Certificates and proof documents

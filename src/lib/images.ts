@@ -1,5 +1,6 @@
 /**
- * Responsive image URLs. Every remote host we use resizes and re-encodes on the fly, so we ask each one for a
+ * Responsive image URLs. Remote hosts resize and re-encode on the fly, and our own media in public/media is
+ * pre-rendered at fixed widths, so for every image we ask for a
  * WebP at the exact width needed and let the browser pick from a `srcset` (sharp on retina, small on phones).
  * WebP is ~30% smaller than JPEG at the same quality and supported by every current browser.
  *
@@ -9,15 +10,22 @@
 const LH3 = "https://lh3.googleusercontent.com/";
 const PEXELS = "https://images.pexels.com/";
 const UNSPLASH = "https://images.unsplash.com/";
+/** Our own media in public/media, pre-rendered as `<name>-<width>.webp` at these widths (largest is the canonical path). */
+const LOCAL = /^\/media\/.+-(\d+)\.webp$/;
+const LOCAL_WIDTHS = [480, 800, 1080];
 
 /** Widths offered in every srcset. The AI originals top out near 1,400px; the host caps larger requests. */
 const WIDTHS = [480, 800, 1200, 1600, 2000];
 
 /** Does this host resize on request? Local files and others are served as-is. */
-export const isResizable = (url: string) => [LH3, PEXELS, UNSPLASH].some((h) => url.startsWith(h));
+export const isResizable = (url: string) => LOCAL.test(url) || [LH3, PEXELS, UNSPLASH].some((h) => url.startsWith(h));
 
 /** The image at `width` px wide, as WebP. Pass the base URL with no size parameters. */
 export function imgUrl(url: string, width: number) {
+  if (LOCAL.test(url)) {
+    const w = LOCAL_WIDTHS.find((lw) => lw >= width) ?? LOCAL_WIDTHS.at(-1)!;
+    return url.replace(/-\d+\.webp$/, `-${w}.webp`);
+  }
   if (url.startsWith(LH3)) return `${url.split("=")[0]}=w${width}-rw`;
   if (url.startsWith(PEXELS)) return `${url.split("?")[0]}?auto=compress&cs=tinysrgb&fm=webp&w=${width}`;
   if (url.startsWith(UNSPLASH)) return `${url.split("?")[0]}?fm=webp&q=75&w=${width}`;
@@ -51,6 +59,8 @@ export const SIZES = {
 /** `src`, `srcSet` and `sizes` props for an `<img>`. */
 export function responsive(url: string, sizes: string, widths: number[] = WIDTHS) {
   if (!isResizable(url)) return { src: url };
+  if (LOCAL.test(url))
+    return { src: imgUrl(url, 800), srcSet: LOCAL_WIDTHS.map((w) => `${imgUrl(url, w)} ${w}w`).join(", "), sizes };
   return {
     src: imgUrl(url, 1200),
     srcSet: widths.map((w) => `${imgUrl(url, w)} ${w}w`).join(", "),
