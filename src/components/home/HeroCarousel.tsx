@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Icon } from "@/components/Icon";
+import { SIZES, responsive } from "@/lib/images";
 
 export type HeroSlide = { src: string; alt: string; caption: string };
 
@@ -38,8 +39,12 @@ export function HeroCarousel({
     () => window.matchMedia(REDUCED_MOTION).matches,
     () => false,
   );
-  // Slides after the first mount only once hydrated, so they never compete with the LCP image.
+  // Slides after the first mount only once hydrated, so they never compete with the LCP image, and only as they
+  // come up (current + next), so visitors who never watch the slideshow don't download all of it.
   const hydrated = useSyncExternalStore(noopSubscribe, () => true, () => false);
+  const [seen, setSeen] = useState<ReadonlySet<number>>(() => new Set([0, 1]));
+  const next = (index + 1) % count;
+  if (!seen.has(index) || !seen.has(next)) setSeen(new Set([...seen, index, next]));
 
   const advancing = !reducedMotion && !held && count > 1;
 
@@ -67,7 +72,7 @@ export function HeroCarousel({
       }}
     >
       {slides.map((s, i) =>
-        i === 0 || hydrated ? (
+        i === 0 || (hydrated && seen.has(i)) ? (
           <img
             key={s.src}
             {...(i === 0 ? { fetchPriority: "high" as const } : { decoding: "async" as const })}
@@ -76,7 +81,7 @@ export function HeroCarousel({
             }`}
             alt={s.alt}
             aria-hidden={i !== index}
-            src={s.src}
+            {...responsive(s.src, SIZES.hero)}
           />
         ) : null,
       )}
@@ -102,7 +107,7 @@ export function HeroCarousel({
                 <button
                   key={s.src}
                   type="button"
-                  className="p-1.5 group"
+                  className="min-w-6 min-h-6 px-1.5 flex items-center justify-center group"
                   aria-label={`Slide ${i + 1} of ${count}: ${s.caption}`}
                   aria-current={i === index}
                   onClick={() => go(i)}

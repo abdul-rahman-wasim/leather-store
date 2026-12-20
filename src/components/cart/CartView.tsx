@@ -21,6 +21,7 @@ import { actions, useStore, type Region } from "@/lib/store";
 import { useDispatchCountdown } from "@/lib/useDispatchCountdown";
 import { Icon } from "../Icon";
 import { InvoiceRequest } from "./InvoiceRequest";
+import { SIZES, responsive } from "@/lib/images";
 
 const REGIONS: Record<
   Region,
@@ -116,7 +117,7 @@ function CartLine({ item, currency }: { item: CartItem; currency: Currency }) {
         <img
           className="w-full h-full object-cover object-center transition-transform duration-700 hover:scale-105"
           alt={item.imageAlt}
-          src={item.image}
+          {...responsive(item.image, SIZES.cartLine)}
         />
       </div>
       <div className="flex flex-col justify-between flex-1 min-w-0">
@@ -525,7 +526,7 @@ export function CartView() {
                       decoding="async"
                       className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                       alt={u.alt}
-                      src={u.image}
+                      {...responsive(u.image, SIZES.third)}
                     />
                   </div>
                   <div className={`flex items-center justify-between text-on-surface-variant ${EYEBROW} mb-1`}>

@@ -87,17 +87,14 @@
     }
   }
 
+  /* Opacity only, so the pulse runs on the compositor instead of repainting a box-shadow every frame. */
   @keyframes candle-glow {
     0%,
     100% {
-      box-shadow:
-        0 10px 30px -4px color-mix(in srgb, var(--color-tertiary-container) 40%, transparent),
-        0 0 16px 2px color-mix(in srgb, var(--color-secondary-container) 28%, transparent);
+      opacity: 0;
     }
     50% {
-      box-shadow:
-        0 14px 34px -4px color-mix(in srgb, var(--color-tertiary-container) 50%, transparent),
-        0 0 24px 4px color-mix(in srgb, var(--color-secondary-container) 48%, transparent);
+      opacity: 1;
     }
   }
 
@@ -263,6 +260,26 @@
   .concierge-scrollbar::-webkit-scrollbar-thumb {
     background: var(--color-accent-saddle);
     border-radius: 4px;
+  }
+
+  /* Warm glow behind the WhatsApp launcher: a static base shadow plus a stronger halo that fades in and out. */
+  .candle-glow {
+    position: relative;
+    box-shadow:
+      0 10px 30px -4px color-mix(in srgb, var(--color-tertiary-container) 40%, transparent),
+      0 0 16px 2px color-mix(in srgb, var(--color-secondary-container) 28%, transparent);
+  }
+  .candle-glow::after {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    border-radius: inherit;
+    pointer-events: none;
+    box-shadow:
+      0 14px 34px -4px color-mix(in srgb, var(--color-tertiary-container) 50%, transparent),
+      0 0 24px 4px color-mix(in srgb, var(--color-secondary-container) 48%, transparent);
+    animation: var(--animate-candle-glow);
+    will-change: opacity;
   }
 
   .saddle-stitch {

@@ -5,6 +5,7 @@ import { useState } from "react";
 import { CONTRACT_ARTICLES, articleHref, contractSpec } from "@/lib/catalog";
 import { actions, useStore } from "@/lib/store";
 import { toast } from "../Toast";
+import { SIZES, responsive } from "@/lib/images";
 
 const LINES = [...new Set(CONTRACT_ARTICLES.map((a) => a.line))];
 
@@ -64,7 +65,7 @@ export function CategoryCatalog() {
                       decoding="async"
                       className="w-full h-full object-cover"
                       alt={a.workshop.imageAlt}
-                      src={a.workshop.image}
+                      {...responsive(a.workshop.image, SIZES.card)}
                     />
                     <span className="absolute top-4 left-4 whitespace-nowrap bg-surface/95 border border-outline-variant px-2.5 py-1 font-label-sm text-label-sm uppercase text-primary">
                       Art # {a.code}

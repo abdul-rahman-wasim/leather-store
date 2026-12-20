@@ -41,6 +41,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {/* Icon font must block: swap would flash raw ligature names like "shopping_bag" */}
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         <link rel="stylesheet" href={ICON_FONT_URL} />
+        {/* Image hosts (see lib/images.ts): open connections before the first <img> is parsed */}
+        <link rel="preconnect" href="https://lh3.googleusercontent.com" />
+        <link rel="preconnect" href="https://images.pexels.com" />
+        <link rel="dns-prefetch" href="https://images.unsplash.com" />
       </head>
       <body className="bg-surface font-body-md text-body-md text-on-surface antialiased selection:bg-primary-container selection:text-surface">
         <a

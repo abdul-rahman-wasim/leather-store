@@ -144,10 +144,10 @@ export function BatchTracker() {
               <li
                 key={s.title}
                 className={`bg-surface-container-low p-3.5 rounded border text-xs ${
-                  done ? "border-emerald-500/40" : "border-outline-variant/30 opacity-75"
+                  done ? "border-emerald-500/40" : "border-outline-variant/30 border-dashed"
                 }`}
               >
-                <div className={`flex items-center gap-1.5 mb-1 ${done ? "text-emerald-800 font-bold" : "text-outline font-semibold"}`}>
+                <div className={`flex items-center gap-1.5 mb-1 ${done ? "text-emerald-800 font-bold" : "text-on-surface-variant font-semibold"}`}>
                   <Icon name={done ? "check_circle" : s.icon} className="text-[16px]" />
                   <span className="text-[10px] uppercase">{step}</span>
                 </div>

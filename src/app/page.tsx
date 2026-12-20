@@ -7,6 +7,7 @@ import { QuoteEstimator } from "@/components/home/QuoteEstimator";
 import { RfqPortal } from "@/components/home/RfqPortal";
 import { BRAND, CONTRACT_ARTICLES, IMG, LOGO_SRC, STOCK, TRADE_DESK, articleHref } from "@/lib/catalog";
 import { SITE_DESCRIPTION, SITE_URL, jsonLd } from "@/lib/site";
+import { SIZES, responsive } from "@/lib/images";
 
 const HERO_IMG =`${IMG}AB6AXuDgaIgUltyX9WIw1EsfhtDXu5vFrXYz-_Gabh0PApS-x453to42xs6gc6kublziMWbtMBaR3Gd2G5Iu3Q9uKqixA4UiEVCo8vz5on0EvF2Bd6sDfKsM0_r-bCxmuG0SYRpGFDmt-0XAcalTv_swRVRVuggjIG8HL-2w8ZP-zF4z_IuZIURJ_6vjZM1KcmLGdqcMgunsHomHf98KqqC3OWhyakPcNodB2CLwqETeyHyEDVrPgxBL6NuT`;
 
@@ -283,7 +284,7 @@ export default function Home() {
                     decoding="async"
                     className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                     alt={a.imageAlt}
-                    src={a.image}
+                    {...responsive(a.image, SIZES.card)}
                   />
                   <div className="absolute top-3 left-3 bg-primary text-surface text-[10px] tracking-eyebrow font-semibold uppercase px-2.5 py-1 rounded-sm border border-secondary-container/40">
                     Art # {a.code}
@@ -344,7 +345,7 @@ export default function Home() {
                     decoding="async"
                     className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                     alt={photo.imageAlt}
-                    src={photo.image}
+                    {...responsive(photo.image, SIZES.quarter)}
                   />
                   <div className="absolute top-3 left-3 whitespace-nowrap bg-primary text-surface text-[10px] tracking-eyebrow font-semibold uppercase px-2.5 py-1 rounded-sm border border-secondary-container/40">
                     Art # {code} • {bench.label}
@@ -418,7 +419,7 @@ export default function Home() {
                       decoding="async"
                       className="w-full h-full object-cover"
                       alt={p.alt}
-                      src={p.image}
+                      {...responsive(p.image, SIZES.third)}
                     />
                   </div>
                   <span className="text-[10px] font-semibold uppercase tracking-eyebrow text-secondary block mb-1">

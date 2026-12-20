@@ -5,6 +5,7 @@ import { AddSuiteButton } from "@/components/product/AddSuiteButton";
 import { HarnessConfigurator } from "@/components/product/HarnessConfigurator";
 import { BRAND, HARNESS_SLUG, IMG, PRODUCTS } from "@/lib/catalog";
 import { SITE_URL, jsonLd } from "@/lib/site";
+import { SIZES, responsive } from "@/lib/images";
 
 const HARNESS = PRODUCTS.find((p) => p.id === "highlands-harness")!;
 const TITLE = "The Highlands Ergonomic Canine Leather Harness";
@@ -171,7 +172,7 @@ export default function HarnessPage() {
                     decoding="async"
                     className="w-full h-full object-cover transition-transform duration-700 hover:scale-105"
                     alt={s.alt}
-                    src={s.image}
+                    {...responsive(s.image, SIZES.third)}
                   />
                 </div>
               </div>
@@ -229,7 +230,7 @@ export default function HarnessPage() {
                       decoding="async"
                       className="w-full h-full object-cover"
                       alt={s.alt}
-                      src={s.image}
+                      {...responsive(s.image, SIZES.third)}
                     />
                   </div>
                   <div>
