@@ -8,6 +8,45 @@ export const sized = (url: string, width: number) => (url.startsWith(IMG) ? `${u
 
 export const LOGO_SRC = "/logo.svg";
 
+/**
+ * Real workshop photography and footage from free stock libraries (Pexels / Unsplash licenses: free for
+ * commercial use, no attribution required; credits kept here). STAND-INS: these show other workshops, not our
+ * Islamabad floor. Replace with our own photos and factory video before launch (TODO.md §1).
+ */
+const pexels = (id: number, ext = "jpeg") =>
+  `https://images.pexels.com/photos/${id}/pexels-photo-${id}.${ext}?auto=compress&cs=tinysrgb&${
+    ext === "png" ? "w=1200&fm=jpg&q=70" : "w=1600"
+  }`;
+
+export const STOCK = {
+  /** Pexels 14690250 — tkirkgoz. */
+  tannery: {
+    src: pexels(14690250),
+    alt: "Two tannery workers holding up freshly tanned leather hides in front of a wooden tanning drum",
+  },
+  /** Unsplash an44PeEll_w — Cohen Berg. */
+  patternTracing: {
+    src: "https://images.unsplash.com/photo-1787070534639-8fc823677aff?w=1600&q=80&fm=jpg",
+    alt: "Artisan's hands tracing a paper shoe pattern onto a leather hide with a pen",
+  },
+  /** Pexels 5894255 — Anna Shvets. */
+  sewingMachine: {
+    src: pexels(5894255),
+    alt: "Craftsman in an apron working at an industrial sewing machine in a bright workshop",
+  },
+  /** Pexels 33436210 — Edgar Martinez. */
+  leatherRolls: {
+    src: pexels(33436210, "png"),
+    alt: "Rolls of finished leather in black, olive and brown laid side by side",
+  },
+  /** Pexels video 4452762 — Vlada Karpovich (10 s, 1920×1080, 5.6 MB). */
+  benchVideo: {
+    src: "https://videos.pexels.com/video-files/4452762/4452762-hd_1920_1080_25fps.mp4",
+    poster: "https://images.pexels.com/videos/4452762/cut-handcrafted-handmade-leather-4452762.jpeg?auto=compress&w=1600",
+    label: "Close-up of an artisan's hands shaping a cut leather strip at the workbench",
+  },
+};
+
 export const BRAND = "Chamra House";
 
 /** Islamabad export office contact points */
