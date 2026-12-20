@@ -31,6 +31,7 @@ src/
     store.ts              Cart/region/wishlist/RFQ store (useSyncExternalStore + localStorage)
     site.ts               SITE_URL (NEXT_PUBLIC_SITE_URL), SITE_DESCRIPTION, jsonLd() for <script type="application/ld+json">
     emailjs.ts            useEmailForm(): send({ form, subject, name, replyTo, details }) via the shared template + reCAPTCHA + status/error
+    images.ts             imgUrl / responsive() / SIZES: WebP srcsets for the lh3, Pexels and Unsplash hosts
     faq.ts, guides.ts     FAQ and guide content (figures pulled from catalog.ts; add a guide by appending to GUIDES)
     useDispatchCountdown.ts  Countdown to 18:00 dispatch cutoff (harness + cart)
 ```
@@ -47,7 +48,7 @@ src/
 - UI source of truth: Stitch project "Artisan Leather Goods Store" — home: "Vale & Rawat Atelier & Manufacture - B2B Storefront"; other pages: Editorial Redesign screens. Match markup and copy.
 - Styling: Tailwind utilities with theme tokens from `globals.css` (`bg-surface`, `text-on-surface`, `text-primary`, `font-headline-lg text-headline-lg`, ...). No raw hex colors, no CSS modules. New tokens go in `@theme`.
 - Icons: `<Icon name="material_symbol_name" />`, never inline SVG. The icon font is subset: add every new name to `ICON_NAMES` in `src/lib/icons.ts`, or it renders as plain text.
-- Images: plain `<img>` with descriptive `alt` (remote host not configured for `next/image`). Below the fold: `loading="lazy" decoding="async"`; the page's main/LCP image: `fetchPriority="high"`; thumbnails: `src={sized(url, px)}`.
+- Images: plain `<img>` with descriptive `alt` (remote host not configured for `next/image`). Content images: `{...responsive(url, SIZES.card)}` from `@/lib/images` (WebP srcset at the right widths; pick the `SIZES` preset matching the grid). Fixed-size thumbnails: `src={sized(url, px)}`. Below the fold: `loading="lazy" decoding="async"`; the page's main/LCP image: `fetchPriority="high"`. Avoid CSS `blur()`/`backdrop-blur` on large areas and infinite box-shadow animations (they cost seconds of main-thread time on phones).
 - Each non-home page exports `metadata` / `generateMetadata` with a `title` (layout applies `%s | Chamra House`). New routes go in `sitemap.ts`; product pages add `openGraph.images` + Product JSON-LD (no `aggregateRating` until reviews are real).
 - Responsive: header rows are fixed height (32px strip + 80px bar = `pt-28` in layout, `top-28` for sticky bars) — never let them wrap; trim or hide copy per breakpoint instead. Dense layouts (spec cards, forms, sidebars, 4-up grids) go multi-column at `xl`, not `lg`. Chips, badges and buttons get `whitespace-nowrap`; label/value rows get `shrink-0` labels.
 - Run `npm run lint` and `npm run build` before committing.

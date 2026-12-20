@@ -1,4 +1,5 @@
 import { TEASERS } from "@/lib/catalog";
+import { SIZES, responsive } from "@/lib/images";
 
 /** Editions still on the bench: information only, no reservation flow. */
 export function AtelierTeasers() {
@@ -15,7 +16,7 @@ export function AtelierTeasers() {
               decoding="async"
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
               alt={t.imageAlt}
-              src={t.image}
+              {...responsive(t.image, SIZES.third)}
             />
             <div className="absolute bottom-3 left-3 bg-surface/90 backdrop-blur-md px-2.5 py-1 rounded font-label-sm text-[10px] uppercase tracking-wider text-primary font-medium">
               {t.stage}

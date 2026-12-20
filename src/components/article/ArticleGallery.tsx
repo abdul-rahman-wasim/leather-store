@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { sized } from "@/lib/catalog";
+import { SIZES, responsive } from "@/lib/images";
 
 export type GalleryImage = { image: string; imageAlt: string; label: string };
 
@@ -14,7 +15,7 @@ export function ArticleGallery({ images }: { images: GalleryImage[] }) {
     <div className="flex flex-col gap-space-md">
       <div className="bg-surface-container-low border border-outline-variant p-space-md md:p-space-lg">
         <div className="aspect-4/3 w-full overflow-hidden bg-surface-container">
-          <img fetchPriority="high" className="w-full h-full object-cover" alt={main.imageAlt} src={main.image} />
+          <img fetchPriority="high" className="w-full h-full object-cover" alt={main.imageAlt} {...responsive(main.image, SIZES.main)} />
         </div>
       </div>
       {images.length > 1 && (
@@ -26,7 +27,6 @@ export function ArticleGallery({ images }: { images: GalleryImage[] }) {
                 key={img.image}
                 type="button"
                 aria-pressed={on}
-                aria-label={`Show photo: ${img.label}`}
                 onClick={() => setActive(i)}
                 className={`group border bg-surface-container-low p-space-xs text-left transition-colors duration-200 ${
                   on ? "border-primary-container" : "border-outline-variant hover:border-primary-container"

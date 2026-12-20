@@ -25,7 +25,7 @@ export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-40 bg-surface/95 backdrop-blur-xl border-b border-outline-variant/25">
+    <header className="fixed top-0 left-0 right-0 z-40 bg-surface/95 border-b border-outline-variant/25">
       <div className="h-8 border-b border-outline-variant/15 px-margin md:px-12 bg-surface-container-low/70">
         <div className="h-full max-w-360 mx-auto flex items-center justify-between gap-4 whitespace-nowrap text-on-surface-variant font-medium">
           <div className="flex items-center gap-3 min-w-0 text-[11px] tracking-eyebrow uppercase">

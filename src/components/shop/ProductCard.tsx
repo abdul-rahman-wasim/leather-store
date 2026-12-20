@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { TONES, type Product } from "@/lib/catalog";
 import { actions, useStore } from "@/lib/store";
 import { Icon } from "../Icon";
+import { SIZES, responsive } from "@/lib/images";
 
 function MaybeLink({ href, className, children }: { href?: string; className?: string; children: React.ReactNode }) {
   return href ? (
@@ -55,7 +56,7 @@ export function ProductCard({ product, priority = false }: { product: Product; p
             decoding="async"
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
             alt={product.imageAlt}
-            src={product.image}
+            {...responsive(product.image, SIZES.shop)}
           />
         </MaybeLink>
         <button
