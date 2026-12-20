@@ -13,21 +13,23 @@ src/
     globals.css           Tailwind @theme tokens (colors, type scale) + .icon / .nav-link components
     page.tsx              Home (+ Organization JSON-LD)
     not-found.tsx         Branded 404; robots.ts, sitemap.ts, opengraph-image.tsx (share card), icon.svg (favicon)
-    shop/[[...category]]/ Shop; optional catch-all (shoes|canine|jackets|preview), statically generated
+    products/             All 6 product lines as category tiles
+    catalog/[slug]/       Category page per contract line (/catalog/footwear): facts, product grid, gallery, volume tiers, specs; statically generated from CONTRACT_ARTICLES (slug)
     products/[id]/        Generic product page (footwear: gallery + video, tone/size pickers); products/<slug>/ folders override it
+    manufacturing/        How We Manufacture (process timeline, MOQ + lead-time table, quote estimator, branding/packaging, batch tracker, workshop floor, factory visit)
+    about/                Company, credentials and provenance (data in lib/company.ts), guide links
+    contact/              Contact cards + RFQ form (home/RfqPortal)
     cart/                 Cart
-    categories/           Contract categories (filterable lines + RFQ toggles)
-    workshop/             Workshop & Process (6-stage timeline, bench photos, audit CTA)
-    articles/[code]/      Contract article pages (/articles/ch-204), statically generated from CONTRACT_ARTICLES
     faq/                  Contract FAQ (accordion + FAQPage JSON-LD), content in lib/faq.ts
     guides/[slug]/        Buyer guides (index + article pages + Article JSON-LD), content in lib/guides.ts
   components/
-    MediaGallery (photos + videos with thumbnails; article and product pages), Header, Footer, Icon (Icon + Stars), Toast (toast() + <Toast/> pill, mounted in layout), WhatsAppLink (wa.me link prefilled with RFQ articles — use for every WhatsApp CTA)
+    MediaGallery (photos + videos with thumbnails; category and product pages), Header (trade strip + Products menu of the 6 lines + Get a Quote), Footer, Icon (Icon + Stars), Toast (toast() + <Toast/> pill, mounted in layout), WhatsAppLink (wa.me link prefilled with RFQ articles — use for every WhatsApp CTA)
     Concierge.tsx         Floating "Islamabad Export Desk" chat + WhatsApp launcher (automated replies from site data, each with a WhatsApp handoff), mounted in layout
     Lookbook.tsx          openLookbook(source) / <LookbookButton> + <LookbookDialog/> email-gated PDF request, mounted in layout
-    home/ shop/ product/ cart/ categories/ workshop/ article/   Feature components, grouped by page (home/RfqPortal sends the RFQ, home/Recaptcha is the v2 widget, home/QuoteEstimator gives indicative contract costing, cart/InvoiceRequest emails the satchel — no online payments; the desk replies with an invoice + payment link)
+    home/ shop/ product/ cart/ workshop/ article/   Feature components, grouped by page (home/RfqPortal sends the RFQ, home/Recaptcha is the v2 widget, home/QuoteEstimator gives indicative contract costing, cart/InvoiceRequest emails the satchel — no online payments; the desk replies with an invoice + payment link)
   lib/
-    catalog.ts            Types, PRODUCTS, CATEGORY_LABELS, image URLs, formatPrice, lead times (makeDays, TRANSIT_DAYS), contract pricing (unitPrice, CUSTOMIZATIONS with branding + packaging groups, estimateQuote, volumeTiers — PLACEHOLDER figures), contract line data (line, workshop photo, bench caption, optional `detail` for full article pages)
+    catalog.ts            Types, PRODUCTS, CATEGORY_LABELS, image URLs, formatPrice, lead times (makeDays, TRANSIT_DAYS), contract pricing (unitPrice, CUSTOMIZATIONS with branding + packaging groups, estimateQuote, volumeTiers — PLACEHOLDER figures), contract line data (slug, line name, workshop photo, bench caption, optional `detail` for full category pages), catalogHref / articleHref / categoryHref / lineProducts
+    company.ts            CREDENTIALS + PROVENANCE (Home, About). DRAFT facts and certificates (TODO.md §2, §3)
     store.ts              Cart/region/wishlist/RFQ store (useSyncExternalStore + localStorage)
     site.ts               SITE_URL (NEXT_PUBLIC_SITE_URL), SITE_DESCRIPTION, jsonLd() for <script type="application/ld+json">
     emailjs.ts            useEmailForm(): send({ form, subject, name, replyTo, details }) via the shared template + reCAPTCHA + status/error
@@ -45,7 +47,8 @@ src/
 - Client state: read with `useStore()`, mutate with `actions.*` from `src/lib/store.ts`. No other state libraries.
 - Brand story: everything is made in, and shipped from, the Islamabad factory. No UK/EU offices, workshops or dispatch hubs. UK/EU place names only as destinations, customers or product style names.
 - Delivery estimates = bench time (`makeDays` / `orderMakeDays`) + `TRANSIT_DAYS`, shown with `formatDays`. Never hardcode day counts in components.
-- UI source of truth: Stitch project "Artisan Leather Goods Store" — home: "Vale & Rawat Atelier & Manufacture - B2B Storefront"; other pages: Editorial Redesign screens. Match markup and copy.
+- UI source of truth: Stitch project "Chamra House B2B Catalogue" (id 5951915056447734598; trade-only redesign: Trade Catalogue, Footwear Catalogue, product, How We Manufacture, Request a Quote + mobile). Match layout and copy, but keep real product photos/names, the SVG logo, TRADE_DESK contact data and catalog.ts figures over the mock-up's.
+- Moved routes keep working through permanent redirects in `next.config.ts` (`MOVED`): add an entry whenever a public URL changes.
 - Styling: Tailwind utilities with theme tokens from `globals.css` (`bg-surface`, `text-on-surface`, `text-primary`, `font-headline-lg text-headline-lg`, ...). No raw hex colors, no CSS modules. New tokens go in `@theme`.
 - Icons: `<Icon name="material_symbol_name" />`, never inline SVG. The icon font is subset: add every new name to `ICON_NAMES` in `src/lib/icons.ts`, or it renders as plain text.
 - Images: plain `<img>` with descriptive `alt` (remote host not configured for `next/image`). Content images: `{...responsive(url, SIZES.card)}` from `@/lib/images` (WebP srcset at the right widths; pick the `SIZES` preset matching the grid). Fixed-size thumbnails: `src={sized(url, px)}`. Below the fold: `loading="lazy" decoding="async"`; the page's main/LCP image: `fetchPriority="high"`. Avoid CSS `blur()`/`backdrop-blur` on large areas and infinite box-shadow animations (they cost seconds of main-thread time on phones).

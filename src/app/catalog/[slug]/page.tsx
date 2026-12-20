@@ -4,13 +4,15 @@ import { notFound } from "next/navigation";
 import { ArticleConfigurator } from "@/components/article/ArticleConfigurator";
 import { Icon } from "@/components/Icon";
 import { MediaGallery, type GalleryItem } from "@/components/MediaGallery";
+import { ProductCard } from "@/components/shop/ProductCard";
 import {
   BRAND,
   CONTRACT_ARTICLES,
   CUSTOMIZATIONS,
   QUOTE_SPREAD,
-  articleHref,
+  catalogHref,
   contractSpec,
+  lineProducts,
   volumeTiers,
 } from "@/lib/catalog";
 import { SITE_URL, absoluteImage, jsonLd } from "@/lib/site";
@@ -18,22 +20,22 @@ import { SITE_URL, absoluteImage, jsonLd } from "@/lib/site";
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return CONTRACT_ARTICLES.map((a) => ({ code: a.code.toLowerCase() }));
+  return CONTRACT_ARTICLES.map((a) => ({ slug: a.slug }));
 }
 
-async function getArticle(props: PageProps<"/articles/[code]">) {
-  const code = (await props.params).code.toUpperCase();
-  const article = CONTRACT_ARTICLES.find((a) => a.code === code);
+async function getArticle(props: PageProps<"/catalog/[slug]">) {
+  const { slug } = await props.params;
+  const article = CONTRACT_ARTICLES.find((a) => a.slug === slug);
   if (!article) notFound();
   return article;
 }
 
-export async function generateMetadata(props: PageProps<"/articles/[code]">): Promise<Metadata> {
+export async function generateMetadata(props: PageProps<"/catalog/[slug]">): Promise<Metadata> {
   const a = await getArticle(props);
-  const title = a.detail?.title ?? a.name;
+  const title = `${a.line}: ${a.detail?.title ?? a.name}`;
   const description = a.detail?.intro ?? a.description;
   return {
-    title: `Art # ${a.code}: ${title}`,
+    title,
     description,
     openGraph: { title, description, images: [{ url: absoluteImage((a.gallery?.[0] ?? a.workshop).image), alt: (a.gallery?.[0] ?? a.workshop).imageAlt }] },
   };
@@ -42,8 +44,15 @@ export async function generateMetadata(props: PageProps<"/articles/[code]">): Pr
 const usd = (n: number) => `$${n.toFixed(2)}`;
 const LABEL = "font-label-sm text-label-sm uppercase";
 
-export default async function ArticlePage(props: PageProps<"/articles/[code]">) {
+export default async function CatalogPage(props: PageProps<"/catalog/[slug]">) {
   const a = await getArticle(props);
+  const products = lineProducts(a.code);
+  const facts = [
+    ["Minimum Order", `${a.moq} ${a.unit.toLowerCase()} per style`],
+    ["Sampling", contractSpec(a.specs, /sample/i)],
+    ["Production", contractSpec(a.specs, /production/i)],
+    ["Branding", contractSpec(a.specs, /brand/i)],
+  ];
   const d = a.detail;
   const title = d?.title ?? a.name;
   const intro = d?.intro ?? a.description;
@@ -62,7 +71,7 @@ export default async function ArticlePage(props: PageProps<"/articles/[code]">) 
     sku: a.code,
     image: images.map((i) => absoluteImage(i.image)),
     brand: { "@type": "Brand", name: BRAND },
-    url: `${SITE_URL}${articleHref(a.code)}`,
+    url: `${SITE_URL}${catalogHref(a.slug)}`,
   });
 
   return (
@@ -79,22 +88,59 @@ export default async function ArticlePage(props: PageProps<"/articles/[code]">) 
             /
           </li>
           <li>
-            <Link className="hover:text-primary transition-colors" href="/categories">
-              Contract Categories
+            <Link className="hover:text-primary transition-colors" href="/products">
+              Products
             </Link>
           </li>
           <li aria-hidden="true" className="text-outline">
             /
           </li>
-          <li>{a.line}</li>
-          <li aria-hidden="true" className="text-outline">
-            /
-          </li>
           <li className="text-primary font-semibold" aria-current="page">
-            Art # {a.code}
+            {a.line}
           </li>
         </ol>
       </nav>
+
+      <section className="pt-space-xl pb-space-2xl border-b border-outline-variant">
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-gutter items-end mb-space-xl">
+          <div className="xl:col-span-7">
+            <p className={`${LABEL} text-secondary mb-space-sm`}>Art # {a.code} · Private Label</p>
+            <h1 className="font-headline-lg-mobile text-headline-lg-mobile md:font-headline-lg md:text-headline-lg text-primary">
+              {a.line}
+            </h1>
+          </div>
+          <p className="xl:col-span-5 font-body-md text-body-md text-on-surface-variant">{a.description}</p>
+        </div>
+        <dl className="grid grid-cols-2 xl:grid-cols-4 gap-space-md">
+          {facts.map(([label, value]) => (
+            <div key={label} className="border border-outline-variant bg-surface-container-low p-space-md">
+              <dt className={`${LABEL} text-on-surface-variant mb-space-xs`}>{label}</dt>
+              <dd className="font-body-md text-body-md text-primary font-semibold">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      {products.length > 0 && (
+        <section className="py-space-2xl border-b border-outline-variant">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-space-sm mb-space-lg">
+            <div>
+              <span className={`${LABEL} text-secondary block mb-space-xs`}>Reference Models</span>
+              <h2 className="font-headline-md text-headline-md text-primary">
+                {products.length} {a.line} {products.length === 1 ? "Style" : "Styles"}
+              </h2>
+            </div>
+            <p className="font-body-sm text-body-sm text-on-surface-variant max-w-md">
+              Every style can be made in your leathers, colours and branding from {a.moq} {a.unit.toLowerCase()}.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter-mobile md:gap-gutter">
+            {products.map((p, i) => (
+              <ProductCard key={p.id} product={p} priority={i < 4} />
+            ))}
+          </div>
+        </section>
+      )}
 
       <section className="pt-space-xl pb-space-2xl border-b border-outline-variant">
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-gutter-mobile md:gap-gutter items-start">
@@ -108,9 +154,9 @@ export default async function ArticlePage(props: PageProps<"/articles/[code]">) 
                 <span className="font-label-md text-label-md uppercase text-secondary">Article Code: {a.code}</span>
                 <span className={`${LABEL} text-on-surface-variant`}>Islamabad Atelier</span>
               </div>
-              <h1 className="font-headline-lg-mobile text-headline-lg-mobile md:font-headline-lg md:text-headline-lg text-primary mb-space-md">
+              <h2 className="font-headline-lg-mobile text-headline-lg-mobile md:font-headline-lg md:text-headline-lg text-primary mb-space-md">
                 {title}
-              </h1>
+              </h2>
               <p className="font-body-md text-body-md text-on-surface-variant mb-space-md">{intro}</p>
               <div className="flex flex-wrap gap-space-sm">
                 {(d?.badges ?? []).map((b, i) => (
@@ -254,6 +300,23 @@ export default async function ArticlePage(props: PageProps<"/articles/[code]">) 
           </div>
         </section>
       )}
+
+      <section className="mt-space-2xl bg-surface-container-low border border-outline-variant p-space-lg md:p-space-xl flex flex-col xl:flex-row xl:items-center justify-between gap-space-lg">
+        <div className="max-w-2xl">
+          <p className={`${LABEL} text-secondary mb-space-sm`}>Your Design, Our Benches</p>
+          <h2 className="font-headline-md text-headline-md text-primary mb-space-sm">Need a custom design?</h2>
+          <p className="font-body-md text-body-md text-on-surface-variant">
+            Send a tech pack, sketch or reference sample. We pattern it, cut a sample and quote your brand&apos;s
+            version.
+          </p>
+        </div>
+        <Link
+          className="inline-flex items-center justify-center whitespace-nowrap bg-primary text-on-primary px-7 py-3.5 font-label-md text-label-md uppercase hover:bg-primary-container transition-colors"
+          href="/contact"
+        >
+          Get a Quote
+        </Link>
+      </section>
     </div>
   );
 }

@@ -142,10 +142,16 @@ export function volumeTiers(article: ContractArticle) {
 export const contractSpec = (specs: [string, string][], match: RegExp) =>
   specs.find(([label]) => match.test(label))?.[1] ?? "On request";
 
-export const articleHref = (code: string) => `/articles/${code.toLowerCase()}`;
+/** Category page of a contract line: /catalog/<slug>. */
+export const catalogHref = (slug: string) => `/catalog/${slug}`;
+
+/** Category page of the contract line with this article code. */
+export const articleHref = (code: string) => catalogHref(CONTRACT_ARTICLES.find((a) => a.code === code)?.slug ?? "");
 
 export type ContractArticle = {
   code: string;
+  /** URL segment of the line's category page, /catalog/<slug>. */
+  slug: string;
   name: string;
   division: string;
   description: string;
@@ -157,21 +163,21 @@ export type ContractArticle = {
   imageAlt: string;
   specs: [label: string, value: string][];
   sample: string;
-  /** Category this line is filed under on /categories, e.g. "Footwear". */
+  /** Category name shown in the menu, footer and on /products, e.g. "Footwear". */
   line: string;
   /** Material or finish choices shown on category cards. */
   options: [label: string, value: string];
-  /** Workshop photo of the line, used on /categories, /workshop and the article page. */
+  /** Workshop photo of the line, used on /products, /manufacturing and the category page. */
   workshop: { image: string; imageAlt: string };
   /** Caption for the home page "Live Bench Production" strip; lines without one are left out of it. */
   bench?: { label: string; caption: string };
-  /** Full article page content; lines without it get a page built from the fields above. */
+  /** Full category page content; lines without it get a page built from the fields above. */
   detail?: ArticleDetail;
-  /** Real photos/clips for the article page gallery, replacing the workshop + finished AI images there. */
+  /** Real photos/clips for the category page gallery, replacing the workshop + finished AI images there. */
   gallery?: (MediaImage & { video?: string })[];
 };
 
-/** A selectable finish on an article page; `swatch` is a theme background utility. */
+/** A selectable finish on a category page; `swatch` is a theme background utility. */
 export type Finish = { name: string; swatch: string };
 
 export type ArticleDetail = {
@@ -192,6 +198,7 @@ export type ArticleDetail = {
 export const CONTRACT_ARTICLES: ContractArticle[] = [
   {
     code: "CH-101",
+    slug: "footwear",
     line: "Footwear",
     name: "Goodyear Welted Boots & Derbys",
     division: "Footwear Division",
@@ -233,7 +240,8 @@ export const CONTRACT_ARTICLES: ContractArticle[] = [
   },
   {
     code: "CH-204",
-    line: "Canine & Equestrian",
+    slug: "dog-harnesses",
+    line: "Dog Harnesses & Leads",
     name: "Canine Ergonomic Y-Harness",
     division: "K-9 & Tack",
     description:
@@ -327,7 +335,8 @@ export const CONTRACT_ARTICLES: ContractArticle[] = [
   },
   {
     code: "CH-308",
-    line: "Outerwear",
+    slug: "jackets",
+    line: "Jackets",
     name: "Outerwear Aviator & Café Racer",
     division: "Garments",
     description:
@@ -352,6 +361,7 @@ export const CONTRACT_ARTICLES: ContractArticle[] = [
   },
   {
     code: "CH-412",
+    slug: "belts-straps",
     line: "Belts & Straps",
     name: "Belts & Horology Watch Straps",
     division: "Small Goods",
@@ -377,7 +387,8 @@ export const CONTRACT_ARTICLES: ContractArticle[] = [
   },
   {
     code: "CH-515",
-    line: "Luggage",
+    slug: "bags",
+    line: "Bags",
     name: "Waxed Canvas & Saddle Duffles",
     division: "Luggage",
     description:
@@ -401,6 +412,7 @@ export const CONTRACT_ARTICLES: ContractArticle[] = [
   },
   {
     code: "CH-620",
+    slug: "brass-hardware",
     line: "Brass Hardware",
     name: "Sand-Cast Brass Saddlery Hardware",
     division: "Foundry",
@@ -433,7 +445,7 @@ export function formatPrice(usd: number, gbp: number, currency: Currency) {
   return `${symbol}${value.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
-/** A photo on a product or article page; `label` names the angle in the thumbnail strip. */
+/** A photo on a product or category page; `label` names the angle in the thumbnail strip. */
 export type MediaImage = { image: string; imageAlt: string; label: string };
 
 /** Our own product photography and video, rendered into public/media (see TODO.md for the build script notes). */
@@ -528,14 +540,20 @@ export const SIZE_RUNS: Record<Category, { label: string; sizes: string[] }> = {
 export const productHref = (p: Pick<Product, "id" | "href" | "category">) =>
   p.href ?? (p.category === "shoes" ? `/products/${p.id}` : undefined);
 
-/** Shop sub-routes: /shop/<filter>. */
-export const SHOP_FILTERS = ["shoes", "canine", "jackets", "preview"] as const;
-
 export const CATEGORY_LABELS: Record<Category, string> = {
   shoes: "Footwear",
-  canine: "Canine Field",
-  jackets: "Outerwear",
+  canine: "Dog Harnesses & Leads",
+  jackets: "Jackets",
 };
+
+/** Contract line whose category page lists a product category. */
+const CATEGORY_ARTICLE: Record<Category, string> = { shoes: "CH-101", canine: "CH-204", jackets: "CH-308" };
+
+/** Category page listing products of this category. */
+export const categoryHref = (c: Category) => articleHref(CATEGORY_ARTICLE[c]);
+
+/** Products listed on a contract line's category page. */
+export const lineProducts = (code: string) => PRODUCTS.filter((p) => CATEGORY_ARTICLE[p.category] === code);
 
 export const PRODUCTS: Product[] = [
   {
@@ -939,62 +957,6 @@ export const PRODUCTS: Product[] = [
     ],
     swatches: ["#1C1A19"],
     addedOrder: 18,
-  },
-];
-
-export type Teaser = {
-  id: string;
-  stage: string;
-  collection: string;
-  tag: string;
-  name: string;
-  description: string;
-  estUsd: number;
-  estGbp: number;
-  status: string;
-  image: string;
-  imageAlt: string;
-};
-
-export const TEASERS: Teaser[] = [
-  {
-    id: "glen-coe-duffle",
-    stage: "Autumn Batch • 30 Units",
-    collection: "Travel & Field",
-    tag: "2.2mm Pull-Up",
-    name: "The Glen Coe Duffle",
-    description: "Waxed Scottish cotton lining with solid brass padlock and monogram tag.",
-    estUsd: 720,
-    estGbp: 580,
-    status: "Bench Finalization",
-    image: `${IMG}AB6AXuDIxBtvH9EkGPSR0WEtduKz9lXjzjibZm7u19F7byIZGw3p8JtcQalybfTw895e8gy9y6ESAJR6nu1ZULhBMIVlChDy6kJHg3SGidN8rfAqND0Agp8PA_NbG0Pk7tf3JFKYb6psjt2u_kaNjQiP36AbPZqZcEWRVQ78PNZAKdq2GDMvBlcrLEx2XjGxjL7xlQyCpgQCatcUTmJnU0uL_B3Ch2dqrfhmLYGwpWFQFANeVRpweoXcFDWt`,
-    imageAlt: "Glen Coe Weekender Duffle in heavy leather with cast brass hardware",
-  },
-  {
-    id: "bridle-belts",
-    stage: "Burnishing Phase",
-    collection: "Accessories",
-    tag: "English Oak Bark",
-    name: "Oak-Bark Bridle Belts",
-    description: "Hand-beveled edges burnished with organic beeswax and sand-cast brass hardware.",
-    estUsd: 180,
-    estGbp: 145,
-    status: "50 Available",
-    image: `${IMG}AB6AXuDp4tCO_dd74PzibM3KKCZ0DV9k2NZRJ4DKoZUZbh6AF-OcPiWevFsdACAQ-6thdnd9sv_sbuOl_Dbj8X6u2TOtTJwSAFKGOGBhOtbw5hS1QxohnMML0ja0EglrcC3xDs9IFc19fskJnBytelB5VvNv4Bc8kMd6undec4IVNTXBLDiFBQwImI1O2ANNzOA_kl-HAE9a8ZZnc6c1xo-YN3jGPiY7z-TSvPLtb0nWXe1zsSi7G96faqPs`,
-    imageAlt: "Rolled leather belts with sand-cast brass buckles on an antique workbench",
-  },
-  {
-    id: "valet-folio",
-    stage: "Pattern Stage",
-    collection: "Everyday Goods",
-    tag: "Alcantara Lining",
-    name: "The Valet & Tech Folio",
-    description: 'Holds up to 14" tablets, fountain pens, and passports with microfiber protection.',
-    estUsd: 260,
-    estGbp: 210,
-    status: "40 Available",
-    image: `${IMG}AB6AXuCNQYq7IFe41Oj_nNRmUyjqMF9aTqV6bGL9lleBj6PH5N_vwMDWyQxHAvZHXTi0MdR-2U502QLVkJd1fe3x7ElnFOxwppmp-XJlxuipgb5isHZd7VfJ0ZZhNBrsuViLWlINAIWYAVWSIHYQaSAOHQm2EyTwzWcekZcQ_pfK4d0UWum7qj1yHQ3YuZKlpT6k_YzpBTKF4Cw-IXixYx_1sdlf1PFrQ4jOiWuANZRYS4Aq6E21pnVK1Btk`,
-    imageAlt: "Zip-around leather tech folio and matching valet tray on an oak desk",
   },
 ];
 

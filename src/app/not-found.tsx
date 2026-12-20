@@ -3,9 +3,9 @@ import Link from "next/link";
 import { Icon } from "@/components/Icon";
 
 const LINKS = [
-  { href: "/#catalog-section", icon: "factory", label: "Contract Articles", text: "OEM & private label programme with MOQs" },
-  { href: "/shop", icon: "shopping_bag", label: "Retail Shop", text: "Ready-to-ship footwear, harnesses & outerwear" },
-  { href: "/#rfq-portal", icon: "request_quote", label: "Request a Quote", text: "Factory costing within 24 hours" },
+  { href: "/products", icon: "shopping_bag", label: "Products", text: "Six private-label lines with MOQs and lead times" },
+  { href: "/manufacturing", icon: "factory", label: "How We Manufacture", text: "Process, lead times and branding options" },
+  { href: "/contact", icon: "request_quote", label: "Get a Quote", text: "Factory costing within 24 hours" },
 ];
 
 export const metadata: Metadata = { title: "Page Not Found" };

@@ -7,6 +7,7 @@ import { QuoteEstimator } from "@/components/home/QuoteEstimator";
 import { RfqPortal } from "@/components/home/RfqPortal";
 import { BRAND, CONTRACT_ARTICLES, IMG, LOGO_SRC, STOCK, TRADE_DESK, articleHref } from "@/lib/catalog";
 import { SITE_DESCRIPTION, SITE_URL, jsonLd } from "@/lib/site";
+import { CREDENTIALS, PROVENANCE } from "@/lib/company";
 import { SIZES, responsive } from "@/lib/images";
 
 const HERO_IMG =`${IMG}AB6AXuDgaIgUltyX9WIw1EsfhtDXu5vFrXYz-_Gabh0PApS-x453to42xs6gc6kublziMWbtMBaR3Gd2G5Iu3Q9uKqixA4UiEVCo8vz5on0EvF2Bd6sDfKsM0_r-bCxmuG0SYRpGFDmt-0XAcalTv_swRVRVuggjIG8HL-2w8ZP-zF4z_IuZIURJ_6vjZM1KcmLGdqcMgunsHomHf98KqqC3OWhyakPcNodB2CLwqETeyHyEDVrPgxBL6NuT`;
@@ -14,71 +15,11 @@ const HERO_IMG =`${IMG}AB6AXuDgaIgUltyX9WIw1EsfhtDXu5vFrXYz-_Gabh0PApS-x453to42x
 const MOQS = CONTRACT_ARTICLES.map((a) => a.moq);
 const MOQ_MIN = Math.min(...MOQS);
 
-const QUICK_LINKS = [
-  { label: "Factory Credentials", href: "#factory-credentials" },
-  { label: `Contract Articles (MOQ ${MOQ_MIN}–${Math.max(...MOQS)})`, href: "#catalog-section" },
-  { label: "Batch Tracker", href: "#production-tracker" },
-];
-
 const TRUST = [
   ["payments", `Factory Pricing (MOQ from ${MOQ_MIN} Units)`],
   ["verified", "REACH, SEDEX & ISO 9001"],
   ["local_shipping", "Duty-Paid: US, UK & EU"],
   ["flight_takeoff", "Air Cargo & Ocean Freight"],
-];
-
-const CREDENTIALS = [
-  {
-    icon: "domain",
-    title: "45,000 SQ FT Facility",
-    text: "Dedicated pattern drafting, hydraulic clicker cutting, hide skiving, and two-needle bench stitch floor located at Sector I-9/2 Industrial Area, Islamabad.",
-    footnote: "Single-Roof Execution",
-  },
-  {
-    icon: "engineering",
-    title: "180+ Master Guild Artisans",
-    text: "Multi-generational leatherwrights specialized in Goodyear welt lasting, saddlery awl hand-stitching, French beveling, and anatomical equestrian drafting.",
-    footnote: "Zero Casual Outwork",
-  },
-  {
-    icon: "verified_user",
-    title: "SEDEX SMETA & ISO 9001",
-    text: "4-Pillar SMETA audited working conditions, ethical wages, environmental water recycling, and ISO 9001:2015 audited inspection gates on every lot.",
-    footnote: "REACH Chemical Compliant",
-  },
-  {
-    icon: "flight",
-    title: "Export Corridors",
-    text: "Direct Air Freight via Islamabad Int'l Airport (ISB) to Heathrow (LHR), Frankfurt (FRA), and JFK. Ocean cargo via Port Qasim & Karachi to Tilbury & Rotterdam.",
-    footnote: "DDP Customs Pre-Cleared",
-  },
-];
-
-const PROVENANCE = [
-  {
-    eyebrow: "Raw Material Integrity",
-    title: "60-Day Mimosa Immersion",
-    text: "Full-grain bovine and equine hides steeped in mimosa, quebracho, and chestnut barks. 100% free of synthetic chromium salts, guaranteeing an earthy bouquet that darkens gracefully over decades.",
-    footnote: "REACH Annex XVII Certified",
-    image: STOCK.tannery.src,
-    alt: STOCK.tannery.alt,
-  },
-  {
-    eyebrow: "Bench Standards",
-    title: "Indestructible Saddle Stitch",
-    text: "Every harness tension yoke and boot welt is hand-perforated with traditional diamond awls and lock-stitched using twin needles and waxed Irish linen thread. Unbreakable under shear stress.",
-    footnote: "10-Year Contract Warranty",
-    image: `${IMG}AB6AXuAWU2Bk-NbGiVBXW0-Dw9Nka-Og9TKSYCwDFQupFWedbAAM7ZKKOfjAzE8TxfhxV5A4lvvTrmEHlOS-FN2xzapz8NMSkn78LhQvPKhgjolfV8GLwqxfPgWcep8xTPrc60zDUtx5jZKLf6UJfX8SY13aZhI8ncKo49Y3rF4PliWzkBHGfz_nwhLodxm5cZmd7O9xa74d5_uOwkgITYg9X-AOMougV_9Ipgxmx-9py_0j91PVVyY0YEpK`,
-    alt: "Two-needle hand saddle stitching with waxed linen thread on saddle brown leather",
-  },
-  {
-    eyebrow: "Foundry Metallurgy",
-    title: "Virgin Sand-Cast Brass",
-    text: "D-rings, roller buckles, and trigger snaps poured on-site in Islamabad using virgin brass ingot. Zero toxic lead leaching; mechanical pull rated up to 450 kilograms without deformation.",
-    footnote: "Custom Logo Castings Available",
-    image: `${IMG}AB6AXuBqEboT7u1wVD02K1gporw9B1xu4ZhqPweWezoYPvYcScHTGaug0ENznwzbxgCFdnofObPqYeHrzNxOxvyK9MqcgELlPRW5nnUGIw8uL_oMGxMsKqy0JUK-lfsb077gBqta3PhyxrRZsFdQQVPA8cR9V12i_HBG-rl6YAGcC3y-K6BjEU_-AzZmgWqvvBrkmE4u3LuiORiUgDEoEnlE_GLAeAWDvYWgr1-kHUFrH1bI3jLpfV-w3EF5`,
-    alt: "Foundry craftsman pouring molten brass into sand casting molds",
-  },
 ];
 
 /** Hero background slideshow: atelier floor, provenance steps and contract articles, alternating. */
@@ -132,38 +73,6 @@ export default function Home() {
   return (
     <div className="flex flex-col w-full">
       <script type="application/ld+json" dangerouslySetInnerHTML={ORGANIZATION_LD} />
-      <div className="w-full bg-primary border-b border-gold/40 sticky top-28 z-30 shadow-md">
-        <div className={`${CONTAINER} py-2.5 flex items-center justify-between gap-3 whitespace-nowrap`}>
-          <div className="flex items-center gap-2.5 min-w-0">
-            <Icon name="factory" className="text-[16px] text-secondary-container shrink-0" />
-            <span className="truncate text-[10px] tracking-eyebrow uppercase font-semibold text-secondary-container">
-              Contract Atelier &amp; Global Export Desk
-            </span>
-            <span className="hidden 2xl:inline-block text-[10px] text-surface-dim/70 font-light border-l border-outline-variant/30 pl-2.5">
-              Islamabad Industrial Estate (I-9/2) • Direct Ocean &amp; Air Logistics
-            </span>
-          </div>
-          <div className="flex items-center gap-2 shrink-0">
-            {QUICK_LINKS.map((l) => (
-              <a
-                key={l.href}
-                className="hidden xl:inline-block text-[10px] uppercase tracking-wider px-2.5 py-1 rounded bg-primary-container hover:bg-secondary/40 text-surface-dim/90 border border-outline-variant/30 transition-colors font-medium"
-                href={l.href}
-              >
-                {l.label}
-              </a>
-            ))}
-            <a
-              className="text-[10px] uppercase tracking-wider px-2.5 py-1 rounded bg-secondary-container text-primary font-bold shadow-xs flex items-center gap-1"
-              href="#rfq-portal"
-            >
-              <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
-              Submit B2B Spec
-            </a>
-          </div>
-        </div>
-      </div>
-
       <HeroCarousel
         slides={HERO_SLIDES}
         containerClassName={CONTAINER}
@@ -441,18 +350,18 @@ export default function Home() {
         <div className="bg-primary text-surface rounded-lg p-8 md:p-12 shadow-xl flex flex-col lg:flex-row items-center justify-between gap-8">
           <div className="max-w-2xl text-center lg:text-left">
             <span className="text-xs font-semibold tracking-eyebrow uppercase text-secondary-container block mb-2">
-              Retail Atelier
+              Trade Catalogue
             </span>
-            <h3 className="font-headline text-2xl sm:text-3xl text-surface font-normal">Shop Finished Pieces Direct</h3>
+            <h3 className="font-headline text-2xl sm:text-3xl text-surface font-normal">Browse the Full Catalogue</h3>
             <p className="text-surface-container-high/85 text-sm font-light mt-2 leading-relaxed">
-              Browse ready-to-ship footwear, canine harnesses, and outerwear from the same Islamabad benches.
+              Footwear, dog harnesses, jackets, belts, bags and brass hardware from the same Islamabad benches.
             </p>
           </div>
           <Link
             className="shrink-0 whitespace-nowrap inline-flex items-center justify-center bg-surface text-primary hover:bg-surface-container-lowest transition-all duration-200 active:scale-95 text-xs font-semibold tracking-eyebrow uppercase px-8 py-4 rounded-sm shadow"
-            href="/shop"
+            href="/products"
           >
-            Visit Retail Shop
+            Browse Products
           </Link>
         </div>
       </section>

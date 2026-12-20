@@ -1,15 +1,42 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { BatchTracker } from "@/components/home/BatchTracker";
+import { QuoteEstimator } from "@/components/home/QuoteEstimator";
+import { Icon } from "@/components/Icon";
+import { LookbookButton } from "@/components/Lookbook";
 import { ProcessTimeline, type Stage } from "@/components/workshop/ProcessTimeline";
-import { BRAND, CONTRACT_ARTICLES, STOCK, TRANSIT_DAYS, formatDays, whatsappLink } from "@/lib/catalog";
+import {
+  BRAND,
+  CONTRACT_ARTICLES,
+  CUSTOMIZATIONS,
+  CUSTOMIZATION_GROUPS,
+  STOCK,
+  TRANSIT_DAYS,
+  catalogHref,
+  contractSpec,
+  formatDays,
+  whatsappLink,
+} from "@/lib/catalog";
 import { SIZES, responsive } from "@/lib/images";
 
 const DESCRIPTION =
-  "Inside our 45,000 sq. ft. bespoke leatherworks and export facility—where heritage hand-welting meets audited industrial precision.";
+  "Every product is cut, stitched, finished and inspected under one roof in Islamabad, then shipped direct to your warehouse by air or sea.";
 
 export const metadata: Metadata = {
-  title: "Workshop & Process",
+  title: "How We Manufacture",
   description: DESCRIPTION,
-  openGraph: { title: "Architectural Craft & Compliant Manufacture", description: DESCRIPTION },
+  openGraph: { title: "How We Manufacture for Your Brand", description: DESCRIPTION },
+};
+
+const OPTION_ICONS: Record<string, string> = {
+  deboss: "approval",
+  brass: "hardware",
+  label: "label",
+  lasts: "straighten",
+  box: "package_2",
+  dustbag: "shopping_bag",
+  hangtag: "sell",
+  polybag: "inventory_2",
 };
 
 const METRICS = [
@@ -99,7 +126,7 @@ const SECTION = "w-full max-w-360 mx-auto px-margin-mobile md:px-12 border-b bor
 const EYEBROW = "font-label-sm text-label-sm uppercase text-secondary mb-space-xs";
 const H2 = "font-headline-lg-mobile text-headline-lg-mobile md:font-headline-lg md:text-headline-lg text-primary";
 
-export default function WorkshopPage() {
+export default function ManufacturingPage() {
   return (
     <>
       <section className={`${SECTION} pt-space-xl pb-space-2xl`}>
@@ -111,7 +138,7 @@ export default function WorkshopPage() {
               </span>
             </div>
             <h1 className="font-display-lg-mobile text-display-lg-mobile md:font-display-lg md:text-display-lg text-primary tracking-tight">
-              Architectural Craft &amp; Compliant Manufacture
+              How We Manufacture for Your Brand
             </h1>
           </div>
           <div className="xl:col-span-4 xl:pb-2">
@@ -139,8 +166,8 @@ export default function WorkshopPage() {
       <section className={`${SECTION} py-space-2xl`}>
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-space-md mb-space-xl">
           <div>
-            <p className={EYEBROW}>Production Architecture</p>
-            <h2 className={H2}>Six-Stage Manufacturing Process</h2>
+            <p className={EYEBROW}>Production Workflow</p>
+            <h2 className={H2}>From Idea to Delivery</h2>
           </div>
           <p className="font-body-sm text-body-sm text-on-surface-variant max-w-md">
             Select any stage below to inspect technical tolerances, tooling, and quality gates across our Islamabad
@@ -148,6 +175,87 @@ export default function WorkshopPage() {
           </p>
         </div>
         <ProcessTimeline stages={STAGES} />
+      </section>
+
+      <section id="lead-times" className={`${SECTION} py-space-2xl scroll-mt-32`}>
+        <p className={EYEBROW}>Production Planning</p>
+        <h2 className={`${H2} mb-space-xl`}>Minimums &amp; Lead Times</h2>
+        <div className="border border-outline-variant overflow-x-auto">
+          <table className="w-full text-left border-collapse">
+            <thead>
+              <tr className="bg-surface-container font-label-sm text-label-sm uppercase text-on-surface-variant">
+                {["Category", "MOQ", "Sample Time", "Production Time"].map((h) => (
+                  <th key={h} className="px-space-md py-3.5 font-medium whitespace-nowrap">
+                    {h}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-outline-variant font-body-md text-body-md text-primary bg-surface-container-low">
+              {CONTRACT_ARTICLES.map((a) => (
+                <tr key={a.code}>
+                  <td className="px-space-md py-3.5 font-semibold whitespace-nowrap">
+                    <Link className="hover:text-secondary transition-colors" href={catalogHref(a.slug)}>
+                      {a.line}
+                    </Link>
+                  </td>
+                  <td className="px-space-md py-3.5 whitespace-nowrap">
+                    {a.moq} {a.unit.toLowerCase()} per style
+                  </td>
+                  <td className="px-space-md py-3.5 whitespace-nowrap">{contractSpec(a.specs, /sample/i)}</td>
+                  <td className="px-space-md py-3.5 whitespace-nowrap">{contractSpec(a.specs, /production/i)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="quote-estimator" className={`${SECTION} py-space-2xl scroll-mt-32`}>
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-space-md mb-space-xl">
+          <div>
+            <p className={EYEBROW}>Trade Planning Tool</p>
+            <h2 className={H2}>Instant Estimate</h2>
+          </div>
+          <p className="font-body-sm text-body-sm text-on-surface-variant max-w-md">
+            Choose a line, volume and branding options for an indicative FOB Islamabad price, then send it to the
+            export desk for confirmed costing.
+          </p>
+        </div>
+        <QuoteEstimator />
+      </section>
+
+      <section id="branding" className={`${SECTION} py-space-2xl scroll-mt-32`}>
+        <p className={EYEBROW}>Private Label Finishing</p>
+        <h2 className={`${H2} mb-space-xl`}>Branding &amp; Packaging Options</h2>
+        <div className="flex flex-col gap-space-xl">
+          {CUSTOMIZATION_GROUPS.map((g) => (
+            <div key={g.id}>
+              <h3 className="font-label-md text-label-md uppercase text-primary mb-space-md">{g.label}</h3>
+              <ul className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter-mobile md:gap-gutter">
+                {CUSTOMIZATIONS.filter((c) => c.group === g.id).map((c) => (
+                  <li key={c.id} className="border border-outline-variant bg-surface-container-low p-space-lg">
+                    <Icon name={OPTION_ICONS[c.id]} className="text-secondary mb-space-sm" />
+                    <p className="font-body-md text-body-md text-primary font-semibold">{c.label}</p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section id="production-tracker" className={`${SECTION} py-space-2xl scroll-mt-32`}>
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-space-md mb-space-xl">
+          <div>
+            <p className={EYEBROW}>Client Visibility</p>
+            <h2 className={H2}>Track Your Order</h2>
+          </div>
+          <p className="font-body-sm text-body-sm text-on-surface-variant max-w-md">
+            Every batch gets stage sign-offs as it moves from cutting through stitching, inspection and dispatch.
+          </p>
+        </div>
+        <BatchTracker />
       </section>
 
       <section className={`${SECTION} py-space-2xl`}>
@@ -177,9 +285,18 @@ export default function WorkshopPage() {
       </section>
 
       <section className={`${SECTION} py-space-2xl`}>
-        <div className="mb-space-xl">
-          <p className={EYEBROW}>Atelier Workstations</p>
-          <h2 className={H2}>Bench &amp; Machinery Showcase</h2>
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-space-md mb-space-xl">
+          <div>
+            <p className={EYEBROW}>Inside the Atelier</p>
+            <h2 className={H2}>Islamabad Workshop Floor</h2>
+          </div>
+          <LookbookButton
+            source="Manufacturing"
+            className="inline-flex items-center justify-center gap-2 whitespace-nowrap bg-primary text-on-primary px-6 py-3 font-label-md text-label-md uppercase hover:bg-primary-container transition-colors"
+          >
+            <Icon name="description" className="text-[18px]" />
+            Download Catalogue (PDF)
+          </LookbookButton>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-gutter">
           {BENCHES.map((b) => (

@@ -226,7 +226,7 @@ export function CartView() {
             Explore hand-welted footwear, bespoke outerwear, and the canine collection to begin your commission.
           </p>
           <Link
-            href="/shop"
+            href="/products"
             className="inline-flex items-center justify-center bg-primary hover:bg-primary-container text-on-primary px-8 py-4 font-label-md text-label-md uppercase tracking-eyebrow shadow-md transition-colors"
           >
             Explore the Catalog
@@ -540,7 +540,7 @@ export function CartView() {
                   <span className="font-headline-sm text-body-lg text-primary font-medium">{u.price}</span>
                   <Link
                     className={`bg-surface hover:bg-primary hover:text-surface text-primary ${EYEBROW} px-4 py-2 shadow-sm transition-all active:scale-95`}
-                    href="/shop/preview"
+                    href="/products"
                   >
                     Preview Batch
                   </Link>

@@ -24,7 +24,7 @@ export const FAQ: FaqSection[] = [
     items: [
       {
         q: "What are your minimum order quantities?",
-        a: `MOQs run from ${Math.min(...moqs)} to ${Math.max(...moqs)} units per style, depending on the line: ${lines}. Each article page lists its MOQ and volume price tiers.`,
+        a: `MOQs run from ${Math.min(...moqs)} to ${Math.max(...moqs)} units per style, depending on the line: ${lines}. Each category page lists its MOQ and volume price tiers.`,
       },
       {
         q: "Can I split the MOQ across colours or sizes?",
@@ -36,7 +36,7 @@ export const FAQ: FaqSection[] = [
       },
       {
         q: "How do I place an order?",
-        a: "Add articles to your RFQ from the catalog, category or article pages, then submit the RFQ portal on the home page (or message the WhatsApp desk). We reply within one business day with confirmed costing, sample options and lead times.",
+        a: "Add products or whole lines to your RFQ from the product and category pages, then send the quote form on the Contact page (or message the WhatsApp desk). We reply within one business day with confirmed costing, sample options and lead times.",
       },
       {
         q: "How much can you produce?",
@@ -50,11 +50,11 @@ export const FAQ: FaqSection[] = [
     items: [
       {
         q: "Can I get a sample before placing a bulk order?",
-        a: "Yes. Every contract line offers a pre-production sample in your chosen leather and hardware, and you can request one from any article page. Bulk production starts only after you approve the sample.",
+        a: "Yes. Every contract line offers a pre-production sample in your chosen leather and hardware, and you can request one from any category page. Bulk production starts only after you approve the sample.",
       },
       {
         q: "How long do samples take?",
-        a: `Sample lead times are listed on each article page and currently run from ${sampleDays[0]} to ${sampleDays[1]} business days, plus air transit to you.`,
+        a: `Sample lead times are listed on each category page and currently run from ${sampleDays[0]} to ${sampleDays[1]} business days, plus air transit to you.`,
       },
       {
         q: "Is there a sample fee?",
@@ -72,11 +72,11 @@ export const FAQ: FaqSection[] = [
     items: [
       {
         q: "Are the prices on the site final?",
-        a: `No. Article pages and the quote estimator show indicative FOB Islamabad prices (±${Math.round(QUOTE_SPREAD * 100)}%). The export desk confirms exact costing within 24 hours of your RFQ, once leather, hardware and branding are fixed.`,
+        a: `No. Category pages and the quote estimator show indicative FOB Islamabad prices (±${Math.round(QUOTE_SPREAD * 100)}%). The export desk confirms exact costing within 24 hours of your RFQ, once leather, hardware and branding are fixed.`,
       },
       {
         q: "Do larger orders cost less per unit?",
-        a: "Yes. Unit prices step down at 2×, 5× and 10× the MOQ; each article page shows the tiers.",
+        a: "Yes. Unit prices step down at 2×, 5× and 10× the MOQ; each category page shows the tiers.",
       },
       {
         q: "What are your payment terms?",
@@ -94,7 +94,7 @@ export const FAQ: FaqSection[] = [
       },
       {
         q: "Can you supply branded packaging?",
-        a: `Yes: ${packaging.slice(0, -1).join(", ")} and ${packaging.at(-1)}. Add them in the quote estimator or on any article page and they appear on your RFQ.`,
+        a: `Yes: ${packaging.slice(0, -1).join(", ")} and ${packaging.at(-1)}. Add them in the quote estimator or on any category page and they appear on your RFQ.`,
       },
       {
         q: "Will you sign an NDA?",
@@ -112,7 +112,7 @@ export const FAQ: FaqSection[] = [
       },
       {
         q: "How long does delivery take?",
-        a: `Air freight to the UK, EU and US takes ${airDays} days after dispatch. Total lead time is production time (listed on each article page) plus transit.`,
+        a: `Air freight to the UK, EU and US takes ${airDays} days after dispatch. Total lead time is production time (listed on each category page) plus transit.`,
       },
       {
         q: "Which Incoterms do you offer?",
