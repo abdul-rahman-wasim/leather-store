@@ -40,6 +40,7 @@ export const ICON_NAMES = new Set([
   "menu",
   "menu_book",
   "payments",
+  "play_arrow",
   "progress_activity",
   "qr_code_2",
   "remove",

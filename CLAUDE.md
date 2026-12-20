@@ -14,7 +14,7 @@ src/
     page.tsx              Home (+ Organization JSON-LD)
     not-found.tsx         Branded 404; robots.ts, sitemap.ts, opengraph-image.tsx (share card), icon.svg (favicon)
     shop/[[...category]]/ Shop; optional catch-all (shoes|canine|jackets|preview), statically generated
-    products/<slug>/      Product detail pages (one folder per product)
+    products/[id]/        Generic product page (footwear: gallery + video, tone/size pickers); products/<slug>/ folders override it
     cart/                 Cart
     categories/           Contract categories (filterable lines + RFQ toggles)
     workshop/             Workshop & Process (6-stage timeline, bench photos, audit CTA)
@@ -22,7 +22,7 @@ src/
     faq/                  Contract FAQ (accordion + FAQPage JSON-LD), content in lib/faq.ts
     guides/[slug]/        Buyer guides (index + article pages + Article JSON-LD), content in lib/guides.ts
   components/
-    Header, Footer, Icon (Icon + Stars), Toast (toast() + <Toast/> pill, mounted in layout), WhatsAppLink (wa.me link prefilled with RFQ articles — use for every WhatsApp CTA)
+    MediaGallery (photos + videos with thumbnails; article and product pages), Header, Footer, Icon (Icon + Stars), Toast (toast() + <Toast/> pill, mounted in layout), WhatsAppLink (wa.me link prefilled with RFQ articles — use for every WhatsApp CTA)
     Concierge.tsx         Floating "Islamabad Export Desk" chat + WhatsApp launcher (automated replies from site data, each with a WhatsApp handoff), mounted in layout
     Lookbook.tsx          openLookbook(source) / <LookbookButton> + <LookbookDialog/> email-gated PDF request, mounted in layout
     home/ shop/ product/ cart/ categories/ workshop/ article/   Feature components, grouped by page (home/RfqPortal sends the RFQ, home/Recaptcha is the v2 widget, home/QuoteEstimator gives indicative contract costing, cart/InvoiceRequest emails the satchel — no online payments; the desk replies with an invoice + payment link)
@@ -31,7 +31,7 @@ src/
     store.ts              Cart/region/wishlist/RFQ store (useSyncExternalStore + localStorage)
     site.ts               SITE_URL (NEXT_PUBLIC_SITE_URL), SITE_DESCRIPTION, jsonLd() for <script type="application/ld+json">
     emailjs.ts            useEmailForm(): send({ form, subject, name, replyTo, details }) via the shared template + reCAPTCHA + status/error
-    images.ts             imgUrl / responsive() / SIZES: WebP srcsets for the lh3, Pexels and Unsplash hosts
+    images.ts             imgUrl / responsive() / SIZES: WebP srcsets for lh3, Pexels, Unsplash and local /media/<name>-<480|800|1080>.webp
     faq.ts, guides.ts     FAQ and guide content (figures pulled from catalog.ts; add a guide by appending to GUIDES)
     useDispatchCountdown.ts  Countdown to 18:00 dispatch cutoff (harness + cart)
 ```

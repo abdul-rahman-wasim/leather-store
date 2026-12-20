@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { TONES, type Product } from "@/lib/catalog";
+import { useEffect, useRef, useState } from "react";
+import { TONES, productHref, type Product } from "@/lib/catalog";
 import { actions, useStore } from "@/lib/store";
 import { Icon } from "../Icon";
 import { SIZES, responsive } from "@/lib/images";
@@ -22,6 +22,19 @@ export function ProductCard({ product, priority = false }: { product: Product; p
   const { wishlist } = useStore();
   const [added, setAdded] = useState(false);
   const wished = wishlist.includes(product.id);
+  const href = productHref(product);
+  const media = product.media;
+  // Real product shots are square: show them whole (no cropped toes) and blend their backdrop into the card.
+  const fit = media ? "object-contain mix-blend-multiply p-2" : "object-cover";
+  // The clip only loads once the card is hovered (desktop), then plays while the pointer stays.
+  const [hovered, setHovered] = useState(false);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const playClip = () => {
+    if (!media || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    setHovered(true);
+    videoRef.current?.play().catch(() => {});
+  };
+  const stopClip = () => videoRef.current?.pause();
 
   useEffect(() => {
     if (!added) return;
@@ -49,15 +62,31 @@ export function ProductCard({ product, priority = false }: { product: Product; p
 
   return (
     <article className="group flex flex-col bg-surface-container-lowest rounded-xl p-3 border border-outline-variant/30 hover:border-outline transition-all duration-300 hover:shadow-lg">
-      <div className="relative w-full aspect-4/5 bg-surface-container rounded-lg overflow-hidden">
-        <MaybeLink href={product.href} className="block w-full h-full">
+      <div
+        className="relative w-full aspect-4/5 bg-surface-container rounded-lg overflow-hidden"
+        onMouseEnter={playClip}
+        onMouseLeave={stopClip}
+      >
+        <MaybeLink href={href} className="block w-full h-full">
           <img
             loading={priority ? "eager" : "lazy"}
             decoding="async"
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
+            className={`w-full h-full ${fit} group-hover:scale-105 transition-transform duration-700 ease-out`}
             alt={product.imageAlt}
             {...responsive(product.image, SIZES.shop)}
           />
+          {media && hovered && (
+            <video
+              ref={videoRef}
+              className={`absolute inset-0 w-full h-full ${fit}`}
+              src={media.video}
+              aria-hidden="true"
+              autoPlay
+              muted
+              loop
+              playsInline
+            />
+          )}
         </MaybeLink>
         <button
           aria-label={wished ? `Remove ${product.name} from wishlist` : `Add ${product.name} to wishlist`}
@@ -79,7 +108,7 @@ export function ProductCard({ product, priority = false }: { product: Product; p
             <span className="text-tertiary text-right">{product.tag}</span>
           </div>
           <h3 className="font-headline-sm text-headline-sm text-on-surface group-hover:text-primary transition-colors">
-            {product.href ? <Link href={product.href}>{product.name}</Link> : product.name}
+            {href ? <Link href={href}>{product.name}</Link> : product.name}
           </h3>
           <p className="font-body-sm text-body-sm text-on-surface-variant line-clamp-2 mt-1">{product.description}</p>
         </div>
