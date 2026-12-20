@@ -67,6 +67,9 @@ Run `npm run lint` and `npm run build` before every commit.
 | `/shop`, `/shop/shoes`, `/shop/canine`, `/shop/jackets`, `/shop/preview` | Shop with category filters |
 | `/products/highlands-ergonomic-harness` | Product page with a harness configurator |
 | `/cart` | Cart, dispatch countdown and invoice request |
+| `/categories` | Contract categories: filterable lines with workshop photos and RFQ toggles |
+| `/workshop` | Workshop & Process: six-stage process timeline, bench photos, factory audit booking |
+| `/articles/ch-101` … `/articles/ch-620` | Contract article pages: gallery, indicative volume pricing, finishes, private-label options |
 
 Also generated: `sitemap.xml`, `robots.txt`, an Open Graph share image, the favicon and a branded 404 page.
 

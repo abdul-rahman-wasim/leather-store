@@ -16,13 +16,16 @@ src/
     shop/[[...category]]/ Shop; optional catch-all (shoes|canine|jackets|preview), statically generated
     products/<slug>/      Product detail pages (one folder per product)
     cart/                 Cart
+    categories/           Contract categories (filterable lines + RFQ toggles)
+    workshop/             Workshop & Process (6-stage timeline, bench photos, audit CTA)
+    articles/[code]/      Contract article pages (/articles/ch-204), statically generated from CONTRACT_ARTICLES
   components/
     Header, Footer, Icon (Icon + Stars), Toast (toast() + <Toast/> pill, mounted in layout), WhatsAppLink (wa.me link prefilled with RFQ articles — use for every WhatsApp CTA)
     Concierge.tsx         Floating "Islamabad Export Desk" chat + WhatsApp launcher (automated replies from site data, each with a WhatsApp handoff), mounted in layout
     Lookbook.tsx          openLookbook(source) / <LookbookButton> + <LookbookDialog/> email-gated PDF request, mounted in layout
-    home/ shop/ product/ cart/   Feature components, grouped by page (home/RfqPortal sends the RFQ, home/Recaptcha is the v2 widget, home/QuoteEstimator gives indicative contract costing, cart/InvoiceRequest emails the satchel — no online payments; the desk replies with an invoice + payment link)
+    home/ shop/ product/ cart/ categories/ workshop/ article/   Feature components, grouped by page (home/RfqPortal sends the RFQ, home/Recaptcha is the v2 widget, home/QuoteEstimator gives indicative contract costing, cart/InvoiceRequest emails the satchel — no online payments; the desk replies with an invoice + payment link)
   lib/
-    catalog.ts            Types, PRODUCTS, CATEGORY_LABELS, image URLs, formatPrice, lead times (makeDays, TRANSIT_DAYS), contract pricing (unitPrice, CUSTOMIZATIONS, estimateQuote — PLACEHOLDER figures)
+    catalog.ts            Types, PRODUCTS, CATEGORY_LABELS, image URLs, formatPrice, lead times (makeDays, TRANSIT_DAYS), contract pricing (unitPrice, CUSTOMIZATIONS, estimateQuote, volumeTiers — PLACEHOLDER figures), contract line data (line, workshop photo, bench caption, optional `detail` for full article pages)
     store.ts              Cart/region/wishlist/RFQ store (useSyncExternalStore + localStorage)
     site.ts               SITE_URL (NEXT_PUBLIC_SITE_URL), SITE_DESCRIPTION, jsonLd() for <script type="application/ld+json">
     emailjs.ts            useEmailForm(): send({ form, subject, name, replyTo, details }) via the shared template + reCAPTCHA + status/error
