@@ -4,7 +4,7 @@ import { ArticleActions } from "@/components/home/ArticleActions";
 import { BatchTracker } from "@/components/home/BatchTracker";
 import { HeroCarousel, type HeroSlide } from "@/components/home/HeroCarousel";
 import { QuoteEstimator } from "@/components/home/QuoteEstimator";
-import { RfqPortal } from "@/components/home/RfqPortal";
+import { QuoteRequest } from "@/components/quote/QuoteRequest";
 import { BRAND, CONTRACT_ARTICLES, IMG, LOGO_SRC, STOCK, TRADE_DESK, articleHref } from "@/lib/catalog";
 import { SITE_DESCRIPTION, SITE_URL, jsonLd } from "@/lib/site";
 import { CREDENTIALS, PROVENANCE } from "@/lib/company";
@@ -101,9 +101,9 @@ export default function Home() {
             <div className="flex flex-wrap items-center gap-4">
               <a
                 className="inline-flex items-center justify-center bg-secondary-container text-primary hover:bg-secondary-fixed-dim transition-all duration-200 active:scale-95 text-xs font-semibold tracking-eyebrow uppercase px-8 py-4 rounded-sm shadow-xl"
-                href="#rfq-portal"
+                href="/contact"
               >
-                Submit B2B RFQ Specification
+                Request a Quote
               </a>
               <a
                 className="inline-flex items-center justify-center border border-surface/40 text-surface hover:bg-surface/10 hover:border-surface transition-all duration-200 active:scale-95 text-xs font-semibold tracking-eyebrow uppercase px-8 py-4 rounded-sm"
@@ -281,7 +281,7 @@ export default function Home() {
 
       <section id="rfq-portal" className="bg-surface-container-high/60 border-y border-outline-variant/30 py-24 w-full scroll-mt-40">
         <div className={CONTAINER}>
-          <RfqPortal />
+          <QuoteRequest />
         </div>
       </section>
 

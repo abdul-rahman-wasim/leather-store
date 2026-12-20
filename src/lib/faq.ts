@@ -28,7 +28,7 @@ export const FAQ: FaqSection[] = [
       },
       {
         q: "Can I split the MOQ across colours or sizes?",
-        a: "Yes. A minimum covers one style, and you can usually split it across leather colours and a full size run. Tell the export desk the split in your RFQ and we confirm it with the quote.",
+        a: "Yes. A minimum covers one style, and you can usually split it across leather colours and a full size run. Tell the export desk the split in your quote request and we confirm it with the quote.",
       },
       {
         q: "Do you work from my design, or can I brand one of yours?",
@@ -36,7 +36,7 @@ export const FAQ: FaqSection[] = [
       },
       {
         q: "How do I place an order?",
-        a: "Add products or whole lines to your RFQ from the product and category pages, then send the quote form on the Contact page (or message the WhatsApp desk). We reply within one business day with confirmed costing, sample options and lead times.",
+        a: "Add products or whole lines to your quote list from the product and category pages, then send it from the Request a Quote page (or message the WhatsApp desk). We reply within one business day with confirmed costing, sample options and lead times.",
       },
       {
         q: "How much can you produce?",
@@ -62,7 +62,7 @@ export const FAQ: FaqSection[] = [
       },
       {
         q: "Can I get leather and hardware swatches?",
-        a: "Yes. Use the Sample button on a catalog card to add a swatch kit for that line to your RFQ, including certification paperwork for the leather.",
+        a: "Yes. Use Request a Sample on any product or category page to add a sample or swatch kit to your quote list, including certification paperwork for the leather.",
       },
     ],
   },
@@ -72,7 +72,7 @@ export const FAQ: FaqSection[] = [
     items: [
       {
         q: "Are the prices on the site final?",
-        a: `No. Category pages and the quote estimator show indicative FOB Islamabad prices (±${Math.round(QUOTE_SPREAD * 100)}%). The export desk confirms exact costing within 24 hours of your RFQ, once leather, hardware and branding are fixed.`,
+        a: `No. Category pages and the quote estimator show indicative FOB Islamabad prices (±${Math.round(QUOTE_SPREAD * 100)}%). The export desk confirms exact costing within 24 hours of your quote request, once leather, hardware and branding are fixed.`,
       },
       {
         q: "Do larger orders cost less per unit?",
@@ -80,7 +80,7 @@ export const FAQ: FaqSection[] = [
       },
       {
         q: "What are your payment terms?",
-        a: "Payment terms, accepted methods and currency are set out on your proforma invoice with the confirmed quote. Retail shop orders are paid through a secure payment link sent with the invoice.",
+        a: "Payment terms, accepted methods and currency are set out on your proforma invoice with the confirmed quote.",
       },
     ],
   },
@@ -94,7 +94,7 @@ export const FAQ: FaqSection[] = [
       },
       {
         q: "Can you supply branded packaging?",
-        a: `Yes: ${packaging.slice(0, -1).join(", ")} and ${packaging.at(-1)}. Add them in the quote estimator or on any category page and they appear on your RFQ.`,
+        a: `Yes: ${packaging.slice(0, -1).join(", ")} and ${packaging.at(-1)}. Add them in the quote estimator or on any category page and they appear on your quote list.`,
       },
       {
         q: "Will you sign an NDA?",

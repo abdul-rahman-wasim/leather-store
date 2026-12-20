@@ -20,7 +20,7 @@ const CATEGORIES = CONTRACT_ARTICLES.map((a) => ({ label: a.line, href: catalogH
 const NAV_TEXT = "text-[12px] uppercase font-semibold tracking-wider";
 
 export function Header() {
-  const { rfq } = useStore();
+  const { quote } = useStore();
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const [productsOpen, setProductsOpen] = useState(false);
@@ -153,7 +153,7 @@ export function Header() {
             href="/contact"
             onClick={closeAll}
           >
-            <span className="hidden sm:inline">Get a&nbsp;</span>Quote ({rfq.length})
+            <span className="hidden sm:inline">Get a&nbsp;</span>Quote ({quote.length})
           </Link>
           <button
             type="button"

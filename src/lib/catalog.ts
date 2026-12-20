@@ -1,7 +1,7 @@
 import { imgUrl } from "./images";
+import type { QuoteItem } from "./store";
 
 export type Category = "shoes" | "canine" | "jackets";
-export type Currency = "USD" | "GBP";
 
 export const IMG = "https://lh3.googleusercontent.com/aida-public/";
 
@@ -60,17 +60,6 @@ export const TRADE_DESK = {
 
 /** wa.me link to the export desk with a pre-filled message. */
 export const whatsappLink = (text: string) => `${TRADE_DESK.whatsapp}?text=${encodeURIComponent(text)}`;
-
-/** wa.me link to the export desk, pre-filled with the RFQ articles (or a general opener when none are attached). */
-export function whatsappRfqLink(codes: string[]) {
-  const items = CONTRACT_ARTICLES.filter((a) => codes.includes(a.code));
-  const text = items.length
-    ? `Hello ${BRAND} export desk, please quote factory costing for:\n${items
-        .map((a) => `• ${a.code} ${a.name} (MOQ ${a.moq} ${a.unit})`)
-        .join("\n")}`
-    : `Hello ${BRAND} export desk, I'd like to discuss a contract manufacturing order.`;
-  return whatsappLink(text);
-}
 
 /**
  * Private-label branding and packaging options offered on contract orders.
@@ -437,14 +426,6 @@ export const CONTRACT_ARTICLES: ContractArticle[] = [
   },
 ];
 
-export const HARNESS_SLUG = "highlands-ergonomic-harness";
-
-export function formatPrice(usd: number, gbp: number, currency: Currency) {
-  const value = currency === "USD" ? usd : gbp;
-  const symbol = currency === "USD" ? "$" : "£";
-  return `${symbol}${value.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-}
-
 /** A photo on a product or category page; `label` names the angle in the thumbnail strip. */
 export type MediaImage = { image: string; imageAlt: string; label: string };
 
@@ -502,24 +483,18 @@ export type Product = {
   tag: string;
   name: string;
   description: string;
-  priceUsd: number;
-  priceGbp: number;
   image: string;
   imageAlt: string;
   material: string;
   swatches: string[];
-  stock: string;
-  commission?: boolean;
   /** DRAFT copy for review: label/value rows on the product page. */
   specs?: [label: string, value: string][];
-  /** Dedicated page that overrides the generic /products/<id> route. */
-  href?: string;
   /** Real photos and video; products without it still use the AI image. */
   media?: ProductMedia;
   addedOrder: number;
 };
 
-/** Leather tones offered across the retail range, keyed by swatch hex. */
+/** Leather tones offered across the range, keyed by swatch hex. */
 export const TONES: Record<string, { name: string; short: string }> = {
   "#8E431E": { name: "Chestnut Cognac", short: "Chestnut" },
   "#3B251E": { name: "Espresso Brown", short: "Espresso" },
@@ -529,16 +504,15 @@ export const TONES: Record<string, { name: string; short: string }> = {
   "#1F2A44": { name: "Navy Suede", short: "Navy" },
 };
 
-/** Size runs per category, chosen on the product page and recorded on the cart line. */
+/** Size runs per category, chosen on the product page and recorded on the quote line. */
 export const SIZE_RUNS: Record<Category, { label: string; sizes: string[] }> = {
   shoes: { label: "UK Size", sizes: ["6", "6.5", "7", "7.5", "8", "8.5", "9", "9.5", "10", "10.5", "11", "11.5", "12"] },
   jackets: { label: "Chest Size", sizes: ["S", "M", "L", "XL", "XXL"] },
   canine: { label: "Harness Size", sizes: ["S", "M", "L"] },
 };
 
-/** Product detail page: a dedicated route (`href`), the generic /products/<id> page for footwear, or none. */
-export const productHref = (p: Pick<Product, "id" | "href" | "category">) =>
-  p.href ?? (p.category === "shoes" ? `/products/${p.id}` : undefined);
+/** Product detail page. */
+export const productHref = (p: Pick<Product, "id">) => `/products/${p.id}`;
 
 export const CATEGORY_LABELS: Record<Category, string> = {
   shoes: "Footwear",
@@ -563,10 +537,7 @@ export const PRODUCTS: Product[] = [
     tag: "Goodyear Welted",
     name: "The Kensington Derby",
     description: "Rich brown Tuscan calf derby with a brogued cap toe and an oil-treated, water-resistant sole.",
-    priceUsd: 420,
-    priceGbp: 340,
     ...shoeMedia("kensington-derby", "Kensington Derbies in rich brown calfskin with a brogued cap toe and open lacing", PRODUCT_CLIP, true),
-    stock: "In Stock • Ready to Ship",
     material: "Tuscan Calfskin",
     specs: [
       ["Upper", "Rich brown Tuscan calfskin, brogued cap toe"],
@@ -584,14 +555,10 @@ export const PRODUCTS: Product[] = [
     tag: "Bridle Hide",
     name: "The Highlands Harness",
     description: "English bridle hide anatomically shaped to avoid chest pressure with solid sand-cast brass.",
-    priceUsd: 165,
-    priceGbp: 135,
     image: `${IMG}AB6AXuCXkYiPtyRSZSXVNGOE7xwNvPmonfTi5ISINM9Cz9vUa0XCezmv1inMS9z-R26IyeizG7pm_q1iMky9Q9mmdgm1RObYlxI6enjoyH5RUBw-GT83xpowU_gpLgcW7jXwux1BcTQFa7OTg-GMA6j_QNm5MMwnYR_gNDcsM8iGGCXilIZyjZh2BwION7_DXtXsX6ak7VrcfDBeB6wax6xEZfawDgqo9iC4iEswiaWIChjnvcU0meOhZDWW`,
     imageAlt: "Highlands Ergonomic Canine Harness in chestnut bridle leather with antique brass hardware on Scottish tweed",
-    stock: "Bespoke Debossing",
     material: "Tuscan Saddle Hide",
     swatches: ["#8E431E", "#3B251E", "#5E583A"],
-    href: `/products/${HARNESS_SLUG}`,
     addedOrder: 8,
   },
   {
@@ -601,11 +568,8 @@ export const PRODUCTS: Product[] = [
     tag: "Shearling Collar",
     name: "The Aviator Jacket",
     description: "Lambskin shearling collar, heavy antique brass zips, lined in Scottish brushed tartan flannel.",
-    priceUsd: 980,
-    priceGbp: 795,
     image: `${IMG}AB6AXuDw9B1DYr1zv0O3qlgoImwCyHAL8JHpAcaFcO17foVcxznMWSP9tCexImRW0pggNbXU_FseJBmerclqMGXVGsBEsKFNZW3VdjRvvFWVuphgqJmhO3YMbWIllcVa3zeQI6ongVeJCmHJtRzOozp1TVB-G9XrX6Jx3oWLPBoZ3aSxSCNgHl-OPF-0ObzijPLTW-tUWU6tuB7MP8r0UApr42dLoB_uVDF68v-XmKtW3E_whoFVBDX_0K4A`,
     imageAlt: "Atelier Aviator jacket in espresso cowhide with cream shearling collar and antique brass hardware",
-    stock: "Made to Order • 14 Days",
     material: "Espresso Cowhide",
     specs: [
       ["Shell", "Espresso cowhide"],
@@ -614,7 +578,6 @@ export const PRODUCTS: Product[] = [
       ["Fit", "Made to order; final measurements confirmed by the export desk"],
     ],
     swatches: ["#3B251E", "#1C1A19"],
-    commission: true,
     addedOrder: 6,
   },
   {
@@ -624,10 +587,7 @@ export const PRODUCTS: Product[] = [
     tag: "French Calfskin",
     name: "The Mayfair Penny Loafer",
     description: "Burnished espresso French calf with channel soles and brass heel nails for lasting wear.",
-    priceUsd: 395,
-    priceGbp: 320,
     ...shoeMedia("mayfair-loafer", "Mayfair Penny Loafers in burnished espresso calfskin", TURNTABLE),
-    stock: "In Stock",
     material: "French Calfskin",
     specs: [
       ["Upper", "Burnished espresso French calfskin"],
@@ -645,11 +605,8 @@ export const PRODUCTS: Product[] = [
     tag: "Includes Lead",
     name: "Edinburgh Field Set",
     description: "Waxed saddle harness paired with matching 6ft lead and debossed brass hardware.",
-    priceUsd: 195,
-    priceGbp: 160,
     image: `${IMG}AB6AXuDOAeIAzbBXmp5WmhhvdfzrdEOPYjVdgmaHicQqlRik7lPiKO1nuiz0gY9RVv2Fr4q7crgI8CKCpB41AtqzHGhFRu9nAvhdzmeXTrlDcJ7vRql3i0lY9uT15EQo4RXu8lwSKjhxkrq6yGXOTEKf9u_8kZ-4El0FKJZdrkPez_gm4NPLAJQXzYeCHqMsfurmfkmC4lT9i3-gmUrt09ZEt3_r27JZXzYN36J1Yoa00GCNPxpjuEYY_uZq`,
     imageAlt: "Edinburgh Field harness and matching six-foot lead in chestnut cognac leather on a dark wood table",
-    stock: "Complete Set",
     material: "Waxed Bridle Leather",
     specs: [
       ["Leather", "Waxed bridle leather, hand-edged and burnished"],
@@ -667,11 +624,8 @@ export const PRODUCTS: Product[] = [
     tag: "1.4mm Cowhide",
     name: "The Heritage Moto Jacket",
     description: "Diamond quilted articulated shoulders, reinforced kidney panel, and zippered gussets.",
-    priceUsd: 890,
-    priceGbp: 720,
     image: `${IMG}AB6AXuCW0wBuAM5e4hXtcjeg52khrw9L1Cv_0H0lMPv0X_KIXwJ5CkF_XdRLd4UrKSfrKSjXxLb3jtHIEhG6E8yrY_p90RZOaDw1NWpYo0qKDOir9oAOIAvR7-rgv1koNkSnQbqrY8jPI_8mNn6prbRGXPvL8MQIiW0AbWXdrzX-_C4iyOl8_w-QYaO1YJC7Nr1d8-DVKXXMOtBRBjRNDmMUlL6omV6vrk4FjuzIesItUefzoM7Eydfzlsc1`,
     imageAlt: "Heritage Moto jacket in oiled midnight black cowhide with quilted shoulders and brass asymmetric zip",
-    stock: "Limited Batch",
     material: "Oiled Cowhide",
     specs: [
       ["Shell", "1.4mm oiled cowhide"],
@@ -680,7 +634,6 @@ export const PRODUCTS: Product[] = [
       ["Fit", "Limited batch; size confirmed by the export desk before cutting"],
     ],
     swatches: ["#1C1A19", "#3B251E"],
-    commission: true,
     addedOrder: 5,
   },
   {
@@ -690,10 +643,7 @@ export const PRODUCTS: Product[] = [
     tag: "Burnished Calf",
     name: "The Balmoral Oxford",
     description: "Hand-burnished cognac calf with brogue detailing, closed lacing and a bevelled fiddleback waist.",
-    priceUsd: 450,
-    priceGbp: 365,
     ...shoeMedia("balmoral-oxford", "Balmoral Oxfords in burnished cognac calf with brogue detailing and closed lacing", TURNTABLE),
-    stock: "In Stock",
     material: "Burnished Calfskin",
     specs: [
       ["Upper", "Hand-burnished cognac calfskin with brogue detailing"],
@@ -711,11 +661,8 @@ export const PRODUCTS: Product[] = [
     tag: "Lightweight",
     name: "The City Minimalist Harness",
     description: "Clean streamlined cut with soft leather lining and quick-release hardware.",
-    priceUsd: 140,
-    priceGbp: 110,
     image: `${IMG}AB6AXuA86ul4TctVM8KJEI6POmcqXr-M1Almb26foSJMFn3wychq6ZpL1qrNuEmKWYNmoMQX2A2feChcf6grQixW9LzhAOaWBXNuNmtROTWN_s2q9mo0c0tGG3KMmN7_IzyIV5MoxRbZP7OAEkYAp_PqOvCnayKeXhqvvAJDIoQHsC64ZTWPQehdhbIihJwPmj_au0B56VsQ3zXVUxxoge8s18ORZbo5qUreD8AJVcXx-Uv35ksBQ-Em8evv`,
     imageAlt: "City Minimalist dog harness in olive tan leather with polished nickel hardware on natural linen",
-    stock: "Ready for Dispatch",
     material: "Olive Tan Leather",
     specs: [
       ["Leather", "Olive tan leather with soft leather lining"],
@@ -734,10 +681,7 @@ export const PRODUCTS: Product[] = [
     tag: "Hand Patina",
     name: "The Regent Patina Oxford",
     description: "Black calf cap-toe oxford with a hand-applied burgundy patina across the vamp and toe.",
-    priceUsd: 465,
-    priceGbp: 375,
     ...shoeMedia("regent-patina-oxford", "Regent Patina Oxford in black calf with a burgundy hand patina", TURNTABLE),
-    stock: "In Stock",
     material: "Patina Calfskin",
     specs: [
       ["Upper", "Black calfskin with hand-applied burgundy patina"],
@@ -755,10 +699,7 @@ export const PRODUCTS: Product[] = [
     tag: "Pebble Grain",
     name: "The Belgravia Bit Loafer",
     description: "Black pebble-grain loafer with a slim metal bit and a stacked tan heel.",
-    priceUsd: 385,
-    priceGbp: 310,
     ...shoeMedia("belgravia-bit-loafer", "Belgravia Bit Loafers in black pebble-grain leather with a metal bit and stacked tan heel", TURNTABLE),
-    stock: "In Stock",
     material: "Pebble-Grain Calf",
     specs: [
       ["Upper", "Black pebble-grain calfskin"],
@@ -776,10 +717,7 @@ export const PRODUCTS: Product[] = [
     tag: "Lug Sole",
     name: "The Chelsea Horsebit Loafer",
     description: "Chocolate pebble-grain loafer with a gold-tone horsebit on a cushioned rubber sole.",
-    priceUsd: 375,
-    priceGbp: 300,
     ...shoeMedia("chelsea-horsebit-loafer", "Chelsea Horsebit Loafers in chocolate pebble-grain leather with a gold-tone horsebit and gum rubber sole", TURNTABLE),
-    stock: "In Stock",
     material: "Pebble-Grain Calf",
     specs: [
       ["Upper", "Chocolate pebble-grain calfskin"],
@@ -797,10 +735,7 @@ export const PRODUCTS: Product[] = [
     tag: "Burnished Calf",
     name: "The Marylebone Tassel Loafer",
     description: "Burnished brown calf loafer with a tasselled lace and brogued cap toe.",
-    priceUsd: 395,
-    priceGbp: 320,
     ...shoeMedia("marylebone-tassel-loafer", "Marylebone Tassel Loafers in burnished brown calf with tassels and a brogued cap toe", TURNTABLE),
-    stock: "In Stock",
     material: "Burnished Calfskin",
     specs: [
       ["Upper", "Hand-burnished brown calfskin"],
@@ -818,10 +753,7 @@ export const PRODUCTS: Product[] = [
     tag: "Slip-On",
     name: "The Knightsbridge Gusset Brogue",
     description: "Espresso burnished brogue with elastic side gussets: the look of a lace-up, the ease of a slip-on.",
-    priceUsd: 425,
-    priceGbp: 345,
     ...shoeMedia("knightsbridge-gusset-brogue", "Knightsbridge Gusset Brogues in burnished espresso calf with elastic side gussets and brogued toe", TURNTABLE),
-    stock: "In Stock",
     material: "Burnished Calfskin",
     specs: [
       ["Upper", "Hand-burnished espresso calfskin"],
@@ -839,10 +771,7 @@ export const PRODUCTS: Product[] = [
     tag: "Soft Grain",
     name: "The Soho Crossover Loafer",
     description: "Unlined-look black grained loafer with a crossover strap and a slim, flexible profile.",
-    priceUsd: 365,
-    priceGbp: 295,
     ...shoeMedia("soho-crossover-loafer", "Soho Crossover Loafers in black grained leather with a crossover strap", TURNTABLE),
-    stock: "In Stock",
     material: "Grained Calfskin",
     specs: [
       ["Upper", "Black grained calfskin"],
@@ -860,10 +789,7 @@ export const PRODUCTS: Product[] = [
     tag: "Oxblood Calf",
     name: "The Windsor Oxblood Oxford",
     description: "Deep oxblood calf oxford with a clean seamed toe and hand-burnished shading.",
-    priceUsd: 445,
-    priceGbp: 360,
     ...shoeMedia("windsor-oxblood-oxford", "Windsor Oxblood Oxfords in deep burgundy burnished calf with closed lacing", TURNTABLE),
-    stock: "In Stock",
     material: "Burnished Calfskin",
     specs: [
       ["Upper", "Oxblood calfskin, hand-burnished"],
@@ -881,10 +807,7 @@ export const PRODUCTS: Product[] = [
     tag: "Suede & Calf",
     name: "The Hampstead Two-Tone Oxford",
     description: "Chocolate suede quarters paired with a polished cognac calf cap toe and heel.",
-    priceUsd: 455,
-    priceGbp: 370,
     ...shoeMedia("hampstead-two-tone-oxford", "Hampstead Two-Tone Oxfords with chocolate suede quarters and a polished cognac calf cap toe", TURNTABLE),
-    stock: "In Stock",
     material: "Suede & Calfskin",
     specs: [
       ["Upper", "Chocolate suede with polished cognac calf cap and heel"],
@@ -902,10 +825,7 @@ export const PRODUCTS: Product[] = [
     tag: "Navy Suede",
     name: "The Holborn Suede Derby",
     description: "Navy suede cap-toe derby with open lacing: dressed up or down, from tailoring to chinos.",
-    priceUsd: 395,
-    priceGbp: 320,
     ...shoeMedia("holborn-suede-derby", "Holborn Suede Derbies in navy suede with a cap toe and open lacing", PRODUCT_CLIP, true),
-    stock: "In Stock",
     material: "Calf Suede",
     specs: [
       ["Upper", "Navy calf suede"],
@@ -923,10 +843,7 @@ export const PRODUCTS: Product[] = [
     tag: "Box Calf",
     name: "The Whitehall Cap-Toe Oxford",
     description: "The black cap-toe oxford every wardrobe needs: polished box calf and closed lacing.",
-    priceUsd: 425,
-    priceGbp: 345,
     ...shoeMedia("whitehall-cap-toe-oxford", "Whitehall Cap-Toe Oxfords in polished black box calf", PRODUCT_CLIP, true, true),
-    stock: "In Stock",
     material: "Box Calf",
     specs: [
       ["Upper", "Polished black box calf"],
@@ -944,10 +861,7 @@ export const PRODUCTS: Product[] = [
     tag: "Wholecut",
     name: "The Temple Wholecut Oxford",
     description: "A plain-toe black oxford with clean lines and a high polish for formal dress.",
-    priceUsd: 435,
-    priceGbp: 350,
     ...shoeMedia("temple-wholecut-oxford", "Temple Plain-Toe Oxfords in polished black calf", PRODUCT_CLIP),
-    stock: "In Stock",
     material: "Polished Calf",
     specs: [
       ["Upper", "Polished black calfskin"],
@@ -960,140 +874,78 @@ export const PRODUCTS: Product[] = [
   },
 ];
 
-export type CartDetail = { label: string; value: string; highlight?: string };
-
-export type CartItemInput = {
-  productId: string;
-  name: string;
-  collection: string;
-  image: string;
-  imageAlt: string;
-  priceUsd: number;
-  priceGbp: number;
-  material: string;
-  details: CartDetail[];
-  blurb?: string;
-  editLabel?: { label: string; icon: string };
-};
-
-export type CartItem = CartItemInput & { key: string; qty: number };
-
 /** [min, max] business days. */
 export type DayRange = [number, number];
-
-/** Islamabad bench time before dispatch, by productId. Anything unlisted ships from stock. */
-const MAKE_DAYS: Record<string, DayRange> = {
-  "edinburgh-field-set": [2, 3],
-  "highlands-harness": [5, 7],
-  "highlands-suite": [5, 7],
-  "heritage-moto": [10, 14],
-  "atelier-aviator": [14, 18],
-};
-const STOCK_DAYS: DayRange = [1, 2];
 
 /** DHL Express air from Islamabad, duties pre-paid. */
 export const TRANSIT_DAYS = {
   uk: [3, 5],
-  scot: [4, 6],
   eu: [4, 6],
   us: [4, 6],
 } satisfies Record<string, DayRange>;
-
-export function makeDays(productId: string): DayRange {
-  return MAKE_DAYS[productId] ?? STOCK_DAYS;
-}
-
-/** Bench time for a whole order: it ships together once the slowest piece is finished. */
-export function orderMakeDays(productIds: string[]): DayRange {
-  return productIds.map(makeDays).reduce<DayRange>((a, b) => [Math.max(a[0], b[0]), Math.max(a[1], b[1])], STOCK_DAYS);
-}
-
-export function addDays(a: DayRange, b: DayRange): DayRange {
-  return [a[0] + b[0], a[1] + b[1]];
-}
 
 export function formatDays([min, max]: DayRange) {
   return min === max ? `${min}` : `${min}–${max}`;
 }
 
-export const BALM: CartItemInput = {
-  productId: "highlands-balm",
-  name: "Highlands Leather Protection Balm & Beeswax Bar",
-  collection: "Edinburgh Apothecary Pairing",
-  image: `${IMG}AB6AXuBpnQumKhAhjRGUeO2wuqdFv1G3jXJnTjSmNnxieJJgWhHkd4A5tGmhJJ9oIulevA5mgCN52Lcj0s8pVfxs33ZhnTYCJSiwqRn1lX0YZDM4N4JK7X-a3DAJqF2RBLsx0YXMWmP9PSaaEwdxADhRCJFGQR_zLii802yqwTSMLYmnV-w9R2jMxqlmS-xDA0p26-MZHtPZG5H6_9T1HICOipsisJa4HLJn7l_yDiBcygvtwwCoCAglZbfn`,
-  imageAlt: "Glass jar of organic Scottish beeswax and lanolin leather protection balm with a wooden spatula",
-  priceUsd: 24,
-  priceGbp: 20,
-  material: "Conditioning Balm",
-  details: [],
-  blurb: "Organic Scottish beeswax, cold-pressed neatsfoot oil, and highland pine resin. 120ml poured stoneware vessel.",
-};
+/** Contract line a product belongs to (its MOQ, unit and lead times). */
+export const productLine = (p: Pick<Product, "category">) =>
+  CONTRACT_ARTICLES.find((a) => a.code === CATEGORY_ARTICLE[p.category])!;
 
-export const RECOMMENDED: CartItemInput[] = [
-  {
-    productId: "brass-shoehorn",
-    name: "Solid Cast Brass Shoehorn",
-    collection: "Atelier Accessories",
-    image: `${IMG}AB6AXuDqEDjyALtar-TeTGH5Sf1tC-x2GRxxDq-a-BuOykBJVv7a4t8tlj6xC4ZyZL2aafPU-9yk9VNQaO3JruUslZz9VnchfHXryJnwVpxxxM002lAMUHmYAFu49trFL5m53fiBiKyiYebXpSejRwUVFfC7cz7hZZGHAFhqs4kprVHa6JUnkouxR8HbqCHL_JtxpvwTxMtc8XNlhHV-JhkpiFKFdVV3ouMoiHUaeoukQycWIj7s6JSksRkU`,
-    imageAlt: `Solid hand-cast heavy brass shoehorn engraved with the ${BRAND} hallmark`,
-    priceUsd: 38,
-    priceGbp: 30,
-    material: "Sand-Cast Brass",
-    details: [{ label: "Lanyard", value: "Saddle Leather" }],
-  },
-  {
-    productId: "highland-lead",
-    name: "Highland 6ft Walking Lead",
-    collection: "The Canine Collection",
-    image: `${IMG}AB6AXuAxk5A36q2fRdvzT5L-HTMjn2oYQvsa31vqc2PSK75TM_ZiW2KzBXp1YvtZAWL7axXC2U5wowSjgll4QL9UYWOSSHe4NsBUZka8fVHW3b_v23YZjotRJcyOEw9iEelwqmjUwi4_y7XSKhWVS4NQqBRWQ6Wxz6hWD8mYzJgr7MrK24fBryvwroogaSHsWqfbxJHmuakJh7RVYl_E5EkikGDTaVeKUZ_uhY4nTJVYXYjUnwML4BukfnGH`,
-    imageAlt: "Braided bridle leather six-foot dog walking lead with heavy brass trigger clasp coiled on stone",
-    priceUsd: 85,
-    priceGbp: 70,
-    material: "Bridle Leather",
-    details: [
-      { label: "Color", value: "Cognac Tan" },
-      { label: "Length", value: "6ft" },
-    ],
-  },
-];
+/** Catalogue number of a product within its line, e.g. CH-101-03. */
+export function artNo(p: Pick<Product, "id" | "category">) {
+  const line = productLine(p);
+  const index = lineProducts(line.code).findIndex((o) => o.id === p.id);
+  return `${line.code}-${String(index + 1).padStart(2, "0")}`;
+}
 
-export const SEED_CART: CartItem[] = [
-  {
-    key: "seed-harness",
-    qty: 1,
-    productId: "highlands-harness",
-    name: "The Highlands Ergonomic Canine Leather Harness",
-    collection: "The Canine Collection",
-    image: `${IMG}AB6AXuBdXU0oslp1QbLd8nZI5LA_8qJwPkdLk0UM4nHllE873Ej7DSn6UiFzq29xQYNX8060YLhhwkcavT5CrKX2tr5GdB0EUAJX2OS7s6RDLN_KH_JIBntqS4-soZZcU8bHAycE8YIpNnQqnl4nmQ9feLwO_uLqWwccB8zr2AL4LHhf7B24LbynPn8PRb792dphvSs7-JSsD6wodoOgOaQDqAqlZB05WHHzI9t0QtMxiIKU3huUEDvCuJDI`,
-    imageAlt: "Cognac tan hand-stitched bridle leather dog harness with brass hardware on a travertine workbench",
-    priceUsd: 165,
-    priceGbp: 135,
-    material: "Tuscan Saddle Hide",
-    details: [
-      { label: "Harness Shade", value: "Cognac Tan" },
-      { label: "Dimension", value: "Medium (20-28 in)" },
-      { label: "Hardware", value: "Brushed Solid Brass" },
-      { label: "Blind Deboss", value: "", highlight: "BARNABY" },
-    ],
-    editLabel: { label: "Edit Monogram", icon: "edit" },
-  },
-  {
-    key: "seed-derby",
-    qty: 1,
-    productId: "kensington-derby",
-    name: "The Kensington Derby Shoe",
-    collection: "Mayfair Footwear Edition",
-    image: `${IMG}AB6AXuBrkPgu9lwwZsv5ia8QOYth2exUpj8CKX3wqN7tpglE48PZopRAJTym_T2rQFLbLFIAphbMuH3JkYeV_5Z694qDjuGKsbYMX6xEIIscX0JgpHJt-JUdDgDzr5O1T54uMYj6TlJLxjGwY69VY_bkqXrOUUO7sYH6HmWMXpT4J_Ai8BeSLelTehGZi14M2hN2EI9i5gQTgF-hs4vItbwTo4S5v6_klniRcRJwxU4FiX4mgW81s1pe-kch`,
-    imageAlt: "Hand-burnished deep chestnut derby shoes in vegetable tanned calfskin on an alabaster and oak plinth",
-    priceUsd: 420,
-    priceGbp: 340,
-    material: "Tuscan Calfskin",
-    details: [
-      { label: "Hide Burnish", value: "Chestnut Calfskin" },
-      { label: "Bespoke Size", value: "43 EU / 10 US" },
-      { label: "Welting", value: "Hand-Channeled Goodyear" },
-      { label: "Shoe Trees", value: "Solid Aromatic Cedar" },
-    ],
-  },
-  { ...BALM, key: "seed-balm", qty: 1 },
-];
+/** What a quote line refers to: name, code, photo, page and MOQ. Undefined if the item no longer exists. */
+export function quoteSubject(item: Pick<QuoteItem, "kind" | "ref">) {
+  if (item.kind === "product") {
+    const p = PRODUCTS.find((o) => o.id === item.ref);
+    if (!p) return undefined;
+    const line = productLine(p);
+    return {
+      code: artNo(p),
+      name: p.name,
+      image: p.image,
+      imageAlt: p.imageAlt,
+      cutout: p.media?.cutout ?? false,
+      href: productHref(p),
+      moq: line.moq,
+      unit: line.unit.toLowerCase(),
+    };
+  }
+  const a = CONTRACT_ARTICLES.find((o) => o.code === item.ref);
+  if (!a) return undefined;
+  const photo = a.gallery?.[0] ?? { image: a.image, imageAlt: a.imageAlt };
+  return {
+    code: a.code,
+    name: `${a.line}: ${a.name}`,
+    image: photo.image,
+    imageAlt: photo.imageAlt,
+    cutout: false,
+    href: catalogHref(a.slug),
+    moq: a.moq,
+    unit: a.unit.toLowerCase(),
+  };
+}
+
+/** One text line per quote item, for the quote email and WhatsApp. */
+export function quoteLines(items: QuoteItem[]) {
+  return items.flatMap((item) => {
+    const s = quoteSubject(item);
+    if (!s) return [];
+    const details = item.details.map((d) => `${d.label}: ${d.value}`).join(", ");
+    return [`• ${s.code} ${s.name} × ${item.qty} ${s.unit}${details ? ` (${details})` : ""}`];
+  });
+}
+
+/** wa.me link to the export desk, pre-filled with the quote list (or a general opener when it is empty). */
+export function whatsappQuoteLink(items: QuoteItem[]) {
+  const lines = quoteLines(items);
+  const text = lines.length
+    ? `Hello ${BRAND} export desk, please quote factory costing for:\n${lines.join("\n")}`
+    : `Hello ${BRAND} export desk, I'd like to discuss a private-label order.`;
+  return whatsappLink(text);
+}
