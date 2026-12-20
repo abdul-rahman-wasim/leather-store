@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ProcessTimeline, type Stage } from "@/components/workshop/ProcessTimeline";
 import { BRAND, CONTRACT_ARTICLES, STOCK, TRANSIT_DAYS, formatDays, whatsappLink } from "@/lib/catalog";
+import { SIZES, responsive } from "@/lib/images";
 
 const DESCRIPTION =
   "Inside our 45,000 sq. ft. bespoke leatherworks and export facility—where heritage hand-welting meets audited industrial precision.";
@@ -189,7 +190,7 @@ export default function WorkshopPage() {
                   decoding="async"
                   className="w-full h-full object-cover"
                   alt={b.photo.imageAlt}
-                  src={b.photo.image}
+                  {...responsive(b.photo.image, SIZES.half)}
                 />
               </div>
               <div className="p-space-lg flex-1">

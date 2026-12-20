@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { BRAND, CONTRACT_ARTICLES, articleHref } from "@/lib/catalog";
+import { BRAND, CONTRACT_ARTICLES, articleHref, sized } from "@/lib/catalog";
 import { GUIDES, formatGuideDate, guideHref } from "@/lib/guides";
 import { SITE_URL, jsonLd } from "@/lib/site";
+import { SIZES, responsive } from "@/lib/images";
 
 export const dynamicParams = false;
 
@@ -89,7 +90,7 @@ export default async function GuidePage(props: PageProps<"/guides/[slug]">) {
       </header>
 
       <div className="mt-space-xl aspect-video max-w-5xl overflow-hidden border border-outline-variant bg-surface-container">
-        <img fetchPriority="high" className="w-full h-full object-cover" alt={g.imageAlt} src={g.image} />
+        <img fetchPriority="high" className="w-full h-full object-cover" alt={g.imageAlt} {...responsive(g.image, SIZES.article)} />
       </div>
 
       <div className="max-w-3xl mt-space-xl flex flex-col gap-space-xl">
@@ -128,7 +129,7 @@ export default async function GuidePage(props: PageProps<"/guides/[slug]">) {
                   decoding="async"
                   className="w-20 h-20 shrink-0 object-cover"
                   alt=""
-                  src={a.workshop.image}
+                  src={sized(a.workshop.image, 160)}
                 />
                 <span className="min-w-0">
                   <span className="block font-label-sm text-label-sm uppercase text-secondary">Art # {a.code}</span>

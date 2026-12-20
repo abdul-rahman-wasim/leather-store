@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { GUIDES, formatGuideDate, guideHref } from "@/lib/guides";
+import { SIZES, responsive } from "@/lib/images";
 
 const DESCRIPTION =
   "Practical guides for brands sourcing leather goods: construction, materials, tech packs and working with a contract factory.";
@@ -51,7 +52,7 @@ export default function GuidesPage() {
                   decoding="async"
                   className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                   alt={g.imageAlt}
-                  src={g.image}
+                  {...responsive(g.image, SIZES.card)}
                 />
               </div>
               <div className="p-space-lg flex-1 flex flex-col">

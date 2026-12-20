@@ -64,7 +64,7 @@ export function Footer() {
             </div>
           </div>
           <div>
-            <h5 className="text-xs font-semibold tracking-eyebrow uppercase text-on-surface mb-3">Contract Programs</h5>
+            <h2 className="text-xs font-semibold tracking-eyebrow uppercase text-on-surface mb-3">Contract Programs</h2>
             <ul className="space-y-2 text-xs text-on-surface-variant font-light">
               {programs.map((a) => (
                 <li key={a.code}>
@@ -76,7 +76,7 @@ export function Footer() {
             </ul>
           </div>
           <div>
-            <h5 className="text-xs font-semibold tracking-eyebrow uppercase text-on-surface mb-3">B2B Trade Portal</h5>
+            <h2 className="text-xs font-semibold tracking-eyebrow uppercase text-on-surface mb-3">B2B Trade Portal</h2>
             <ul className="space-y-2 text-xs text-on-surface-variant font-light">
               <li>
                 <Link className={LINK} href="/#rfq-portal">
@@ -126,7 +126,7 @@ export function Footer() {
             </ul>
           </div>
           <div>
-            <h5 className="text-xs font-semibold tracking-eyebrow uppercase text-on-surface mb-3">Direct WhatsApp Desk</h5>
+            <h2 className="text-xs font-semibold tracking-eyebrow uppercase text-on-surface mb-3">Direct WhatsApp Desk</h2>
             <p className="text-xs text-on-surface-variant font-light mb-3">
               Connect directly with our Islamabad engineering desk for instant CAD and MOQ consultation.
             </p>

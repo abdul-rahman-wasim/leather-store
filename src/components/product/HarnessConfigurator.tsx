@@ -6,6 +6,7 @@ import { IMG, TRANSIT_DAYS, addDays, formatDays, formatPrice, makeDays, sized } 
 import { actions, useStore } from "@/lib/store";
 import { useDispatchCountdown } from "@/lib/useDispatchCountdown";
 import { Icon } from "../Icon";
+import { SIZES as IMAGE_SIZES, responsive } from "@/lib/images";
 
 const PRICE = { usd: 165, gbp: 135 };
 
@@ -137,7 +138,7 @@ export function HarnessConfigurator() {
               fetchPriority={imageIndex === 0 ? "high" : "auto"}
               className="w-full h-full object-cover object-center animate-fade-in"
               alt={GALLERY[imageIndex].alt}
-              src={GALLERY[imageIndex].main}
+              {...responsive(GALLERY[imageIndex].main, IMAGE_SIZES.main)}
             />
             <div className="absolute top-6 left-6">
               <span className="bg-surface/90 backdrop-blur-md text-primary px-3 py-1.5 text-label-sm font-label-sm uppercase tracking-eyebrow shadow-sm">

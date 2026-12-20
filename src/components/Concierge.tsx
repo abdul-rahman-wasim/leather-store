@@ -155,7 +155,7 @@ export function Concierge() {
         aria-hidden={!open}
         inert={!open}
         className={`fixed bottom-24 right-4 sm:right-8 z-50 w-105 max-w-[calc(100vw-1.5rem)] h-155 max-h-[calc(100dvh-7.5rem)] bg-surface/95 backdrop-blur-2xl rounded-2xl shadow-[0_25px_60px_-15px_color-mix(in_srgb,var(--color-primary)_38%,transparent)] border border-gold/40 overflow-hidden flex flex-col origin-bottom-right transition-all duration-300 ${
-          open ? "scale-100 opacity-100 animate-envelope-open" : "scale-95 opacity-0 pointer-events-none"
+          open ? "scale-100 opacity-100 animate-envelope-open" : "invisible scale-95 opacity-0 pointer-events-none"
         }`}
       >
         <div className="h-1.5 w-full shrink-0 bg-linear-to-r from-primary via-accent-saddle to-primary border-b border-gold/30" />
@@ -307,7 +307,7 @@ export function Concierge() {
 
       <div className="fixed bottom-6 right-4 sm:right-8 z-50 flex items-center gap-3">
         <WhatsAppLink
-          className="flex items-center gap-2 bg-primary text-surface px-4 py-3 rounded-full shadow-2xl border-2 border-secondary-container/70 hover:border-secondary-container transition-all active:scale-95 animate-candle-glow"
+          className="flex items-center gap-2 bg-primary text-surface px-4 py-3 rounded-full border-2 border-secondary-container/70 hover:border-secondary-container transition-[border-color,transform] active:scale-95 candle-glow"
           title="Contact us on WhatsApp"
         >
           <span className="w-8 h-8 rounded-full bg-secondary-container text-primary flex items-center justify-center shadow">

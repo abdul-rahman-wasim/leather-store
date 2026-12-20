@@ -1,10 +1,12 @@
+import { imgUrl } from "./images";
+
 export type Category = "shoes" | "canine" | "jackets";
 export type Currency = "USD" | "GBP";
 
 export const IMG = "https://lh3.googleusercontent.com/aida-public/";
 
-/** Ask the image host for a narrower rendition (its `=w<px>` suffix); use for thumbnails. */
-export const sized = (url: string, width: number) => (url.startsWith(IMG) ? `${url}=w${width}` : url);
+/** A `width`-px WebP rendition of a remote image; use for fixed-size thumbnails (see lib/images.ts for srcsets). */
+export const sized = imgUrl;
 
 export const LOGO_SRC = "/logo.svg";
 
@@ -13,10 +15,8 @@ export const LOGO_SRC = "/logo.svg";
  * commercial use, no attribution required; credits kept here). STAND-INS: these show other workshops, not our
  * Islamabad floor. Replace with our own photos and factory video before launch (TODO.md §1).
  */
-const pexels = (id: number, ext = "jpeg") =>
-  `https://images.pexels.com/photos/${id}/pexels-photo-${id}.${ext}?auto=compress&cs=tinysrgb&${
-    ext === "png" ? "w=1200&fm=jpg&q=70" : "w=1600"
-  }`;
+/** Base URLs only: lib/images.ts adds the size and WebP format per request. */
+const pexels = (id: number, ext = "jpeg") => `https://images.pexels.com/photos/${id}/pexels-photo-${id}.${ext}`;
 
 export const STOCK = {
   /** Pexels 14690250 — tkirkgoz. */
@@ -26,7 +26,7 @@ export const STOCK = {
   },
   /** Unsplash an44PeEll_w — Cohen Berg. */
   patternTracing: {
-    src: "https://images.unsplash.com/photo-1787070534639-8fc823677aff?w=1600&q=80&fm=jpg",
+    src: "https://images.unsplash.com/photo-1787070534639-8fc823677aff",
     alt: "Artisan's hands tracing a paper shoe pattern onto a leather hide with a pen",
   },
   /** Pexels 5894255 — Anna Shvets. */
@@ -42,7 +42,7 @@ export const STOCK = {
   /** Pexels video 4452762 — Vlada Karpovich (10 s, 1920×1080, 5.6 MB). */
   benchVideo: {
     src: "https://videos.pexels.com/video-files/4452762/4452762-hd_1920_1080_25fps.mp4",
-    poster: "https://images.pexels.com/videos/4452762/cut-handcrafted-handmade-leather-4452762.jpeg?auto=compress&w=1600",
+    poster: "https://images.pexels.com/videos/4452762/cut-handcrafted-handmade-leather-4452762.jpeg?auto=compress&fm=webp&w=1280",
     label: "Close-up of an artisan's hands shaping a cut leather strip at the workbench",
   },
 };

@@ -130,7 +130,7 @@ export function RfqPortal() {
               </li>
             ))}
           </ul>
-          <p className="text-[11px] text-on-surface-variant/70 italic mt-3">
+          <p className="text-[11px] text-on-surface-variant italic mt-3">
             Click &apos;Add to RFQ&apos; on any article card above to attach specifications.
           </p>
         </div>
