@@ -2,7 +2,7 @@
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://chamrahouse.com").replace(/\/$/, "");
 
 export const SITE_DESCRIPTION =
-  "Contract leather manufacturing for luxury brands and private labels: hand-welted footwear, canine harnesses, outerwear and sand-cast brass hardware from Islamabad.";
+  "Contract leather manufacturing for luxury brands and private labels: hand-welted footwear, dog harnesses and collars, outerwear and bags from Islamabad.";
 
 /** Serialises JSON-LD for a <script> tag, escaping `<` so the payload can't close the tag early. */
 export function jsonLd(data: Record<string, unknown>) {

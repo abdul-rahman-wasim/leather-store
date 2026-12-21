@@ -88,7 +88,7 @@ export const GUIDES: Guide[] = [
     readMinutes: 6,
     image: STOCK.patternTracing.src,
     imageAlt: STOCK.patternTracing.alt,
-    related: ["CH-308", "CH-412", "CH-515"],
+    related: ["CH-308", "CH-515", "CH-101"],
     sections: [
       {
         heading: "What a tech pack does",
@@ -140,7 +140,7 @@ export const GUIDES: Guide[] = [
     readMinutes: 5,
     image: STOCK.leatherRolls.src,
     imageAlt: STOCK.leatherRolls.alt,
-    related: ["CH-204", "CH-412", "CH-308"],
+    related: ["CH-204", "CH-308", "CH-101"],
     sections: [
       {
         heading: "Two ways to turn hide into leather",

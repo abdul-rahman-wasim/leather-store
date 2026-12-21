@@ -3,10 +3,10 @@ import { CONTRACT_ARTICLES, catalogHref, lineProducts } from "@/lib/catalog";
 import { SIZES, responsive } from "@/lib/images";
 import { Icon } from "../Icon";
 
-/** The 6 product lines as photo tiles (photo, name, MOQ, styles), linking to their category pages. */
+/** The product lines as photo tiles (photo, name, MOQ, styles), linking to their category pages. */
 export function CategoryTiles({ eager = false }: { eager?: boolean }) {
   return (
-    <ul className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-gutter-mobile md:gap-gutter">
+    <ul className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter-mobile md:gap-gutter">
       {CONTRACT_ARTICLES.map((a, i) => {
         const photo = a.gallery?.[0] ?? { image: a.image, imageAlt: a.imageAlt };
         const styles = lineProducts(a.code).length;

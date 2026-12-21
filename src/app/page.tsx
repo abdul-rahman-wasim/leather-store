@@ -103,7 +103,7 @@ export default function Home() {
               Private-Label Leather Goods, Made in Islamabad.
             </h1>
             <p className="font-body-lg text-body-lg text-surface/90 max-w-2xl mb-space-xl">
-              Footwear, dog harnesses, jackets, belts, bags and brass hardware, crafted for brands worldwide.
+              Footwear, dog harnesses and collars, jackets and bags, crafted for brands worldwide.
             </p>
             <div className="flex flex-col sm:flex-row gap-space-md">
               <Link className={`${BUTTON} bg-secondary-container text-primary hover:bg-secondary-fixed-dim`} href="/products">

@@ -6,7 +6,7 @@ import { CREDENTIALS, PROVENANCE } from "@/lib/company";
 import { GUIDES, guideHref } from "@/lib/guides";
 import { SIZES, responsive } from "@/lib/images";
 
-const DESCRIPTION = `${BRAND} is a trade-only leather goods manufacturer in Islamabad, making private-label footwear, dog harnesses, jackets, belts, bags and brass hardware for brands worldwide.`;
+const DESCRIPTION = `${BRAND} is a trade-only leather goods manufacturer in Islamabad, making private-label footwear, dog harnesses and collars, jackets and bags for brands worldwide.`;
 
 export const metadata: Metadata = {
   title: "About",

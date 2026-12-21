@@ -320,31 +320,6 @@ export const CONTRACT_ARTICLES: ContractArticle[] = [
     },
   },
   {
-    code: "CH-412",
-    slug: "belts-straps",
-    line: "Belts & Straps",
-    name: "Belts & Horology Watch Straps",
-    division: "Small Goods",
-    description:
-      "Vegetable-tanned full-grain bridle leather, hand-creased French edges, beeswax edge burnishing, and surgical stainless or sand-cast buckles.",
-    moq: 100,
-    unit: "Pcs",
-    unitPrice: 14,
-    image: `${IMG}AB6AXuCPqud05xo_1r-K7k8iioP2elcu4egTfFCy73_Z1Fx1SG5y71sndnhBt1RVDJTbE--ISAoV4mg1D_KmZy95gEBqwgEGsfB3x_OXKmxcMlIfgs4iAxATHrGjghnQhadmJS2GzqNJAV-DjMeKJYEWumuItM9DnkfTCmALmHpTaGYXedSXCjrNVFjVWQB2SKITSlNB2xjc8Q7R8Xgf-I7deH4HV-6iNGeM0uX783pAZfxpdt8HaL91WPLa`,
-    imageAlt: "Bridle leather watch straps and dress belts with brass buckles on a jeweler's cloth",
-    specs: [
-      ["Sample Lead Time", "5 Business Days"],
-      ["Production Lead Time", "20–25 Days"],
-      ["Private Branding", "Hot Foil / Blind Deboss / Custom Buckle"],
-    ],
-    sample: "Bridle Leather Straps",
-    options: ["Leather Options", "Pit-Tanned Veg Bend, Pueblo, Shell Cordovan"],
-    workshop: {
-      image: `${IMG}AB6AXuAwa2iXw-iaVdSyuUFov9uy3co4me4hVNWfBV5s6xPp0hj0_VSzGbIZSclMpdpZfCLsGQY2AecSOyqdXg0dudxeHME4PL3RG_uaKUB_fGo0cTeI-GGK-T1fLDq-XkVkk7kNo9ZqHP3qx-hJ3ppMwtH7U2qEUr9IeGKyveUomxQI0h9F_P5VfXgx4-UCDCoChvHhqI1_f6r0lziREmqyXdcTwpZk1z7D8_TG54aQuRE`,
-      imageAlt: "Vegetable-tanned belts and watch straps with a wooden edge slicker, beeswax and a tray of solid brass buckles on the workbench",
-    },
-  },
-  {
     code: "CH-515",
     slug: "bags",
     line: "Bags",
@@ -367,31 +342,6 @@ export const CONTRACT_ARTICLES: ContractArticle[] = [
     workshop: {
       image: `${IMG}AB6AXuBt0piRdFGzPr7zHjRHEJsghdwCKF16h1cpA00l7GdCWcFUvoW9bHavw1jOh2uJdIbONZSlXTz9tPHoaMdhVppNQ9CMOd1Mwlho8ICdYlSP3oBAyBUoaN5BdVF8YsDkpz43HCzQGxliNP5c8BmQcYIBSJzdPpL1U6JUHgE-_m6wvJD8P5i-3Q30QM8NJ83WwblBnv8yMt7KTl8plNbz8FXvvCwLi8W8Q5ihGto3Xeg`,
       imageAlt: "Weekender duffle in dark cognac bridle leather and olive waxed canvas on a wooden cutting table, with brass D-rings, rolled handles and linen thread spools",
-    },
-  },
-  {
-    code: "CH-620",
-    slug: "brass-hardware",
-    line: "Brass Hardware",
-    name: "Sand-Cast Brass Saddlery Hardware",
-    division: "Foundry",
-    description:
-      "Pure molten brass hand-poured in fine sand molds. Zero zinc pot-metal alloys. Available in high-buff foundry polish, antique bronze patina, or matte nickel plate.",
-    moq: 200,
-    unit: "Pcs",
-    unitPrice: 4.5,
-    image: `${IMG}AB6AXuBqEboT7u1wVD02K1gporw9B1xu4ZhqPweWezoYPvYcScHTGaug0ENznwzbxgCFdnofObPqYeHrzNxOxvyK9MqcgELlPRW5nnUGIw8uL_oMGxMsKqy0JUK-lfsb077gBqta3PhyxrRZsFdQQVPA8cR9V12i_HBG-rl6YAGcC3y-K6BjEU_-AzZmgWqvvBrkmE4u3LuiORiUgDEoEnlE_GLAeAWDvYWgr1-kHUFrH1bI3jLpfV-w3EF5`,
-    imageAlt: "Foundry craftsman pouring molten brass into sand casting molds for saddlery buckles",
-    specs: [
-      ["Sample Mold Tooling", "7 Business Days"],
-      ["Production Lead Time", "18–22 Days"],
-      ["Private Tooling", "Custom CNC 3D Logo Engraving"],
-    ],
-    sample: "Solid Brass Castings",
-    options: ["Finish Options", "Raw Tumbled, Antique Bronze, Brushed Nickel"],
-    workshop: {
-      image: `${IMG}AB6AXuAK1OZtyF0oEqYobweuC2AWwAYTTUUTeeykLHt01NjuCzMOc2bkBUyVUeipG36FJN84xwoft2zNkNjIeG7Ja4ngALirbgY_rANZXFs1bL1JDWxq_KqKSgKkJZFwjm6vJcCbRjmnHj-vHQIMljPdT9Z-03HgdTcV6kPGL4kGiQAoCDNlHi1EQrLE-PtvGhORomWfMZjKFG7BgVMqhfKbf2Q4VGNJcZB2_nrkCAKGI_E`,
-      imageAlt: "Sand-cast brass buckles, roller bars, D-rings and trigger snaps on an oiled walnut foundry tray beside casting sand and files",
     },
   },
 ];
