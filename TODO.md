@@ -30,7 +30,6 @@ Real stock stand-ins are in use (`STOCK` in `src/lib/catalog.ts`, free Pexels/Un
 - [ ] Confirm names, DRAFT specs and the DRAFT size chart for the 15 dog products (`PRODUCTS` / CH-204 in `catalog.ts`)
 - [ ] Jackets: replace the AI Aviator and Moto jackets with jackets we make (3–4 shots each, square, plain background)
 - [ ] Belts & Straps, Bags, Brass Hardware: 2–4 real styles each (3–4 shots per style) to fill the empty grids
-- [ ] Saddles / Equestrian line: our own photos (not the watermark-removed `Saddle-1` images or supplier shots)
 - [ ] About page provenance photos: hides or leather rolls, saddle-stitch close-up, brass hardware (AI today)
 - [ ] Confirm names, PLACEHOLDER prices and DRAFT specs for the 11 new shoes (`PRODUCTS` in `catalog.ts`)
 - [ ] Team / artisan portraits (optional, strong trust signal)
@@ -57,15 +56,13 @@ The site names these; buyers will ask for certificate numbers or PDFs. Remove an
 - [ ] Sample and production lead times per contract line
 - [ ] Retail prices (USD and GBP)
 
-## 4. Sample fees (attracts buyers)
+## 4. Sample costs and timing
 
-Competitors publish them (Poyter: custom sample from £350; Casupo: ~$500 prototype + $150 logo die).
-We only show sample lead times.
+Decided 2026-12-21: sample costs and timing depend on the product and the buyer's requirements, so the site shows
+no sample fees or sample lead times; the export desk confirms both in each quote.
 
-- [ ] Decide a fee per contract line (or per category)
-- [ ] Decide whether the fee is credited against the first bulk order (strong selling point)
+- [ ] Decide internally whether a sample cost is credited against the first bulk order (a strong point to mention in quotes)
 - [ ] Swatch kit: free or paid? Shipping cost?
-- [ ] Then: add a `sampleFee` to `CONTRACT_ARTICLES` and show it on category cards, article pages and the FAQ
 
 ## 5. Payment terms
 

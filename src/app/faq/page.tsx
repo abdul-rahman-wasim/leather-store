@@ -6,7 +6,7 @@ import { FAQ } from "@/lib/faq";
 import { jsonLd } from "@/lib/site";
 
 const DESCRIPTION =
-  "Minimums, samples, pricing, private-label packaging, shipping and compliance: answers for brands and buyers working with our Islamabad factory.";
+  "Custom orders, samples, pricing, private-label packaging, shipping and compliance: answers for brands and buyers working with our Islamabad factory.";
 
 export const metadata: Metadata = {
   title: "FAQ",

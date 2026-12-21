@@ -118,11 +118,6 @@ export function QuoteRequest() {
                           {item.details.map((d) => `${d.label}: ${d.value}`).join(" · ")}
                         </p>
                       )}
-                      {item.qty < subject.moq && !item.details.some((d) => d.label === "Request") && (
-                        <p className="font-body-sm text-body-sm text-secondary mt-0.5">
-                          Below MOQ ({subject.moq} {subject.unit}): quoted as a trial run.
-                        </p>
-                      )}
                     </div>
                     <div className="flex items-center gap-space-sm shrink-0">
                       <label className="sr-only" htmlFor={`qty-${item.key}`}>

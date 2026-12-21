@@ -4,7 +4,7 @@ import { HeroCarousel, type HeroSlide } from "@/components/home/HeroCarousel";
 import { CategoryTiles } from "@/components/products/CategoryTiles";
 import { ProductCard } from "@/components/shop/ProductCard";
 import { WhatsAppLink } from "@/components/WhatsAppLink";
-import { BRAND, CONTRACT_ARTICLES, FEATURED_IDS, IMG, LOGO_SRC, PRODUCTS, STOCK, TRADE_DESK, contractSpec } from "@/lib/catalog";
+import { BRAND, CONTRACT_ARTICLES, FEATURED_IDS, IMG, LOGO_SRC, PRODUCTS, STOCK, TRADE_DESK } from "@/lib/catalog";
 import { CERTIFICATES, PROVENANCE } from "@/lib/company";
 import { SITE_DESCRIPTION, SITE_URL, jsonLd } from "@/lib/site";
 
@@ -29,13 +29,9 @@ const HERO_SLIDES: HeroSlide[] = [
   { src: STOCK.sewingMachine.src, alt: STOCK.sewingMachine.alt, caption: "Assembly" },
 ];
 
-const MOQ_MIN = Math.min(...CONTRACT_ARTICLES.map((a) => a.moq));
-const sampleDays = CONTRACT_ARTICLES.flatMap((a) => (contractSpec(a.specs, /sample/i).match(/\d+/g) ?? []).map(Number));
-const SAMPLE_RANGE = `${Math.min(...sampleDays)}–${Math.max(...sampleDays)}`;
-
 const TRUST = [
-  ["inventory_2", `MOQ from ${MOQ_MIN} units`],
-  ["schedule", `Samples in ${SAMPLE_RANGE} days`],
+  ["draw", "Custom orders welcome"],
+  ["request_quote", "Quotes to your requirements"],
   ["local_shipping", "DDP to UK, EU & US"],
   ["verified", "Sedex & ISO 9001"],
 ];
@@ -49,7 +45,7 @@ const STEPS = [
   {
     icon: "inventory_2",
     title: "Approve your sample",
-    text: `We pattern, cut and courier a pre-production sample in ${SAMPLE_RANGE} business days.`,
+    text: "We pattern, cut and courier a pre-production sample in your leather and branding for sign-off.",
   },
   {
     icon: "local_shipping",
@@ -103,7 +99,7 @@ export default function Home() {
               Private-Label Leather Goods, Made in Islamabad.
             </h1>
             <p className="font-body-lg text-body-lg text-surface/90 max-w-2xl mb-space-xl">
-              Footwear, dog harnesses and collars, jackets and bags, crafted for brands worldwide.
+              Footwear, dog harnesses and collars, jackets and bags, crafted for brands worldwide. Custom orders welcome.
             </p>
             <div className="flex flex-col sm:flex-row gap-space-md">
               <Link className={`${BUTTON} bg-secondary-container text-primary hover:bg-secondary-fixed-dim`} href="/products">
@@ -140,7 +136,7 @@ export default function Home() {
             <h2 className={H2}>Our Products</h2>
           </div>
           <p className="font-body-md text-body-md text-on-surface-variant max-w-md">
-            Select a category to see styles, leathers, minimum order quantities and lead times.
+            Select a category to see styles, leathers and lead times, or send us your own design.
           </p>
         </div>
         <CategoryTiles />
@@ -155,7 +151,7 @@ export default function Home() {
             </div>
             <div className="flex flex-col md:items-end gap-space-sm max-w-md">
               <p className="font-body-md text-body-md text-on-surface-variant md:text-right">
-                Add styles to your quote list for FOB or DDP pricing from Islamabad.
+                Add styles to your quote list, or send your own design: every quote follows your requirements.
               </p>
               <Link
                 className="inline-flex items-center gap-1 whitespace-nowrap font-label-md text-label-md uppercase text-secondary hover:text-primary transition-colors"

@@ -17,7 +17,7 @@ export type QuoteItemInput = Omit<QuoteItem, "key">;
 
 type StoreState = {
   quote: QuoteItem[];
-  /** Free-text notes sent with the quote request (the estimator and configurators prefill them). */
+  /** Free-text notes sent with the quote request (the configurators prefill them). */
   quoteNotes: string;
 };
 

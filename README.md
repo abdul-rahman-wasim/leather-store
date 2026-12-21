@@ -63,9 +63,9 @@ Run `npm run lint` and `npm run build` before every commit.
 | --- | --- |
 | `/` | Home: hero carousel, key facts, the product lines, featured products, how it works, compliance, quote call to action |
 | `/products` | All product lines as category tiles |
-| `/catalog/footwear`, `/catalog/dog-harnesses`, `/catalog/jackets`, `/catalog/bags` | Category pages: MOQ and lead-time facts, product grid, gallery, indicative volume pricing, finishes and branding options |
-| `/products/<id>` | Product pages: photos and video, colour choice, size run, MOQ, Add to Quote List, Request a Sample |
-| `/manufacturing` | How We Manufacture: process timeline, MOQ and lead-time table, quote estimator, branding and packaging, workshop floor |
+| `/catalog/footwear`, `/catalog/dog-harnesses`, `/catalog/jackets`, `/catalog/bags` | Category pages: custom-order and lead-time facts, product grid, gallery, finishes and branding options |
+| `/products/<id>` | Product pages: photos and video, colour choice, size run, quantity, Add to Quote List, Request a Sample |
+| `/manufacturing` | How We Manufacture: process timeline, production lead-time table, branding and packaging, workshop floor |
 | `/about` | Company, factory credentials, materials and standards, buyer guides |
 | `/contact` | Request a Quote: the quote list, buyer and shipping form, export desk contacts |
 | `/faq` | Trade FAQ: minimums, samples, pricing, packaging, shipping, compliance |
@@ -95,9 +95,9 @@ src/
 
 ## Editing content
 
-- **Products and contract lines** live only in `src/lib/catalog.ts`. A product's MOQ, unit and lead times come from its contract line; its catalogue number (e.g. `CH-101-03`) from its position in that line. Home's featured products are `FEATURED_IDS`.
-- **Placeholder figures:** contract pricing, customisation costs and volume discounts in `catalog.ts` are marked `PLACEHOLDER`. Replace them with real factory pricing before launch.
-- **Lead times** come from each contract line's specs and `TRANSIT_DAYS`. Change them in `catalog.ts`, never in components.
+- **Products and contract lines** live only in `src/lib/catalog.ts`. A product's unit, starting quote quantity and lead times come from its contract line; its catalogue number (e.g. `CH-101-03`) from its position in that line. Home's featured products are `FEATURED_IDS`.
+- **No prices, MOQs or sample times on the site:** every quote is prepared for the buyer's requirements, and custom orders are welcome.
+- **Production lead times** come from each contract line's specs and `TRANSIT_DAYS`. Change them in `catalog.ts`, never in components.
 - **Certificates and factory facts** in `src/lib/company.ts` are drafts until confirmed (see TODO.md).
 - **New icons:** add the Material Symbol name to `ICON_NAMES` in `src/lib/icons.ts`, or it renders as plain text.
 - **Brand name:** `BRAND` and `LOGO_SRC` in `catalog.ts` (logo: `public/logo.svg`), and the default domain in `src/lib/site.ts`.

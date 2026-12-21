@@ -61,19 +61,16 @@ export const TRADE_DESK = {
 /** wa.me link to the export desk with a pre-filled message. */
 export const whatsappLink = (text: string) => `${TRADE_DESK.whatsapp}?text=${encodeURIComponent(text)}`;
 
-/**
- * Private-label branding and packaging options offered on contract orders.
- * Costs are PLACEHOLDERS (USD) — replace with factory pricing before launch. A setup of 0 means no one-time cost.
- */
+/** Private-label branding and packaging options offered on contract orders (priced per quote, not on the site). */
 export const CUSTOMIZATIONS = [
-  { id: "deboss", group: "branding", label: "Blind Deboss / Hot-Foil Brand Monogram", perUnit: 1.5, setup: 120, setupLabel: "brass die" },
-  { id: "brass", group: "branding", label: "Custom Sand-Cast Brass Mold Casting", perUnit: 3, setup: 350, setupLabel: "casting mold" },
-  { id: "label", group: "branding", label: "Custom Woven Neck / Interior Fabric Label", perUnit: 0.6, setup: 80, setupLabel: "loom setup" },
-  { id: "lasts", group: "branding", label: "Bespoke Lasting / Anatomical Wooden Molds", perUnit: 0, setup: 900, setupLabel: "lasts & molds" },
-  { id: "box", group: "packaging", label: "Custom Printed Rigid Gift Box", perUnit: 2.2, setup: 150, setupLabel: "print plates" },
-  { id: "dustbag", group: "packaging", label: "Logo-Printed Cotton Dust Bag", perUnit: 1.1, setup: 60, setupLabel: "screen setup" },
-  { id: "hangtag", group: "packaging", label: "Branded Hangtag & Care Card", perUnit: 0.35, setup: 40, setupLabel: "print setup" },
-  { id: "polybag", group: "packaging", label: "Recycled Poly Bag & Barcode Label", perUnit: 0.15, setup: 0, setupLabel: "" },
+  { id: "deboss", group: "branding", label: "Blind Deboss / Hot-Foil Brand Monogram" },
+  { id: "brass", group: "branding", label: "Custom Sand-Cast Brass Mold Casting" },
+  { id: "label", group: "branding", label: "Custom Woven Neck / Interior Fabric Label" },
+  { id: "lasts", group: "branding", label: "Bespoke Lasting / Anatomical Wooden Molds" },
+  { id: "box", group: "packaging", label: "Custom Printed Rigid Gift Box" },
+  { id: "dustbag", group: "packaging", label: "Logo-Printed Cotton Dust Bag" },
+  { id: "hangtag", group: "packaging", label: "Branded Hangtag & Care Card" },
+  { id: "polybag", group: "packaging", label: "Recycled Poly Bag & Barcode Label" },
 ] as const;
 
 export type CustomizationId = (typeof CUSTOMIZATIONS)[number]["id"];
@@ -84,50 +81,7 @@ export const CUSTOMIZATION_GROUPS = [
   { id: "packaging", label: "Packaging & Presentation" },
 ] as const;
 
-const optionMoney = (n: number) =>
-  `$${n.toLocaleString("en-US", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 })}`;
-
-/** "+$1.50 / unit · $120 brass die", leaving out whichever part is zero. */
-export function customizationCost(c: Customization) {
-  return [c.perUnit ? `+${optionMoney(c.perUnit)} / unit` : "", c.setup ? `${optionMoney(c.setup)} ${c.setupLabel}` : ""]
-    .filter(Boolean)
-    .join(" · ");
-}
-
-/** Volume discount by order size in multiples of MOQ, largest first. PLACEHOLDERS. */
-const VOLUME_TIERS = [
-  { minMultiple: 10, discount: 0.2 },
-  { minMultiple: 5, discount: 0.14 },
-  { minMultiple: 2, discount: 0.08 },
-  { minMultiple: 0, discount: 0 },
-];
-
-/** Spread shown around every estimate until the desk confirms costing. */
-export const QUOTE_SPREAD = 0.15;
-
-export function estimateQuote(article: ContractArticle, qty: number, options: CustomizationId[]) {
-  const { discount } = VOLUME_TIERS.find((t) => qty >= article.moq * t.minMultiple)!;
-  const chosen = CUSTOMIZATIONS.filter((c) => options.includes(c.id));
-  const unit = article.unitPrice * (1 - discount) + chosen.reduce((sum, c) => sum + c.perUnit, 0);
-  const setup = chosen.reduce((sum, c) => sum + c.setup, 0);
-  return { unit, setup, total: unit * qty + setup, discount };
-}
-
-/** Indicative price per volume tier for an article (its MOQ unit price less VOLUME_TIERS discounts), smallest order first. */
-export function volumeTiers(article: ContractArticle) {
-  const asc = [...VOLUME_TIERS].reverse();
-  return asc.map((t, i) => {
-    const next = asc[i + 1];
-    return {
-      min: Math.max(article.moq, article.moq * t.minMultiple),
-      max: next ? article.moq * next.minMultiple - 1 : null,
-      unit: article.unitPrice * (1 - t.discount),
-      discount: t.discount,
-    };
-  });
-}
-
-/** Value of the first spec row whose label matches, e.g. contractSpec(a.specs, /sample/i). */
+/** Value of the first spec row whose label matches, e.g. contractSpec(a.specs, /production/i). */
 export const contractSpec = (specs: [string, string][], match: RegExp) =>
   specs.find(([label]) => match.test(label))?.[1] ?? "On request";
 
@@ -144,10 +98,9 @@ export type ContractArticle = {
   name: string;
   division: string;
   description: string;
-  moq: number;
+  /** Quantity the quote forms start from (not shown as a minimum: quotes follow each buyer's requirements). */
+  startQty: number;
   unit: string;
-  /** Indicative USD unit price at MOQ, FOB Islamabad. */
-  unitPrice: number;
   image: string;
   imageAlt: string;
   specs: [label: string, value: string][];
@@ -191,13 +144,11 @@ export const CONTRACT_ARTICLES: ContractArticle[] = [
     division: "Footwear Division",
     description:
       "Hand-lasted French calf uppers, 360° Goodyear storm welt, channel-carved oak bark soles, and natural granulated cork footbed filler.",
-    moq: 25,
+    startQty: 25,
     unit: "Pairs",
-    unitPrice: 145,
     image: `${IMG}AB6AXuDLnRgKa78yn3UhiBN2nC4wNczlcaa0QL-EWObgFm063tfJYalJjOYT_kqVwEu36kIjQBn4ubILeV3JrNSo0QOywvoCCmLEVZ4W1OCczKw15EHit08yZwPcG35VDwA8i7oPu1J29dNbnMNElLHq_Fi4urYT909CRGG5lbSZKi5nkcQYxLkp9ffDFO70C4HRfnXbIYLiaYGORGhaZa3rnRXDo3FMUCvGlxAU6LFsoHw0dzmZe3xIW5sP`,
     imageAlt: "Cognac leather oxford and Chelsea boot with visible Goodyear welt stitching on an oak floor",
     specs: [
-      ["Sample Lead Time", "12–14 Business Days"],
       ["Production Lead Time", "35–45 Days (Batch)"],
       ["Private Branding", "Embossed Sockliner & Custom Last"],
     ],
@@ -232,13 +183,11 @@ export const CONTRACT_ARTICLES: ContractArticle[] = [
     division: "K-9 & Tack",
     description:
       "Handmade genuine leather harnesses, collars and lead sets: padded chest plates, adjustable straps, studs, spikes and badges, made to your design.",
-    moq: 50,
+    startQty: 50,
     unit: "Units",
-    unitPrice: 38,
     image: "/media/dogs/pack-badge-harness-workbench-1080.webp",
     imageAlt: "Black and yellow leather dog harness with dog-head badges, held up at the Islamabad workbench",
     specs: [
-      ["Sample Lead Time", "7 Business Days"],
       ["Production Lead Time", "25–30 Days"],
       ["Private Branding", "Custom Badges, Nameplates & Deboss"],
     ],
@@ -302,13 +251,11 @@ export const CONTRACT_ARTICLES: ContractArticle[] = [
     division: "Garments",
     description:
       "0.9–1.1mm washed lambskin or calf hides, antiqued Swiss Riri zippers, heavy-gauge waxed nylon stitching, and custom silk/cupro jacquard lining.",
-    moq: 15,
+    startQty: 15,
     unit: "Pieces",
-    unitPrice: 210,
     image: `${IMG}AB6AXuAC1oPjK--7I65-R9WRfIsDTlBGNE7oE9uiWd2lYE_vpG-0z-kxZraDWjjIQIUV9qbfPAjNARhF86piistia2oJkI4MVqYQD2ZW8qRe4GfghwiZtMGN1-58yq1rNnP054bsHMAXbF-orQJsXXP3T1o6RvpfV00_agHVJIroTJAXxXhVBHrl94CliHJvKwSqvYoTSsdBbv08YFNHVHFd1YwiEK9O1ljyh3FdkwHNqE3hTVZJFVFff2wo`,
     imageAlt: "Umber lambskin aviator jacket with shearling collar on a mahogany valet stand",
     specs: [
-      ["Sample Lead Time", "10–12 Business Days"],
       ["Production Lead Time", "30–40 Days"],
       ["Private Branding", "Woven Neck Label, Custom Pullers"],
     ],
@@ -327,13 +274,11 @@ export const CONTRACT_ARTICLES: ContractArticle[] = [
     division: "Luggage",
     description:
       "24oz Scottish dry-finish waxed canvas reinforced with 3.5mm Tuscan vegetable hide, hand-peened solid copper saddlery rivets, and heavy YKK Excella zippers.",
-    moq: 30,
+    startQty: 30,
     unit: "Pcs",
-    unitPrice: 95,
     image: `${IMG}AB6AXuCcbpIgSNPdJOCvwYZDKEOwc7JK_UJ6TicKbeHMX3mLn2kmCgmIx42qfmTIF5astq48hY1lvHZi1YO8U5KK96zioxDslY7pDUqSPiz1AziJ_jsmR_Ink0GxHT8Q07CztaOYw7yRV2Pbgb1_2Prnpy9wp2XO91xN7qvjHuOJUjFU8wV8CVBZeewLNb54wm6CluZllSJvZ3SnOXqbnlMHtKrczKhZCzJcYX9YuLukgIx1J6OGgG8an9vz`,
     imageAlt: "Vegetable-tanned leather duffle bag with brass buckles against a vintage steamer trunk",
     specs: [
-      ["Sample Lead Time", "8 Business Days"],
       ["Production Lead Time", "30–35 Days"],
       ["Private Branding", "Luggage Tag Deboss & Rivet Logo"],
     ],
@@ -996,7 +941,7 @@ export const FEATURED_IDS = [
   "heritage-moto",
 ];
 
-/** Contract line a product belongs to (its MOQ, unit and lead times). */
+/** Contract line a product belongs to (its unit, starting quantity and lead times). */
 export const productLine = (p: Pick<Product, "category">) =>
   CONTRACT_ARTICLES.find((a) => a.code === CATEGORY_ARTICLE[p.category])!;
 
@@ -1007,7 +952,7 @@ export function artNo(p: Pick<Product, "id" | "category">) {
   return `${line.code}-${String(index + 1).padStart(2, "0")}`;
 }
 
-/** What a quote line refers to: name, code, photo, page and MOQ. Undefined if the item no longer exists. */
+/** What a quote line refers to: name, code, photo, page and unit. Undefined if the item no longer exists. */
 export function quoteSubject(item: Pick<QuoteItem, "kind" | "ref">) {
   if (item.kind === "product") {
     const p = PRODUCTS.find((o) => o.id === item.ref);
@@ -1020,7 +965,6 @@ export function quoteSubject(item: Pick<QuoteItem, "kind" | "ref">) {
       imageAlt: p.imageAlt,
       cutout: p.media?.cutout ?? false,
       href: productHref(p),
-      moq: line.moq,
       unit: line.unit.toLowerCase(),
     };
   }
@@ -1034,7 +978,6 @@ export function quoteSubject(item: Pick<QuoteItem, "kind" | "ref">) {
     imageAlt: photo.imageAlt,
     cutout: false,
     href: catalogHref(a.slug),
-    moq: a.moq,
     unit: a.unit.toLowerCase(),
   };
 }

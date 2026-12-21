@@ -1,34 +1,32 @@
-import { CONTRACT_ARTICLES, CUSTOMIZATIONS, QUOTE_SPREAD, TRANSIT_DAYS, contractSpec, formatDays } from "./catalog";
+import { CUSTOMIZATIONS, TRANSIT_DAYS, formatDays } from "./catalog";
 
 /**
  * FAQ shown on /faq (and as FAQPage structured data). Figures come from catalog.ts so they stay in step.
- * DRAFT: sample fees and payment terms are still to be decided (see TODO.md); answers say so honestly.
+ * Quantities, sample timing and all costs are quoted per order, so answers point to the quote instead of figures.
  */
 export type FaqItem = { q: string; a: string };
 export type FaqSection = { id: string; title: string; items: FaqItem[] };
 
-const moqs = CONTRACT_ARTICLES.map((a) => a.moq);
 const transit = Object.values(TRANSIT_DAYS);
 const airDays = formatDays([Math.min(...transit.map((t) => t[0])), Math.max(...transit.map((t) => t[1]))]);
 const packaging = CUSTOMIZATIONS.filter((c) => c.group === "packaging").map((c) => c.label.toLowerCase());
-const sampleNumbers = CONTRACT_ARTICLES.flatMap((a) =>
-  (contractSpec(a.specs, /sample/i).match(/\d+/g) ?? []).map(Number),
-);
-const sampleDays = [Math.min(...sampleNumbers), Math.max(...sampleNumbers)];
-const lines = CONTRACT_ARTICLES.map((a) => `${a.code} ${a.name} (MOQ ${a.moq} ${a.unit.toLowerCase()})`).join("; ");
 
 export const FAQ: FaqSection[] = [
   {
     id: "ordering",
-    title: "Ordering & Minimums",
+    title: "Ordering & Custom Orders",
     items: [
       {
-        q: "What are your minimum order quantities?",
-        a: `MOQs run from ${Math.min(...moqs)} to ${Math.max(...moqs)} units per style, depending on the line: ${lines}. Each category page lists its MOQ and volume price tiers.`,
+        q: "Do you take custom orders?",
+        a: "Yes. We make catalogue styles in your leathers, colours and branding, and fully custom pieces from your tech pack, sketches or a reference sample.",
       },
       {
-        q: "Can I split the MOQ across colours or sizes?",
-        a: "Yes. A minimum covers one style, and you can usually split it across leather colours and a full size run. Tell the export desk the split in your quote request and we confirm it with the quote.",
+        q: "What are your minimum order quantities?",
+        a: "It depends on the product and your requirements. Tell us the quantities you have in mind and we confirm what works in your quote.",
+      },
+      {
+        q: "Can I split an order across colours or sizes?",
+        a: "Yes. An order for one style can usually be split across leather colours and a full size run. Tell the export desk the split in your quote request and we confirm it with the quote.",
       },
       {
         q: "Do you work from my design, or can I brand one of yours?",
@@ -50,15 +48,15 @@ export const FAQ: FaqSection[] = [
     items: [
       {
         q: "Can I get a sample before placing a bulk order?",
-        a: "Yes. Every contract line offers a pre-production sample in your chosen leather and hardware, and you can request one from any category page. Bulk production starts only after you approve the sample.",
+        a: "Yes. Every product can be sampled in your chosen leather and hardware; request one from any product or category page. Bulk production starts only after you approve the sample.",
       },
       {
         q: "How long do samples take?",
-        a: `Sample lead times are listed on each category page and currently run from ${sampleDays[0]} to ${sampleDays[1]} business days, plus air transit to you.`,
+        a: "It depends on the product and how much development it needs. We confirm sample timing with your quote.",
       },
       {
         q: "Is there a sample fee?",
-        a: "Sample costs depend on the article and how much custom development it needs. The export desk confirms the fee with your quote before any work starts.",
+        a: "Sample costs depend on the product and your requirements, so the export desk confirms them in your quote before any work starts.",
       },
       {
         q: "Can I get leather and hardware swatches?",
@@ -71,12 +69,12 @@ export const FAQ: FaqSection[] = [
     title: "Pricing & Payment",
     items: [
       {
-        q: "Are the prices on the site final?",
-        a: `No. Category pages and the quote estimator show indicative FOB Islamabad prices (±${Math.round(QUOTE_SPREAD * 100)}%). The export desk confirms exact costing within 24 hours of your quote request, once leather, hardware and branding are fixed.`,
+        q: "Why are there no prices on the site?",
+        a: "Every order is priced to its requirements: product, leather, hardware, branding, packaging, quantities and shipping. Send your quote list and the export desk replies with costing within one business day.",
       },
       {
         q: "Do larger orders cost less per unit?",
-        a: "Yes. Unit prices step down at 2×, 5× and 10× the MOQ; each category page shows the tiers.",
+        a: "Usually, yes. Your quote reflects the quantities you send, and we can price several quantity breaks if you ask.",
       },
       {
         q: "What are your payment terms?",
@@ -90,11 +88,11 @@ export const FAQ: FaqSection[] = [
     items: [
       {
         q: "What private-label branding do you offer?",
-        a: "Blind deboss or hot-foil monograms, custom sand-cast brass hardware from our own foundry, woven labels, and bespoke lasts or moulds. One-time tooling costs and per-unit costs are shown in the quote estimator.",
+        a: "Blind deboss or hot-foil monograms, custom sand-cast brass hardware from our own foundry, woven labels, and bespoke lasts or moulds. Any tooling and per-unit costs are set out in your quote.",
       },
       {
         q: "Can you supply branded packaging?",
-        a: `Yes: ${packaging.slice(0, -1).join(", ")} and ${packaging.at(-1)}. Add them in the quote estimator or on any category page and they appear on your quote list.`,
+        a: `Yes: ${packaging.slice(0, -1).join(", ")} and ${packaging.at(-1)}. Choose them on any category page or list them in your quote request.`,
       },
       {
         q: "Will you sign an NDA?",

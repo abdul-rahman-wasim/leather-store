@@ -5,7 +5,6 @@ import { useState } from "react";
 import {
   CUSTOMIZATIONS,
   CUSTOMIZATION_GROUPS,
-  customizationCost,
   type CustomizationId,
   type Finish,
 } from "@/lib/catalog";
@@ -65,20 +64,18 @@ function FinishPicker({
 export function ArticleConfigurator({
   code,
   name,
-  moq,
+  startQty,
   unit,
   sample,
-  sampleLead,
   leathers = [],
   hardware = [],
   privateLabel,
 }: {
   code: string;
   name: string;
-  moq: number;
+  startQty: number;
   unit: string;
   sample: string;
-  sampleLead: string;
   leathers?: Finish[];
   hardware?: Finish[];
   privateLabel: CustomizationId[];
@@ -86,7 +83,7 @@ export function ArticleConfigurator({
   const [leather, setLeather] = useState(leathers[0]?.name ?? "");
   const [metal, setMetal] = useState(hardware[0]?.name ?? "");
   const [chosen, setChosen] = useState<CustomizationId[]>([]);
-  const [qty, setQty] = useState(moq);
+  const [qty, setQty] = useState(startQty);
   const [feedback, setFeedback] = useState("");
   // Branding options are per article; packaging applies to every line.
   const options = CUSTOMIZATIONS.filter((c) => privateLabel.includes(c.id) || c.group === "packaging");
@@ -114,7 +111,7 @@ export function ArticleConfigurator({
       qty: 1,
       details: [...finishes, { label: "Request", value: `Pre-production sample + ${sample} swatches` }],
     });
-    setFeedback(`Sample request for Art # ${code} added to your quote list. Sample lead time: ${sampleLead}.`);
+    setFeedback(`Sample request for Art # ${code} added to your quote list. We confirm timing and cost with your quote.`);
     toast(`Sample request for ${code} added to your quote list`);
   };
 
@@ -137,7 +134,7 @@ export function ArticleConfigurator({
             {group.map((c) => (
               <label
                 key={c.id}
-                className="flex items-center justify-between gap-space-md border border-outline-variant bg-surface-container-low px-space-md py-3 cursor-pointer hover:border-primary-container transition-colors"
+                className="flex items-center gap-space-md border border-outline-variant bg-surface-container-low px-space-md py-3 cursor-pointer hover:border-primary-container transition-colors"
               >
                 <span className="flex items-center gap-3">
                   <input
@@ -150,15 +147,6 @@ export function ArticleConfigurator({
                   />
                   <span className="font-body-md text-body-md text-primary">{c.label}</span>
                 </span>
-                <span className="shrink-0 text-right font-label-sm text-label-sm uppercase text-on-surface-variant">
-                  {customizationCost(c)
-                    .split(" · ")
-                    .map((part) => (
-                      <span key={part} className="block whitespace-nowrap">
-                        {part}
-                      </span>
-                    ))}
-                </span>
               </label>
             ))}
           </div>
@@ -168,7 +156,7 @@ export function ArticleConfigurator({
 
       <div className="flex flex-col gap-space-sm pt-space-sm">
         <label className="font-label-md text-label-md uppercase text-primary" htmlFor={`qty-${code}`}>
-          Quantity ({unit}, MOQ {moq})
+          Quantity ({unit})
         </label>
         <div className="flex flex-col sm:flex-row items-stretch gap-space-sm">
           <input
