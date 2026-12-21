@@ -1,6 +1,6 @@
 # Chamra House — Leather Store
 
-Trade catalogue for **Chamra House**, a trade-only private-label leather goods manufacturer in Islamabad, Pakistan. Brands and retailers browse six product lines (footwear, dog harnesses and leads, jackets, belts and straps, bags, brass hardware), add styles or whole lines to a quote list, and send it to the export desk. There are no retail prices and no checkout.
+Trade catalogue for **Chamra House**, a trade-only private-label leather goods manufacturer in Islamabad, Pakistan. Brands and retailers browse the product lines (footwear, dog harnesses and collars, jackets, bags), add styles or whole lines to a quote list, and send it to the export desk. There are no retail prices and no checkout.
 
 There is no backend. Catalog data is static, the quote list lives in `localStorage`, and every form (quote request, lookbook request) emails the export desk through EmailJS behind reCAPTCHA v2.
 
@@ -61,11 +61,11 @@ Run `npm run lint` and `npm run build` before every commit.
 
 | Route | Page |
 | --- | --- |
-| `/` | Home: hero carousel, key facts, the 6 product lines, featured products, how it works, compliance, quote call to action |
-| `/products` | All 6 product lines as category tiles |
-| `/catalog/footwear` … `/catalog/brass-hardware` | Category pages: MOQ and lead-time facts, product grid, gallery, indicative volume pricing, finishes and branding options |
+| `/` | Home: hero carousel, key facts, the product lines, featured products, how it works, compliance, quote call to action |
+| `/products` | All product lines as category tiles |
+| `/catalog/footwear`, `/catalog/dog-harnesses`, `/catalog/jackets`, `/catalog/bags` | Category pages: MOQ and lead-time facts, product grid, gallery, indicative volume pricing, finishes and branding options |
 | `/products/<id>` | Product pages: photos and video, colour choice, size run, MOQ, Add to Quote List, Request a Sample |
-| `/manufacturing` | How We Manufacture: process timeline, MOQ and lead-time table, quote estimator, branding and packaging, batch tracker, workshop floor |
+| `/manufacturing` | How We Manufacture: process timeline, MOQ and lead-time table, quote estimator, branding and packaging, workshop floor |
 | `/about` | Company, factory credentials, materials and standards, buyer guides |
 | `/contact` | Request a Quote: the quote list, buyer and shipping form, export desk contacts |
 | `/faq` | Trade FAQ: minimums, samples, pricing, packaging, shipping, compliance |

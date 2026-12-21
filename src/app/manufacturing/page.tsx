@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BatchTracker } from "@/components/home/BatchTracker";
 import { QuoteEstimator } from "@/components/home/QuoteEstimator";
 import { Icon } from "@/components/Icon";
 import { LookbookButton } from "@/components/Lookbook";
@@ -113,12 +112,6 @@ const BENCHES = [
     title: "Pattern Cutting Table & Aviator Outerwear",
     text: "Full-grain lambskin and shearling hides graded with heavy brass pattern weights and precision shears prior to lockstitch assembly.",
     photo: photo("CH-308"),
-  },
-  {
-    eyebrow: "Bench 04 · Finishing",
-    title: "Edge Burnishing & Brass Hardware Tray",
-    text: "Vegetable-tanned belts and watch straps finished with lignum vitae slickers, pure beeswax, and solid brass hardware.",
-    photo: photo("CH-412"),
   },
 ];
 
@@ -245,19 +238,6 @@ export default function ManufacturingPage() {
         </div>
       </section>
 
-      <section id="production-tracker" className={`${SECTION} py-space-2xl scroll-mt-32`}>
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-space-md mb-space-xl">
-          <div>
-            <p className={EYEBROW}>Client Visibility</p>
-            <h2 className={H2}>Track Your Order</h2>
-          </div>
-          <p className="font-body-sm text-body-sm text-on-surface-variant max-w-md">
-            Every batch gets stage sign-offs as it moves from cutting through stitching, inspection and dispatch.
-          </p>
-        </div>
-        <BatchTracker />
-      </section>
-
       <section className={`${SECTION} py-space-2xl`}>
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-gutter items-center">
           <div className="xl:col-span-4">
@@ -298,7 +278,7 @@ export default function ManufacturingPage() {
             Download Catalogue (PDF)
           </LookbookButton>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-gutter">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-gutter">
           {BENCHES.map((b) => (
             <article key={b.title} className="border border-outline-variant bg-surface-container-low flex flex-col">
               <div className="aspect-4/3 w-full overflow-hidden bg-surface-container border-b border-outline-variant">

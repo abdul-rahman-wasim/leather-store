@@ -34,9 +34,7 @@ const ARTICLE_WORDS: Record<string, RegExp> = {
   "CH-101": /boot|shoe|derby|oxford|footwear|welt|loafer/,
   "CH-204": /harness|dog|canine|k-?9|leash|\btack\b|equestrian/,
   "CH-308": /jacket|aviator|outerwear|coat|bomber|shearling|garment/,
-  "CH-412": /belt|watch|strap|small goods/,
   "CH-515": /bag|duffle|duffel|luggage|holdall|weekender/,
-  "CH-620": /brass|buckle|hardware|d-?ring|foundry|casting/,
 };
 
 const faqAnswer = (question: RegExp) => FAQ.flatMap((s) => s.items).find((i) => question.test(i.q))!.a;

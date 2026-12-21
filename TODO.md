@@ -19,7 +19,7 @@ Real stock stand-ins are in use (`STOCK` in `src/lib/catalog.ts`, free Pexels/Un
 
 - [ ] Factory tour video (2–4 min walkthrough of the Islamabad floor), for `/workshop` and the home page
 - [ ] Hero shots of the workshop floor (home hero carousel: 6 slides)
-- [ ] One workshop photo per contract line, CH-101 to CH-620 (`workshop` in `CONTRACT_ARTICLES`)
+- [ ] One workshop photo per contract line: footwear, dog harnesses, jackets, bags (`workshop` in `CONTRACT_ARTICLES`)
 - [ ] Finished-product photo per contract line (`image` in `CONTRACT_ARTICLES`)
 - [ ] Bench photos for `/workshop` (footwear, saddlery, outerwear cutting, finishing)
 - [ ] Detail shots for article pages (stitching, hardware, edges); CH-204 has a 3-photo gallery today

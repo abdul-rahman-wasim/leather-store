@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Icon } from "@/components/Icon";
 
 const LINKS = [
-  { href: "/products", icon: "shopping_bag", label: "Products", text: "Six private-label lines with MOQs and lead times" },
+  { href: "/products", icon: "shopping_bag", label: "Products", text: "Private-label lines with MOQs and lead times" },
   { href: "/manufacturing", icon: "factory", label: "How We Manufacture", text: "Process, lead times and branding options" },
   { href: "/contact", icon: "request_quote", label: "Get a Quote", text: "Factory costing within 24 hours" },
 ];

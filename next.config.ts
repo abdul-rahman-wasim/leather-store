@@ -8,13 +8,16 @@ const MOVED: [from: string, to: string][] = [
   ["/shop/jackets", "/catalog/jackets"],
   ["/shop/preview", "/products"],
   ["/categories", "/products"],
+  // Lines taken off the catalogue for now.
+  ["/catalog/belts-straps", "/products"],
+  ["/catalog/brass-hardware", "/products"],
   ["/workshop", "/manufacturing"],
   ["/articles/ch-101", "/catalog/footwear"],
   ["/articles/ch-204", "/catalog/dog-harnesses"],
   ["/articles/ch-308", "/catalog/jackets"],
-  ["/articles/ch-412", "/catalog/belts-straps"],
+  ["/articles/ch-412", "/products"],
   ["/articles/ch-515", "/catalog/bags"],
-  ["/articles/ch-620", "/catalog/brass-hardware"],
+  ["/articles/ch-620", "/products"],
   ["/cart", "/contact"],
   ["/products/highlands-ergonomic-harness", "/products/highlands-harness"],
 ];

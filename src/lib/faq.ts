@@ -40,7 +40,7 @@ export const FAQ: FaqSection[] = [
       },
       {
         q: "How much can you produce?",
-        a: "Our Islamabad floor runs footwear, saddlery, outerwear and small-goods benches side by side, so we schedule each order against its own line. For volume planning or a recurring programme, contact the export desk and we will walk you through capacity for your specific articles.",
+        a: "Our Islamabad floor runs footwear, dog harness, outerwear and bag benches side by side, so we schedule each order against its own line. For volume planning or a recurring programme, contact the export desk and we will walk you through capacity for your specific articles.",
       },
     ],
   },

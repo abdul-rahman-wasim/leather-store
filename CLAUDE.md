@@ -13,19 +13,19 @@ src/
     globals.css           Tailwind @theme tokens (colors, type scale) + .icon / .nav-link components
     page.tsx              Home (+ Organization JSON-LD)
     not-found.tsx         Branded 404; robots.ts, sitemap.ts, opengraph-image.tsx (share card), icon.svg (favicon)
-    products/             All 6 product lines as category tiles
+    products/             All product lines as category tiles
     catalog/[slug]/       Category page per contract line (/catalog/footwear): facts, product grid, gallery, volume tiers, specs; statically generated from CONTRACT_ARTICLES (slug)
     products/[id]/        Product page for every product: gallery (+ video for footwear), colour choice, size run, MOQ, Add to Quote List / Request a Sample
-    manufacturing/        How We Manufacture (process timeline, MOQ + lead-time table, quote estimator, branding/packaging, batch tracker, workshop floor, factory visit)
+    manufacturing/        How We Manufacture (process timeline, MOQ + lead-time table, quote estimator, branding/packaging, workshop floor, factory visit)
     about/                Company, credentials and provenance (data in lib/company.ts), guide links
     contact/              Request a Quote: quote list + buyer/shipping form (quote/QuoteRequest) + export desk card
     faq/                  Contract FAQ (accordion + FAQPage JSON-LD), content in lib/faq.ts
     guides/[slug]/        Buyer guides (index + article pages + Article JSON-LD), content in lib/guides.ts
   components/
-    MediaGallery (photos + videos with thumbnails; category and product pages), Header (trade strip + Products menu of the 6 lines + Get a Quote), Footer, Icon (Icon + Stars), Toast (toast() + <Toast/> pill, mounted in layout), WhatsAppLink (wa.me link prefilled with the quote list — use for every WhatsApp CTA)
+    MediaGallery (photos + videos with thumbnails; category and product pages), Header (trade strip + Products menu of the product lines + Get a Quote), Footer, Icon (Icon + Stars), Toast (toast() + <Toast/> pill, mounted in layout), WhatsAppLink (wa.me link prefilled with the quote list — use for every WhatsApp CTA)
     Concierge.tsx         Floating "Islamabad Export Desk" chat + WhatsApp launcher (automated replies from site data, each with a WhatsApp handoff), mounted in layout
     Lookbook.tsx          openLookbook(source) / <LookbookButton> + <LookbookDialog/> email-gated PDF request, mounted in layout
-    home/ products/ shop/ product/ quote/ workshop/ article/   Feature components, grouped by page (products/CategoryTiles is the 6-line tile grid on Home and /products, quote/QuoteRequest sends the quote list, home/Recaptcha is the v2 widget, home/QuoteEstimator gives indicative contract costing, shop/ProductCard and product/ProductQuoteBox add products, article/ArticleConfigurator adds whole lines)
+    home/ products/ shop/ product/ quote/ workshop/ article/   Feature components, grouped by page (products/CategoryTiles is the product-line tile grid on Home and /products, quote/QuoteRequest sends the quote list, home/Recaptcha is the v2 widget, home/QuoteEstimator gives indicative contract costing, shop/ProductCard and product/ProductQuoteBox add products, article/ArticleConfigurator adds whole lines)
   lib/
     catalog.ts            Types, PRODUCTS, CATEGORY_LABELS, image URLs, TRANSIT_DAYS + formatDays, contract pricing (unitPrice, CUSTOMIZATIONS with branding + packaging groups, estimateQuote, volumeTiers — PLACEHOLDER figures), contract line data (slug, line name, workshop photo, optional `detail` for full category pages), catalogHref / articleHref / categoryHref / lineProducts, productLine / artNo (CH-101-03), quoteSubject / quoteLines / whatsappQuoteLink, FEATURED_IDS (home grid)
     company.ts            CREDENTIALS (About), PROVENANCE (About, home hero), CERTIFICATES (Home, footer). DRAFT facts and certificates (TODO.md §2, §3)
