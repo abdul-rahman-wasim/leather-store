@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Bodoni_Moda, Hanken_Grotesk } from "next/font/google";
+import { Cormorant_Garamond, Inter } from "next/font/google";
 import { Concierge } from "@/components/Concierge";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
@@ -10,17 +10,18 @@ import { ICON_FONT_URL } from "@/lib/icons";
 import { SITE_DESCRIPTION, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
-const hanken = Hanken_Grotesk({
-  variable: "--font-hanken",
+/** Body and labels: Inter (variable). Headlines: Cormorant Garamond (static weights, so list the ones the type scale uses). */
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
   style: ["normal", "italic"],
 });
 
-const bodoni = Bodoni_Moda({
-  variable: "--font-bodoni",
+const cormorant = Cormorant_Garamond({
+  variable: "--font-cormorant",
   subsets: ["latin"],
+  weight: ["500", "600", "700"],
   style: ["normal", "italic"],
-  axes: ["opsz"],
 });
 
 export const metadata: Metadata = {
@@ -36,7 +37,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${hanken.variable} ${bodoni.variable}`}>
+    <html lang="en" className={`${inter.variable} ${cormorant.variable}`}>
       <head>
         {/* Icon font must block: swap would flash raw ligature names like "shopping_bag" */}
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
