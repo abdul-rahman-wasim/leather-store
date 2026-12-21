@@ -19,11 +19,19 @@ Real stock stand-ins are in use (`STOCK` in `src/lib/catalog.ts`, free Pexels/Un
 
 - [ ] Factory tour video (2–4 min walkthrough of the Islamabad floor), for `/workshop` and the home page
 - [ ] Hero shots of the workshop floor (home hero carousel: 6 slides)
-- [ ] One workshop photo per contract line, CH-101 to CH-620 (`workshop` in `CONTRACT_ARTICLES`)
+- [ ] One workshop photo per contract line: footwear, dog harnesses, jackets, bags (`workshop` in `CONTRACT_ARTICLES`)
 - [ ] Finished-product photo per contract line (`image` in `CONTRACT_ARTICLES`)
 - [ ] Bench photos for `/workshop` (footwear, saddlery, outerwear cutting, finishing)
-- [ ] Detail shots for article pages (stitching, hardware, edges); CH-204 has a 3-photo gallery today
-- [ ] Retail product photos (shop and product pages)
+- [ ] Detail shots for category pages (stitching, hardware, edges); CH-204 now uses real dog photos
+- [x] Footwear product photos and clips: 14 shoes from our own media (`public/media/shoes`, built from
+      `D:\Etsy\Shoe Videos`: WebP stills at 480/800/1080px, 720px H.264 clips, no audio)
+- [x] Dog harnesses, collars and sets: 15 products from our own photos (`public/media/dogs`, built from
+      `D:\Etsy\pics`: studio cutouts + workbench shots; AI dog/horse images and the Meta AI clips left out)
+- [ ] Confirm names, DRAFT specs and the DRAFT size chart for the 15 dog products (`PRODUCTS` / CH-204 in `catalog.ts`)
+- [ ] Jackets: replace the AI Aviator and Moto jackets with jackets we make (3–4 shots each, square, plain background)
+- [ ] Belts & Straps, Bags, Brass Hardware: 2–4 real styles each (3–4 shots per style) to fill the empty grids
+- [ ] About page provenance photos: hides or leather rolls, saddle-stitch close-up, brass hardware (AI today)
+- [ ] Confirm names, PLACEHOLDER prices and DRAFT specs for the 11 new shoes (`PRODUCTS` in `catalog.ts`)
 - [ ] Team / artisan portraits (optional, strong trust signal)
 
 ## 2. Certificates and proof documents
@@ -48,15 +56,13 @@ The site names these; buyers will ask for certificate numbers or PDFs. Remove an
 - [ ] Sample and production lead times per contract line
 - [ ] Retail prices (USD and GBP)
 
-## 4. Sample fees (attracts buyers)
+## 4. Sample costs and timing
 
-Competitors publish them (Poyter: custom sample from £350; Casupo: ~$500 prototype + $150 logo die).
-We only show sample lead times.
+Decided 2026-12-21: sample costs and timing depend on the product and the buyer's requirements, so the site shows
+no sample fees or sample lead times; the export desk confirms both in each quote.
 
-- [ ] Decide a fee per contract line (or per category)
-- [ ] Decide whether the fee is credited against the first bulk order (strong selling point)
+- [ ] Decide internally whether a sample cost is credited against the first bulk order (a strong point to mention in quotes)
 - [ ] Swatch kit: free or paid? Shipping cost?
-- [ ] Then: add a `sampleFee` to `CONTRACT_ARTICLES` and show it on category cards, article pages and the FAQ
 
 ## 5. Payment terms
 
@@ -86,3 +92,23 @@ Buyers currently email tech packs separately. EmailJS's free plan doesn't send a
 
 - [ ] Review the three starter guides in `src/lib/guides.ts` (accuracy, tone) and keep publishing (aim: 1–2 a month)
 - [ ] Review FAQ answers on `/faq` once sample fees and payment terms are decided
+
+## 9. Optimisations (found 2026-12-21, not started)
+
+- [ ] Phone hero: serve a portrait crop of the hero image to phones (largest-paint is ~4.5 s on slow 4G)
+- [ ] Self-host the Material Symbols icon font (Google Fonts stylesheet blocks first paint)
+- [ ] Load the EmailJS library only when a form is submitted (it ships on every page via the layout's Lookbook)
+- [ ] Load the chat bot (Concierge + FAQ text) only when it is opened
+- [ ] Long cache headers for `public/media` in `next.config.ts` (currently re-validated every visit)
+- [ ] Repo weight: move product media to Git LFS or a storage bucket as the catalog grows
+- [ ] Run Lighthouse on shop, cart and shoe product pages
+
+## 10. Fixes (found 2026-12-21, not started)
+
+- [x] New visitors start with a demo harness in the satchel and CH-204 in the RFQ: the quote list now starts empty
+- [x] Shop card "Add to Satchel" on shoes adds no size: satchel replaced by the quote list
+- [x] Rename the localStorage key `velluto-hide-store-v1` (old brand): now `chamra-quote-v1`
+- [x] Product pages for canine and outerwear products (every product uses `/products/[id]`)
+- [ ] Branded error page (`error.tsx` / `global-error.tsx`)
+- [ ] Security headers (frame-ancestors / CSP, referrer policy, etc.)
+- [ ] Analytics to measure quote requests and WhatsApp clicks

@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-import { BRAND, CONTRACT_ARTICLES } from "@/lib/catalog";
+import { BRAND } from "@/lib/catalog";
 
 export const alt = `${BRAND}: contract leather manufacturing in Islamabad for UK & EU brands`;
 export const size = { width: 1200, height: 630 };
@@ -12,7 +12,6 @@ const SURFACE = "#fff8f1";
 const GOLD = "#c5a059";
 
 const HEADLINE = "Bespoke Leather Manufacturing at Industrial Scale";
-const MOQ_MIN = Math.min(...CONTRACT_ARTICLES.map((a) => a.moq));
 
 /** Fetches a Google font subset as TTF (Satori can't read woff2). Falls back to the default font offline. */
 async function bodoni(text: string) {
@@ -63,7 +62,7 @@ export default async function Image() {
           </div>
         </div>
         <div style={{ display: "flex", gap: 40, fontSize: 24, letterSpacing: 3, color: GOLD }}>
-          <span>{`MOQ FROM ${MOQ_MIN}`}</span>
+          <span>CUSTOM ORDERS WELCOME</span>
           <span>DDP TO UK, EU &amp; US</span>
           <span>FACTORY COSTING IN 24H</span>
         </div>

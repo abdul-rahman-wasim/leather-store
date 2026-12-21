@@ -3,9 +3,9 @@ import Link from "next/link";
 import { Icon } from "@/components/Icon";
 
 const LINKS = [
-  { href: "/#catalog-section", icon: "factory", label: "Contract Articles", text: "OEM & private label programme with MOQs" },
-  { href: "/shop", icon: "shopping_bag", label: "Retail Shop", text: "Ready-to-ship footwear, harnesses & outerwear" },
-  { href: "/#rfq-portal", icon: "request_quote", label: "Request a Quote", text: "Factory costing within 24 hours" },
+  { href: "/products", icon: "shopping_bag", label: "Products", text: "Private-label lines and custom orders" },
+  { href: "/manufacturing", icon: "factory", label: "How We Manufacture", text: "Process, lead times and branding options" },
+  { href: "/contact", icon: "request_quote", label: "Get a Quote", text: "Factory costing within 24 hours" },
 ];
 
 export const metadata: Metadata = { title: "Page Not Found" };
@@ -17,7 +17,7 @@ export default function NotFound() {
         <span className="text-xs font-semibold tracking-eyebrow uppercase text-accent-saddle block mb-3">
           404 · Off the Workbench
         </span>
-        <h1 className="font-headline text-4xl sm:text-5xl text-on-surface font-normal leading-tight">
+        <h1 className="font-headline text-4xl sm:text-5xl text-on-surface font-semibold leading-tight">
           This page isn&apos;t on our bench.
         </h1>
         <p className="text-on-surface-variant font-light mt-4 leading-relaxed">

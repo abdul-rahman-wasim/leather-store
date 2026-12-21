@@ -21,7 +21,8 @@ type Reply = { text: string; link?: ReplyLink };
 type Message = { id: number; from: "buyer" | "desk"; text: string; query?: string; link?: ReplyLink };
 
 const QUICK_PROMPTS = [
-  { label: "MOQs", text: "What are your minimum order quantities?" },
+  { label: "Get a Quote", text: "How do I request a quote?" },
+  { label: "Custom Orders", text: "Do you take custom orders?" },
   { label: "Samples", text: "Can I get a sample before a bulk order?" },
   { label: "Packaging", text: "Can you supply branded packaging?" },
   { label: "Shipping", text: "How long does DDP air freight take to the UK and US?" },
@@ -31,11 +32,9 @@ const QUICK_PROMPTS = [
 /** Words a buyer might use for each contract line. */
 const ARTICLE_WORDS: Record<string, RegExp> = {
   "CH-101": /boot|shoe|derby|oxford|footwear|welt|loafer/,
-  "CH-204": /harness|dog|canine|k-?9|leash|\btack\b|equestrian/,
+  "CH-204": /harness|dog|canine|k-?9|leash|lead set|collar|\btack\b/,
   "CH-308": /jacket|aviator|outerwear|coat|bomber|shearling|garment/,
-  "CH-412": /belt|watch|strap|small goods/,
   "CH-515": /bag|duffle|duffel|luggage|holdall|weekender/,
-  "CH-620": /brass|buckle|hardware|d-?ring|foundry|casting/,
 };
 
 const faqAnswer = (question: RegExp) => FAQ.flatMap((s) => s.items).find((i) => question.test(i.q))!.a;
@@ -46,40 +45,44 @@ function replyTo(query: string): Reply {
   const article = CONTRACT_ARTICLES.find((a) => q.includes(a.code.toLowerCase()) || ARTICLE_WORDS[a.code]?.test(q));
 
   if (/^(hi|hello|hey|salaam|assalam)/.test(q))
-    return { text: "Hello! Ask me about MOQs, samples, pricing, packaging, shipping or a specific product line." };
+    return { text: "Hello! Ask me about custom orders, samples, pricing, packaging, shipping or a specific product line." };
+  if (/(request|get|send|make)\b.{0,12}\bquote|quote list|how (do|can) i order|place an order/.test(q))
+    return { text: faqAnswer(/place an order/), link: { href: "/contact", label: "Request a quote" } };
   if (article && !/retail|single|one (pair|piece)|ship|freight|transit|deliver|pay|nda|visit|audit|certif|packag|dust|box|tag/.test(q))
     return {
-      text: `${article.code} ${article.name}: MOQ ${article.moq} ${article.unit.toLowerCase()}, samples in ${contractSpec(article.specs, /sample/i)}, production ${contractSpec(article.specs, /production/i)}. Indicative volume pricing and finish options are on the article page.`,
-      link: { href: articleHref(article.code), label: `View Art # ${article.code}` },
+      text: `${article.code} ${article.name}: production ${contractSpec(article.specs, /production/i)}, made to your leathers, colours and branding. Styles and finish options are on its category page; custom orders welcome.`,
+      link: { href: articleHref(article.code), label: `View ${article.line}` },
     };
+  if (/custom|bespoke|made to order|own design/.test(q))
+    return { text: faqAnswer(/custom orders/), link: { href: "/contact", label: "Request a quote" } };
   if (/moq|minimum|how many|quantity/.test(q))
-    return { text: faqAnswer(/minimum order/), link: { href: "/categories", label: "Compare contract lines" } };
-  if (/swatch/.test(q)) return { text: faqAnswer(/swatches/), link: { href: "/categories", label: "Browse contract lines" } };
+    return { text: faqAnswer(/minimum order/), link: { href: "/contact", label: "Request a quote" } };
+  if (/swatch/.test(q)) return { text: faqAnswer(/swatches/), link: { href: "/products", label: "Browse product lines" } };
   if (/sample|prototype/.test(q)) {
     const fee = /fee|cost|price|charge/.test(q);
     return {
-      text: fee ? faqAnswer(/sample fee/) : `${faqAnswer(/sample before/)} ${faqAnswer(/samples take/)}`,
+      text: fee ? faqAnswer(/sample fee/) : faqAnswer(/sample before/),
       link: { href: "/faq#samples", label: "Sample FAQ" },
     };
   }
   if (/packag|box|dust ?bag|hang ?tag|poly ?bag|gift/.test(q))
-    return { text: faqAnswer(/branded packaging/), link: { href: "/#quote-estimator", label: "Price packaging in the estimator" } };
+    return { text: faqAnswer(/branded packaging/), link: { href: "/manufacturing#branding", label: "Branding & packaging options" } };
   if (/logo|brand|label|deboss|emboss|foil|private/.test(q))
-    return { text: faqAnswer(/private-label branding/), link: { href: "/#quote-estimator", label: "Open the quote estimator" } };
+    return { text: faqAnswer(/private-label branding/), link: { href: "/manufacturing#branding", label: "Branding & packaging options" } };
   if (/pay|deposit|invoice|\bterms\b|l\/c|bank|transfer/.test(q))
     return { text: faqAnswer(/payment terms/), link: { href: "/faq#pricing", label: "Pricing & payment FAQ" } };
   if (/price|cost|quote|pricing|cheap|discount/.test(q))
-    return { text: faqAnswer(/prices on the site/), link: { href: "/#quote-estimator", label: "Open the quote estimator" } };
+    return { text: faqAnswer(/no prices on the site/), link: { href: "/contact", label: "Request a quote" } };
   if (/freight|ship|deliver|transit|\bair\b|\bsea\b|lead time|how long/.test(q) && !/incoterm|\bfob\b|\bcif\b/.test(q))
     return {
-      text: `Air freight from Islamabad takes ${formatDays(TRANSIT_DAYS.uk)} days to the UK, ${formatDays(TRANSIT_DAYS.eu)} to the EU and ${formatDays(TRANSIT_DAYS.us)} to the US after production, duties pre-paid on DDP. Production times are listed on each article page; ocean freight is quoted per order.`,
+      text: `Air freight from Islamabad takes ${formatDays(TRANSIT_DAYS.uk)} days to the UK, ${formatDays(TRANSIT_DAYS.eu)} to the EU and ${formatDays(TRANSIT_DAYS.us)} to the US after production, duties pre-paid on DDP. Production times are listed on each category page; ocean freight is quoted per order.`,
       link: { href: "/faq#shipping", label: "Shipping FAQ" },
     };
   if (/incoterm|\bfob\b|\bcif\b|ddp|dut(y|ies)|customs/.test(q))
     return { text: faqAnswer(/Incoterms/), link: { href: "/faq#shipping", label: "Shipping FAQ" } };
   if (/nda|confidential/.test(q)) return { text: faqAnswer(/NDA/) };
   if (/visit|audit|tour|factory|facility|workshop|process|quality|qc|inspect/.test(q))
-    return { text: faqAnswer(/visit or audit/), link: { href: "/workshop", label: "Workshop & Process" } };
+    return { text: faqAnswer(/visit or audit/), link: { href: "/manufacturing", label: "How we manufacture" } };
   if (/certif|sedex|iso|reach|lwg|complian/.test(q))
     return { text: faqAnswer(/certifications/), link: { href: "/faq#quality", label: "Quality & compliance FAQ" } };
   if (/tech ?pack|design|sketch|custom|own/.test(q))
@@ -87,11 +90,11 @@ function replyTo(query: string): Reply {
   if (/capacity|volume|how much can/.test(q)) return { text: faqAnswer(/How much can you produce/) };
   if (/retail|shop|single|one (pair|piece)|just one|personal/.test(q))
     return {
-      text: "For single pieces, our retail shop sells finished shoes, harnesses and jackets; add them to your satchel and we email an invoice with a payment link.",
-      link: { href: "/shop", label: "Visit the shop" },
+      text: "We're a trade-only manufacturer, so we don't sell single pieces to the public. Brands and retailers order in trade quantities, and samples can be ordered before a bulk run.",
+      link: { href: "/contact", label: "Request a quote" },
     };
   if (/order|rfq|buy|start/.test(q))
-    return { text: faqAnswer(/place an order/), link: { href: "/#rfq-portal", label: "Open the RFQ portal" } };
+    return { text: faqAnswer(/place an order/), link: { href: "/contact", label: "Get a quote" } };
   return {
     text: "That one needs a person. Send it to the export desk on WhatsApp for a personal reply, or browse the FAQ.",
     link: { href: "/faq", label: "Read the FAQ" },
@@ -172,7 +175,7 @@ export function Concierge() {
                   </span>
                 </div>
                 <p className="text-[10px] text-secondary-container font-semibold mt-0.5">
-                  B2B Specifications, Pricing &amp; Sample Inquiries
+                  Custom Orders, Samples &amp; Quotes
                 </p>
               </div>
             </div>
@@ -207,8 +210,8 @@ export function Concierge() {
               </div>
               <div className="bg-surface-container-lowest saddle-stitch text-on-surface p-4 rounded-2xl rounded-tl-sm shadow-sm leading-relaxed">
                 <p className="mb-2">
-                  Welcome to {BRAND} Atelier &amp; Manufacture. I answer common questions straight away: MOQs,
-                  samples, pricing, packaging, shipping, factory visits, or any product line (try &ldquo;boots&rdquo; or
+                  Welcome to {BRAND} Atelier &amp; Manufacture. I answer common questions straight away: custom
+                  orders, samples, pricing, packaging, shipping, factory visits, or any product line (try &ldquo;boots&rdquo; or
                   &ldquo;CH-204&rdquo;).
                 </p>
                 <p className="text-on-surface-variant font-light">
@@ -288,7 +291,7 @@ export function Concierge() {
               aria-label="Message the export desk"
               autoComplete="off"
               className="flex-1 min-w-0 bg-surface-container-lowest border border-outline-variant rounded-full px-4 py-2 text-xs text-on-surface focus:outline-none focus:border-primary"
-              placeholder="Ask about tooling, lead times, or MOQs..."
+              placeholder="Ask about custom orders, samples or lead times..."
               type="text"
               value={draft}
               onChange={(e) => setDraft(e.target.value)}

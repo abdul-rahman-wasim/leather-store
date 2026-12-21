@@ -1,19 +1,28 @@
 import { useSyncExternalStore } from "react";
-import { SEED_CART, type CartItem, type CartItemInput, type Currency } from "./catalog";
 
-export type Region = "us" | "uk" | "scot";
+/** A choice recorded on a quote line, e.g. { label: "Colour", value: "Espresso Brown" }. */
+export type QuoteDetail = { label: string; value: string };
 
-type StoreState = {
-  cart: CartItem[];
-  region: Region;
-  wishlist: string[];
-  /** Contract article codes attached to the trade RFQ */
-  rfq: string[];
-  rfqNotes: string;
+/** One line of the trade quote list: a catalogue product, or a whole contract line (by article code). */
+export type QuoteItem = {
+  key: string;
+  kind: "product" | "line";
+  /** Product id, or contract article code for a line. */
+  ref: string;
+  qty: number;
+  details: QuoteDetail[];
 };
 
-const STORAGE_KEY = "velluto-hide-store-v1";
-const INITIAL: StoreState = { cart: SEED_CART, region: "us", wishlist: [], rfq: ["CH-204"], rfqNotes: "" };
+export type QuoteItemInput = Omit<QuoteItem, "key">;
+
+type StoreState = {
+  quote: QuoteItem[];
+  /** Free-text notes sent with the quote request (the configurators prefill them). */
+  quoteNotes: string;
+};
+
+const STORAGE_KEY = "chamra-quote-v1";
+const INITIAL: StoreState = { quote: [], quoteNotes: "" };
 
 let state = INITIAL;
 let loaded = false;
@@ -51,64 +60,40 @@ function getServerSnapshot() {
   return INITIAL;
 }
 
-function itemSignature(item: CartItemInput) {
-  return item.productId + JSON.stringify(item.details);
-}
+const signature = (i: QuoteItemInput) => `${i.kind}:${i.ref}:${JSON.stringify(i.details)}`;
 
 export const actions = {
-  addItem(item: CartItemInput, qty = 1) {
+  /** Adds a line, or raises the quantity of an identical one (same item and details). */
+  addQuote(item: QuoteItemInput) {
     setState((s) => {
-      const sig = itemSignature(item);
-      const existing = s.cart.find((c) => itemSignature(c) === sig);
-      if (existing) {
-        return { ...s, cart: s.cart.map((c) => (c === existing ? { ...c, qty: c.qty + qty } : c)) };
-      }
-      const key = `${item.productId}-${Date.now().toString(36)}`;
-      return { ...s, cart: [...s.cart, { ...item, key, qty }] };
+      const sig = signature(item);
+      const existing = s.quote.find((q) => signature(q) === sig);
+      if (existing) return { ...s, quote: s.quote.map((q) => (q === existing ? { ...q, qty: q.qty + item.qty } : q)) };
+      const key = `${item.ref}-${Date.now().toString(36)}`;
+      return { ...s, quote: [...s.quote, { ...item, key }] };
     });
   },
-  updateQty(key: string, delta: number) {
-    setState((s) => ({
-      ...s,
-      cart: s.cart.map((c) => (c.key === key ? { ...c, qty: Math.max(1, c.qty + delta) } : c)),
-    }));
+  setQuoteQty(key: string, qty: number) {
+    setState((s) => ({ ...s, quote: s.quote.map((q) => (q.key === key ? { ...q, qty: Math.max(1, Math.round(qty) || 1) } : q)) }));
   },
-  removeItem(key: string) {
-    setState((s) => ({ ...s, cart: s.cart.filter((c) => c.key !== key) }));
+  removeQuote(key: string) {
+    setState((s) => ({ ...s, quote: s.quote.filter((q) => q.key !== key) }));
   },
-  setRegion(region: Region) {
-    setState((s) => ({ ...s, region }));
+  /** Removes every line for a product or contract line (the card "Added" toggle). */
+  removeRef(ref: string) {
+    setState((s) => ({ ...s, quote: s.quote.filter((q) => q.ref !== ref) }));
   },
-  setCurrency(currency: Currency) {
-    setState((s) => {
-      if (currency === "USD") return { ...s, region: "us" };
-      return s.region === "us" ? { ...s, region: "uk" } : s;
-    });
+  setQuoteNotes(quoteNotes: string) {
+    setState((s) => ({ ...s, quoteNotes }));
   },
-  addRfq(code: string) {
-    setState((s) => (s.rfq.includes(code) ? s : { ...s, rfq: [...s.rfq, code] }));
-  },
-  removeRfq(code: string) {
-    setState((s) => ({ ...s, rfq: s.rfq.filter((c) => c !== code) }));
-  },
-  setRfqNotes(rfqNotes: string) {
-    setState((s) => ({ ...s, rfqNotes }));
-  },
-  clearRfq() {
-    setState((s) => ({ ...s, rfq: [], rfqNotes: "" }));
-  },
-  toggleWishlist(id: string) {
-    setState((s) => ({
-      ...s,
-      wishlist: s.wishlist.includes(id) ? s.wishlist.filter((w) => w !== id) : [...s.wishlist, id],
-    }));
+  clearQuote() {
+    setState(() => INITIAL);
   },
 };
 
 export function useStore() {
-  const s = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
-  const currency: Currency = s.region === "us" ? "USD" : "GBP";
-  const itemCount = s.cart.reduce((n, c) => n + c.qty, 0);
-  const subtotal = s.cart.reduce((n, c) => n + c.qty * (currency === "USD" ? c.priceUsd : c.priceGbp), 0);
-  return { ...s, currency, itemCount, subtotal };
+  return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 }
+
+/** True when any quote line is for this product id or article code. */
+export const inQuote = (quote: QuoteItem[], ref: string) => quote.some((q) => q.ref === ref);

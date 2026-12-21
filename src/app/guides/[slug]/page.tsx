@@ -136,9 +136,6 @@ export default async function GuidePage(props: PageProps<"/guides/[slug]">) {
                   <span className="block font-body-md text-body-md text-primary group-hover:text-accent-saddle transition-colors">
                     {a.name}
                   </span>
-                  <span className="block font-body-sm text-body-sm text-on-surface-variant">
-                    MOQ {a.moq} {a.unit}
-                  </span>
                 </span>
               </Link>
             ))}

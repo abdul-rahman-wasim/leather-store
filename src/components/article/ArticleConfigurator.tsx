@@ -5,14 +5,13 @@ import { useState } from "react";
 import {
   CUSTOMIZATIONS,
   CUSTOMIZATION_GROUPS,
-  customizationCost,
   type CustomizationId,
   type Finish,
 } from "@/lib/catalog";
-import { actions, useStore } from "@/lib/store";
+import { actions } from "@/lib/store";
 import { toast } from "../Toast";
 
-/** On article pages the branding group reads as tooling. */
+/** On category pages the branding group reads as tooling. */
 const GROUPS = CUSTOMIZATION_GROUPS.map((g) =>
   g.id === "branding" ? { ...g, label: "Private-Label & Bespoke Tooling" } : g,
 );
@@ -61,58 +60,59 @@ function FinishPicker({
   );
 }
 
-/** Finish and private-label choices, recorded on the RFQ as a spec line for this article. */
+/** Finish, private-label and quantity choices for a whole contract line, added to the quote list. */
 export function ArticleConfigurator({
   code,
   name,
+  startQty,
+  unit,
   sample,
-  sampleLead,
   leathers = [],
   hardware = [],
   privateLabel,
 }: {
   code: string;
   name: string;
+  startQty: number;
+  unit: string;
   sample: string;
-  sampleLead: string;
   leathers?: Finish[];
   hardware?: Finish[];
   privateLabel: CustomizationId[];
 }) {
-  const { rfqNotes } = useStore();
   const [leather, setLeather] = useState(leathers[0]?.name ?? "");
   const [metal, setMetal] = useState(hardware[0]?.name ?? "");
   const [chosen, setChosen] = useState<CustomizationId[]>([]);
+  const [qty, setQty] = useState(startQty);
   const [feedback, setFeedback] = useState("");
   // Branding options are per article; packaging applies to every line.
   const options = CUSTOMIZATIONS.filter((c) => privateLabel.includes(c.id) || c.group === "packaging");
+  const finishes = [
+    ...(leather ? [{ label: "Leather", value: leather }] : []),
+    ...(metal ? [{ label: "Hardware", value: metal }] : []),
+  ];
 
-  /** Replace this article's spec line in the RFQ notes (one line per article). */
-  const writeNote = (line: string, prefix: string) => {
-    const kept = rfqNotes.split("\n").filter((l) => l && !l.startsWith(prefix));
-    actions.setRfqNotes([...kept, line].join("\n"));
-  };
-
-  const addToRfq = () => {
-    const picks = [
-      leather && `${leather} leather`,
-      metal && `${metal} hardware`,
-      ...CUSTOMIZATIONS.filter((c) => chosen.includes(c.id)).map((c) => c.label),
-    ].filter(Boolean);
-    actions.addRfq(code);
-    if (picks.length) writeNote(`${code} spec: ${picks.join(", ")}.`, `${code} spec:`);
-    setFeedback(`Art # ${code}${picks.length ? ` (${picks.slice(0, 2).join(" / ")})` : ""} added to your B2B RFQ.`);
-    toast(`Added to RFQ: ${code} ${name}`);
+  const addToQuote = () => {
+    const picked = CUSTOMIZATIONS.filter((c) => chosen.includes(c.id)).map((c) => c.label);
+    actions.addQuote({
+      kind: "line",
+      ref: code,
+      qty,
+      details: [...finishes, ...(picked.length ? [{ label: "Options", value: picked.join("; ") }] : [])],
+    });
+    setFeedback(`Art # ${code} × ${qty} ${unit} added to your quote list.`);
+    toast(`Added to quote: ${code} ${name}`);
   };
 
   const requestSample = () => {
-    actions.addRfq(code);
-    writeNote(
-      `${code} sample: please send a pre-production sample${leather ? ` in ${leather}` : ""} and ${sample} swatches.`,
-      `${code} sample:`,
-    );
-    setFeedback(`Pre-production sample request for Art # ${code} added to your RFQ. Sample lead time: ${sampleLead}.`);
-    toast(`Sample request for ${code} added to your RFQ`);
+    actions.addQuote({
+      kind: "line",
+      ref: code,
+      qty: 1,
+      details: [...finishes, { label: "Request", value: `Pre-production sample + ${sample} swatches` }],
+    });
+    setFeedback(`Sample request for Art # ${code} added to your quote list. We confirm timing and cost with your quote.`);
+    toast(`Sample request for ${code} added to your quote list`);
   };
 
   return (
@@ -134,7 +134,7 @@ export function ArticleConfigurator({
             {group.map((c) => (
               <label
                 key={c.id}
-                className="flex items-center justify-between gap-space-md border border-outline-variant bg-surface-container-low px-space-md py-3 cursor-pointer hover:border-primary-container transition-colors"
+                className="flex items-center gap-space-md border border-outline-variant bg-surface-container-low px-space-md py-3 cursor-pointer hover:border-primary-container transition-colors"
               >
                 <span className="flex items-center gap-3">
                   <input
@@ -147,15 +147,6 @@ export function ArticleConfigurator({
                   />
                   <span className="font-body-md text-body-md text-primary">{c.label}</span>
                 </span>
-                <span className="shrink-0 text-right font-label-sm text-label-sm uppercase text-on-surface-variant">
-                  {customizationCost(c)
-                    .split(" · ")
-                    .map((part) => (
-                      <span key={part} className="block whitespace-nowrap">
-                        {part}
-                      </span>
-                    ))}
-                </span>
               </label>
             ))}
           </div>
@@ -164,26 +155,40 @@ export function ArticleConfigurator({
       })}
 
       <div className="flex flex-col gap-space-sm pt-space-sm">
-        <button
-          type="button"
-          onClick={addToRfq}
-          className="bg-primary-container text-surface px-7 py-3.5 font-label-md text-label-md uppercase hover:bg-tertiary-container transition-colors duration-200 text-center"
-        >
-          Add to B2B RFQ
-        </button>
+        <label className="font-label-md text-label-md uppercase text-primary" htmlFor={`qty-${code}`}>
+          Quantity ({unit})
+        </label>
+        <div className="flex flex-col sm:flex-row items-stretch gap-space-sm">
+          <input
+            id={`qty-${code}`}
+            type="number"
+            inputMode="numeric"
+            min={1}
+            value={qty}
+            onChange={(e) => setQty(Math.max(1, Number(e.target.value) || 1))}
+            className="sm:w-28 border border-outline-variant bg-surface-container-lowest px-3 py-3 font-body-md text-body-md text-on-surface focus:outline-none focus:border-primary"
+          />
+          <button
+            type="button"
+            onClick={addToQuote}
+            className="flex-1 whitespace-nowrap bg-primary text-on-primary px-7 py-3.5 font-label-md text-label-md uppercase hover:bg-primary-container transition-colors duration-200 text-center"
+          >
+            Add to Quote List
+          </button>
+        </div>
         <button
           type="button"
           onClick={requestSample}
-          className="border border-primary-container text-primary-container px-7 py-3.5 font-label-md text-label-md uppercase hover:bg-primary-container hover:text-surface transition-colors duration-200 text-center"
+          className="border border-primary text-primary px-7 py-3.5 font-label-md text-label-md uppercase hover:bg-primary hover:text-on-primary transition-colors duration-200 text-center"
         >
-          Request Pre-Production Sample
+          Request a Sample
         </button>
       </div>
       {feedback && (
         <p role="status" className="font-body-sm text-body-sm text-secondary border-l-2 border-secondary pl-3 py-1">
           {feedback}{" "}
-          <Link href="/#rfq-portal" className="underline font-semibold whitespace-nowrap">
-            Open RFQ portal
+          <Link href="/contact" className="underline font-semibold whitespace-nowrap">
+            View quote list
           </Link>
         </p>
       )}

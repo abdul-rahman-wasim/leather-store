@@ -88,7 +88,7 @@ export const GUIDES: Guide[] = [
     readMinutes: 6,
     image: STOCK.patternTracing.src,
     imageAlt: STOCK.patternTracing.alt,
-    related: ["CH-308", "CH-412", "CH-515"],
+    related: ["CH-308", "CH-515", "CH-101"],
     sections: [
       {
         heading: "What a tech pack does",
@@ -125,7 +125,7 @@ export const GUIDES: Guide[] = [
       {
         heading: "Sending it to us",
         paragraphs: [
-          "Add the articles closest to your design to your RFQ, describe the changes in the notes, and email the tech pack to the export desk after you submit. We review it and reply with costing, sample options and lead times.",
+          "Add the styles closest to your design to your quote list, describe the changes in the message, and email the tech pack to the export desk after you submit. We review it and reply with costing, sample options and lead times.",
         ],
       },
     ],
@@ -140,7 +140,7 @@ export const GUIDES: Guide[] = [
     readMinutes: 5,
     image: STOCK.leatherRolls.src,
     imageAlt: STOCK.leatherRolls.alt,
-    related: ["CH-204", "CH-412", "CH-308"],
+    related: ["CH-204", "CH-308", "CH-101"],
     sections: [
       {
         heading: "Two ways to turn hide into leather",

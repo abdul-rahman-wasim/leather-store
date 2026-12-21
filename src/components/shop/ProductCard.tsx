@@ -2,119 +2,147 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { TONES, type Product } from "@/lib/catalog";
-import { actions, useStore } from "@/lib/store";
-import { Icon } from "../Icon";
+import { TONES, artNo, productHref, productLine, type Product } from "@/lib/catalog";
 import { SIZES, responsive } from "@/lib/images";
+import { actions, inQuote, useStore } from "@/lib/store";
+import { Icon } from "../Icon";
+import { toast } from "../Toast";
 
-function MaybeLink({ href, className, children }: { href?: string; className?: string; children: React.ReactNode }) {
-  return href ? (
-    <Link href={href} className={className}>
-      {children}
-    </Link>
-  ) : (
-    <div className={className}>{children}</div>
-  );
-}
+/** How long each photo stays while the card is hovered before the next one glides in. */
+const STEP_MS = 2200;
 
-/** `priority` = first row, above the fold: load eagerly. */
+/** Catalogue card: photo (hover slides through the product's photos), Art #, name, material, tones and an Add to Quote toggle. `priority` = first row. */
 export function ProductCard({ product, priority = false }: { product: Product; priority?: boolean }) {
-  const { wishlist } = useStore();
-  const [added, setAdded] = useState(false);
-  const wished = wishlist.includes(product.id);
+  const { quote } = useStore();
+  const added = inQuote(quote, product.id);
+  const href = productHref(product);
+  const line = productLine(product);
+  const media = product.media;
+  // Real product shots are square: show them whole (no cropped toes) and blend their backdrop into the card.
+  const fit = media ? "object-contain mix-blend-multiply p-2" : "object-cover";
+
+  // Hover (desktop) slides through the gallery one photo at a time with a slow glide, looping: the strip ends with a
+  // copy of the first photo, and on reaching it the strip jumps back to the start without animating. Leaving rewinds.
+  const photos = media && media.gallery.length > 1 ? media.gallery : [];
+  const strip = photos.length ? [...photos, photos[0]] : [];
+  const [over, setOver] = useState(false);
+  const [index, setIndex] = useState(0);
+  const [animate, setAnimate] = useState(true);
 
   useEffect(() => {
-    if (!added) return;
-    const t = setTimeout(() => setAdded(false), 1600);
-    return () => clearTimeout(t);
-  }, [added]);
+    if (!over || !strip.length || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const first = setTimeout(() => setIndex((i) => i + 1), 250);
+    const timer = setInterval(() => setIndex((i) => i + 1), STEP_MS);
+    return () => {
+      clearTimeout(first);
+      clearInterval(timer);
+    };
+  }, [over, strip.length]);
 
-  function addToBag() {
-    actions.addItem({
-      productId: product.id,
-      name: product.name,
-      collection: product.collection,
-      image: product.image,
-      imageAlt: product.imageAlt,
-      priceUsd: product.priceUsd,
-      priceGbp: product.priceGbp,
-      material: product.material,
-      details: [
-        { label: "Color", value: TONES[product.swatches[0]].name },
-        { label: product.commission ? "Fit" : "Finish", value: product.commission ? "Bespoke Measurement" : product.tag },
-      ],
-    });
-    setAdded(true);
+  // After the unanimated jump back to the first photo, turn the glide back on once that frame has painted.
+  useEffect(() => {
+    if (animate) return;
+    let id = requestAnimationFrame(() => (id = requestAnimationFrame(() => setAnimate(true))));
+    return () => cancelAnimationFrame(id);
+  }, [animate]);
+
+  const loopBack = (e: React.TransitionEvent) => {
+    if (e.target !== e.currentTarget || index < strip.length - 1) return;
+    setAnimate(false);
+    setIndex(0);
+  };
+  const leave = () => {
+    setOver(false);
+    setIndex(0);
+  };
+
+  function toggle() {
+    if (added) {
+      actions.removeRef(product.id);
+      toast(`Removed from quote: ${product.name}`);
+    } else {
+      actions.addQuote({ kind: "product", ref: product.id, qty: line.startQty, details: [] });
+      toast(`Added to quote: ${product.name}`);
+    }
   }
 
   return (
-    <article className="group flex flex-col bg-surface-container-lowest rounded-xl p-3 border border-outline-variant/30 hover:border-outline transition-all duration-300 hover:shadow-lg">
-      <div className="relative w-full aspect-4/5 bg-surface-container rounded-lg overflow-hidden">
-        <MaybeLink href={product.href} className="block w-full h-full">
+    <article className="group flex flex-col bg-surface-container-low border border-outline-variant hover:border-primary transition-colors">
+      <Link
+        href={href}
+        className="relative block w-full aspect-square bg-surface-container-lowest overflow-hidden border-b border-outline-variant"
+        onMouseEnter={() => setOver(true)}
+        onMouseLeave={leave}
+      >
+        {strip.length ? (
+          <div
+            className={`flex h-full ${animate ? "transition-transform duration-900 ease-glide motion-reduce:transition-none" : ""}`}
+            style={{ transform: `translateX(-${index * 100}%)` }}
+            onTransitionEnd={loopBack}
+          >
+            {strip.map((photo, i) => (
+              <img
+                key={i}
+                loading={priority && i === 0 ? "eager" : "lazy"}
+                decoding="async"
+                className={`w-full h-full shrink-0 ${fit}`}
+                alt={i === 0 ? product.imageAlt : ""}
+                aria-hidden={i === 0 ? undefined : true}
+                {...responsive(photo.image, SIZES.shop)}
+              />
+            ))}
+          </div>
+        ) : (
+          // Cards without real photos (no gallery) keep a gentle zoom.
           <img
             loading={priority ? "eager" : "lazy"}
             decoding="async"
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
+            className={`w-full h-full ${fit} group-hover:scale-[1.03] transition-transform duration-700 ease-out`}
             alt={product.imageAlt}
             {...responsive(product.image, SIZES.shop)}
           />
-        </MaybeLink>
-        <button
-          aria-label={wished ? `Remove ${product.name} from wishlist` : `Add ${product.name} to wishlist`}
-          aria-pressed={wished}
-          className={`absolute top-3 right-3 w-8 h-8 rounded-full bg-surface/85 backdrop-blur-md flex items-center justify-center hover:text-primary transition-all duration-200 shadow-sm ${wished ? "text-secondary" : "text-on-surface"}`}
-          type="button"
-          onClick={() => actions.toggleWishlist(product.id)}
-        >
-          <Icon name="favorite" filled={wished} className="text-[18px]" />
-        </button>
-        <div className="absolute bottom-3 left-3 bg-surface/90 backdrop-blur-md px-2.5 py-1 rounded font-label-sm text-[10px] uppercase tracking-wider text-primary font-medium pointer-events-none">
-          {product.stock}
-        </div>
-      </div>
-      <div className="flex flex-col flex-1 pt-3 justify-between">
-        <div>
-          <div className="flex items-start justify-between gap-3 text-secondary font-label-sm text-label-sm mb-1">
-            <span>{product.collection}</span>
-            <span className="text-tertiary text-right">{product.tag}</span>
-          </div>
-          <h3 className="font-headline-sm text-headline-sm text-on-surface group-hover:text-primary transition-colors">
-            {product.href ? <Link href={product.href}>{product.name}</Link> : product.name}
+        )}
+      </Link>
+      <div className="flex flex-col flex-1 p-space-md gap-space-sm">
+        <div className="flex-1">
+          <p className="font-label-sm text-label-sm uppercase text-secondary mb-1">Art # {artNo(product)}</p>
+          <h3 className="font-headline-sm text-headline-sm text-primary">
+            <Link href={href} className="hover:text-secondary transition-colors">
+              {product.name}
+            </Link>
           </h3>
-          <p className="font-body-sm text-body-sm text-on-surface-variant line-clamp-2 mt-1">{product.description}</p>
+          <p className="font-body-sm text-body-sm text-on-surface-variant mt-1">
+            {product.material === product.tag ? product.material : `${product.material} · ${product.tag}`}
+          </p>
         </div>
-        <div className="pt-4">
-          <div className="flex items-baseline justify-between mb-3">
-            <div className="flex items-baseline gap-1.5 whitespace-nowrap">
-              <span className="font-headline-sm text-headline-sm text-primary">${product.priceUsd}</span>
-              <span className="font-label-sm text-label-sm text-secondary">/ £{product.priceGbp}</span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              {product.swatches.map((hex) => (
-                <span
-                  key={hex}
-                  title={TONES[hex].short}
-                  className="w-3.5 h-3.5 rounded-full"
-                  style={{ backgroundColor: hex }}
-                />
-              ))}
-            </div>
-          </div>
-          <button
-            className={`w-full py-2.5 rounded-lg font-label-md text-label-md uppercase tracking-wider transition-all duration-200 flex items-center justify-center gap-1.5 ${
-              added
-                ? "bg-secondary text-on-secondary"
-                : product.commission
-                  ? "bg-primary hover:bg-primary-container text-on-primary"
-                  : "bg-surface-container hover:bg-primary hover:text-on-primary text-on-surface border border-outline-variant/30"
-            }`}
-            type="button"
-            onClick={addToBag}
-          >
-            <Icon name={added ? "check" : product.commission ? "tune" : "shopping_bag"} className="text-[16px]" />
-            {added ? "Added to Satchel" : product.commission ? "Commission Piece" : "Add to Satchel"}
-          </button>
+        <div className="flex items-center justify-between gap-2">
+          <span className="font-label-sm text-label-sm uppercase text-on-surface-variant whitespace-nowrap">
+            Made to order
+          </span>
+          <span className="flex items-center gap-1.5">
+            {product.swatches.map((hex) => (
+              <span
+                key={hex}
+                title={TONES[hex].name}
+                className="w-3.5 h-3.5 rounded-full border border-outline-variant"
+                style={{ backgroundColor: hex }}
+              />
+            ))}
+          </span>
         </div>
+        <button
+          type="button"
+          aria-pressed={added}
+          onClick={toggle}
+          className={`w-full py-2.5 border font-label-md text-label-md uppercase whitespace-nowrap flex items-center justify-center gap-1.5 transition-colors ${
+            added
+              ? "bg-primary border-primary text-on-primary hover:bg-primary-container"
+              : "border-primary text-primary hover:bg-primary hover:text-on-primary"
+          }`}
+        >
+          <Icon name={added ? "check" : "add"} className="text-[16px]" />
+          {added ? "Added to Quote" : "Add to Quote"}
+        </button>
       </div>
     </article>
   );

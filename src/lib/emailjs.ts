@@ -11,7 +11,7 @@ export const RECAPTCHA_SITE_KEY = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY;
 const TEMPLATE_ID = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID;
 
 export type EmailRequest = {
-  /** Which form sent it, e.g. "RFQ" — lets the desk filter the inbox. */
+  /** Which form sent it, e.g. "Quote" — lets the desk filter the inbox. */
   form: string;
   subject: string;
   name: string;
