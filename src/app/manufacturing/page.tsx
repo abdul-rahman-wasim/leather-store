@@ -103,9 +103,9 @@ const BENCHES = [
     photo: photo("CH-101"),
   },
   {
-    eyebrow: "Bench 02 · Saddlery & Tack",
-    title: "Saddle-Stitching Pony & Canine Tack Bench",
-    text: "Heavy bridle leather Y-harnesses clamped in hardwood stitching ponies, joined with two-needle saddle stitching and sand-cast brass D-rings.",
+    eyebrow: "Bench 02 · Dog Harnesses & Collars",
+    title: "Harness & Collar Bench",
+    text: "Harnesses and collars hand-cut, padded and stitched in genuine leather, then fitted with studs, badges, buckles and D-rings.",
     photo: photo("CH-204"),
   },
   {

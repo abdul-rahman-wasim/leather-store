@@ -21,7 +21,7 @@ export function ProductCard({ product, priority = false }: { product: Product; p
   const [hovered, setHovered] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const playClip = () => {
-    if (!media || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!media?.video || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     setHovered(true);
     videoRef.current?.play().catch(() => {});
   };
@@ -52,7 +52,7 @@ export function ProductCard({ product, priority = false }: { product: Product; p
           alt={product.imageAlt}
           {...responsive(product.image, SIZES.shop)}
         />
-        {media && hovered && (
+        {media?.video && hovered && (
           <video
             ref={videoRef}
             className={`absolute inset-0 w-full h-full ${fit}`}

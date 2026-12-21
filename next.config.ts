@@ -16,7 +16,11 @@ const MOVED: [from: string, to: string][] = [
   ["/articles/ch-515", "/catalog/bags"],
   ["/articles/ch-620", "/catalog/brass-hardware"],
   ["/cart", "/contact"],
-  ["/products/highlands-ergonomic-harness", "/products/highlands-harness"],
+  ["/products/highlands-ergonomic-harness", "/catalog/dog-harnesses"],
+  // AI-pictured dog products, replaced by the real range.
+  ["/products/highlands-harness", "/catalog/dog-harnesses"],
+  ["/products/edinburgh-field-set", "/catalog/dog-harnesses"],
+  ["/products/city-minimalist", "/catalog/dog-harnesses"],
 ];
 
 /** Extra dev-server origins, e.g. a phone on the LAN: ALLOWED_DEV_ORIGINS=192.168.1.13 in .env.local. */

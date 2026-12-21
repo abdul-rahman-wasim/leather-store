@@ -22,10 +22,16 @@ Real stock stand-ins are in use (`STOCK` in `src/lib/catalog.ts`, free Pexels/Un
 - [ ] One workshop photo per contract line, CH-101 to CH-620 (`workshop` in `CONTRACT_ARTICLES`)
 - [ ] Finished-product photo per contract line (`image` in `CONTRACT_ARTICLES`)
 - [ ] Bench photos for `/workshop` (footwear, saddlery, outerwear cutting, finishing)
-- [ ] Detail shots for article pages (stitching, hardware, edges); CH-204 has a 3-photo gallery today
+- [ ] Detail shots for category pages (stitching, hardware, edges); CH-204 now uses real dog photos
 - [x] Footwear product photos and clips: 14 shoes from our own media (`public/media/shoes`, built from
       `D:\Etsy\Shoe Videos`: WebP stills at 480/800/1080px, 720px H.264 clips, no audio)
-- [ ] Retail product photos for canine and outerwear (still AI images)
+- [x] Dog harnesses, collars and sets: 15 products from our own photos (`public/media/dogs`, built from
+      `D:\Etsy\pics`: studio cutouts + workbench shots; AI dog/horse images and the Meta AI clips left out)
+- [ ] Confirm names, DRAFT specs and the DRAFT size chart for the 15 dog products (`PRODUCTS` / CH-204 in `catalog.ts`)
+- [ ] Jackets: replace the AI Aviator and Moto jackets with jackets we make (3–4 shots each, square, plain background)
+- [ ] Belts & Straps, Bags, Brass Hardware: 2–4 real styles each (3–4 shots per style) to fill the empty grids
+- [ ] Saddles / Equestrian line: our own photos (not the watermark-removed `Saddle-1` images or supplier shots)
+- [ ] About page provenance photos: hides or leather rolls, saddle-stitch close-up, brass hardware (AI today)
 - [ ] Confirm names, PLACEHOLDER prices and DRAFT specs for the 11 new shoes (`PRODUCTS` in `catalog.ts`)
 - [ ] Team / artisan portraits (optional, strong trust signal)
 
@@ -102,10 +108,10 @@ Buyers currently email tech packs separately. EmailJS's free plan doesn't send a
 
 ## 10. Fixes (found 2026-12-21, not started)
 
-- [ ] New visitors start with a demo harness in the satchel and CH-204 in the RFQ ("RFQ (1)"): start both empty
-- [ ] Shop card "Add to Satchel" on shoes adds no size: send to the product page or ask for a size
-- [ ] Rename the localStorage key `velluto-hide-store-v1` (old brand) before launch; renaming clears saved carts
-- [ ] Product pages for canine and outerwear products (reuse `/products/[id]`)
+- [x] New visitors start with a demo harness in the satchel and CH-204 in the RFQ: the quote list now starts empty
+- [x] Shop card "Add to Satchel" on shoes adds no size: satchel replaced by the quote list
+- [x] Rename the localStorage key `velluto-hide-store-v1` (old brand): now `chamra-quote-v1`
+- [x] Product pages for canine and outerwear products (every product uses `/products/[id]`)
 - [ ] Branded error page (`error.tsx` / `global-error.tsx`)
 - [ ] Security headers (frame-ancestors / CSP, referrer policy, etc.)
-- [ ] Analytics to measure RFQ and satchel conversions
+- [ ] Analytics to measure quote requests and WhatsApp clicks

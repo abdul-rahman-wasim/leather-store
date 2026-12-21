@@ -42,7 +42,7 @@ export default async function ProductPage(props: PageProps<"/products/[id]">) {
   const items: GalleryItem[] = media
     ? [
         ...media.gallery,
-        { image: media.gallery[0].image, imageAlt: `${p.imageAlt}, video`, label: "Video", video: media.video },
+        ...(media.video ? [{ image: media.gallery[0].image, imageAlt: `${p.imageAlt}, video`, label: "Video", video: media.video }] : []),
         ...(media.onFootVideo
           ? [{ ...media.gallery.at(-1)!, label: "Worn", video: media.onFootVideo }]
           : []),
