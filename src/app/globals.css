@@ -56,6 +56,9 @@
   --color-gold: #c5a059;
   --color-accent-saddle: #9a532c;
 
+  /* Slow start, slow end: card photo slides glide rather than snap. */
+  --ease-glide: cubic-bezier(0.65, 0, 0.35, 1);
+
   --animate-fade-in: fade-in 400ms ease-out;
 
   @keyframes fade-in {
