@@ -228,63 +228,61 @@ export const CONTRACT_ARTICLES: ContractArticle[] = [
     code: "CH-204",
     slug: "dog-harnesses",
     line: "Dog Harnesses & Leads",
-    name: "Canine Ergonomic Y-Harness",
+    name: "Leather Dog Harnesses, Collars & Leads",
     division: "K-9 & Tack",
     description:
-      "Heavyweight Sedgwick-tanned English bridle leather, padded lambskin sternum guard, and solid sand-cast English brass hardware rated to 450 kg pull.",
+      "Handmade genuine leather harnesses, collars and lead sets: padded chest plates, adjustable straps, studs, spikes and badges, made to your design.",
     moq: 50,
     unit: "Units",
     unitPrice: 38,
-    image: `${IMG}AB6AXuCjp1yyAQjqG3l7TZRzmYwTLZVEg-5SWzq3MAZY2LtilfhkF6_v6NdhreY6OQhUQJmmq2pVn10Rt1foSnqRi5VTTwVUNhUK_YBFj8Oljg__ifOY4o67Z3uZtYO-O3vcuiHlaezYek120YlrgiWduZr8-iaIqNElrWqnQ4NZL0rMrUKadZsTOPXpuV6B38Tv0m86VJcDAm1lwl4SK7zbfzyXJ2GQaLeJcc0r2U7DpN9yFE6DP6U9xxVj`,
-    imageAlt: "Sporting dog wearing a saddle cognac bridle leather harness with brass hardware",
+    image: "/media/dogs/pack-badge-harness-workbench-1080.webp",
+    imageAlt: "Black and yellow leather dog harness with dog-head badges, held up at the Islamabad workbench",
     specs: [
       ["Sample Lead Time", "7 Business Days"],
       ["Production Lead Time", "25–30 Days"],
-      ["Private Branding", "Brass Buckle Casting & Blind Stamp"],
+      ["Private Branding", "Custom Badges, Nameplates & Deboss"],
     ],
-    sample: "Bridle Leather & Hardware",
-    options: ["Leather Options", "English Bridle, Latigo, Waxed Harness"],
+    sample: "Leather & Hardware",
+    options: ["Colours", "Black, Brown, Tan, Red, Navy, Purple or your own"],
     workshop: {
-      image: `${IMG}AB6AXuDh45-vTSqDz4GTlksj2pXq8kb1C_wOWT3P7AOv-RIoqMacCSqTXD2NYCm7lN2m13j7nDVyxx5ku5SdKEv_CkqUPHigqgnCCRpfKUpWBA0IrfW2MvAaf3kijtycCnk68M3VGNYrud5NUKyO1HuLQUUV6ankqYB9TyostV3XxS_HakY4ArndvY4r7WnxkBM4J4yE5IMtSjRc9T_VF6pGef7qk8hIwbmHO35MQNcbd_o`,
-      imageAlt: "Bridle leather canine Y-harness clamped in a wooden stitching pony beside waxed linen thread, stitching awls and sand-cast brass D-rings",
+      image: "/media/dogs/shepherd-studded-harness-workbench-1080.webp",
+      imageAlt: "Black studded leather dog harness with a German Shepherd badge, held up at the Islamabad workbench",
     },
+    gallery: [
+      { image: "/media/dogs/shepherd-studded-harness-front-1080.webp", imageAlt: "Black studded leather harness with German Shepherd badge", label: "Studded" },
+      { image: "/media/dogs/lion-brass-harness-front-1080.webp", imageAlt: "Brown leather harness with brass studs and lion badge", label: "Brass" },
+      { image: "/media/dogs/classic-padded-harness-front-1080.webp", imageAlt: "Black padded leather harness with tan lining", label: "Padded" },
+      { image: "/media/dogs/sandstone-harness-lead-set-front-1080.webp", imageAlt: "Tan leather harness and matching lead", label: "Set" },
+      { image: "/media/dogs/crimson-spiked-collar-front-1080.webp", imageAlt: "Red spiked leather collar", label: "Collar" },
+      { image: "/media/dogs/pack-badge-harness-workbench-1080.webp", imageAlt: "Black and yellow badged harness at the workbench", label: "Workbench" },
+    ],
     detail: {
-      title: "Anatomical Bridle Leather Canine Y-Harness",
+      title: "Handmade Leather Dog Harnesses & Collars",
       intro:
-        "Engineered for unrestricted scapular articulation. Cut from 4.2mm full-grain vegetable-tanned bridle butt and hand-stitched with waxed Irish linen.",
+        "Padded Y-harnesses, studded and badged chest plates, spiked collars and matching lead sets, hand-cut and stitched in Islamabad from genuine leather.",
       badges: [
-        { icon: "verified", label: "REACH Compliant" },
-        { icon: "fitness_center", label: "450kg Tensile Rated" },
+        { icon: "handyman", label: "Handmade" },
+        { icon: "tune", label: "Adjustable Fit" },
       ],
-      gallery: [
-        {
-          label: "Saddle Stitch",
-          image: `${IMG}AB6AXuDagXI_GNv9YhKT8Ve2FoEnAjtsT2w8u8WvRvLEggKjae5zS08hmOdquozMzWTo1IUbJoiUZuFLkHY_f8HD4s5lC2LO0ZvTK3zNxEZrJjsLIOON43w-BByFwSzyOwgHhwphDLPbgjHxLDLwfKxju-vML3rKRb4BfIWQWBUSU7Kvwrw6TzRj9js62uwbjUSY4cP55FZGQpkxYpzYiYcfE2aJR1M6o1wUvV1jdtpsGOM`,
-          imageAlt: "Macro view of two-needle hand saddle stitching with waxed linen thread along a thick cognac bridle leather edge",
-        },
-        {
-          label: "Brass Foundry",
-          image: `${IMG}AB6AXuBjfQFSbKSBSQIV9j-FCF1pFm75ZWFmexfU-VgOosd15vsuOhZrLYrYX48SmQgIlWpVOyMW2dQuQqg5b2sIr684dMHjjTi-A6H4-wlf-INx9g8XuukXTtti9niwCqjfB6VlSD4KuepcUIL2NLr6M5Na0p3EW_mOrMRgS9sl8wncFIxKziQZ5RVpiKT3eY3CRUJQYyy3RsGIs4EH5hIKI5yuB1-dn_POn9V3UfwIXLk`,
-          imageAlt: "Sand-cast antique brass D-ring and roller buckle riveted to a dark espresso bridle leather strap",
-        },
-      ],
+      gallery: [],
       leathers: [
-        { name: "Cognac", swatch: "bg-secondary" },
-        { name: "Espresso", swatch: "bg-primary-container" },
-        { name: "Forest Bark", swatch: "bg-tertiary-container" },
+        { name: "Black", swatch: "bg-on-surface" },
+        { name: "Brown", swatch: "bg-primary-container" },
+        { name: "Tan", swatch: "bg-secondary" },
       ],
       hardware: [
-        { name: "Sand-Cast Antique Brass", swatch: "bg-secondary-container" },
-        { name: "Brushed Nickel", swatch: "bg-surface-dim" },
+        { name: "Nickel", swatch: "bg-surface-dim" },
+        { name: "Brass", swatch: "bg-secondary-container" },
       ],
       privateLabel: ["deboss", "brass"],
       techSpecs: [
-        ["Hide Grade", "4.2mm Full-Grain Bridle Butt"],
-        ["Tannage", "Oak-Bark & Mimosa Pit Tanned"],
-        ["Stitching", "7 SPI Two-Needle Waxed Linen"],
-        ["Hardware Tensile", "450kg Certified Pull Load"],
-        ["Edge Treatment", "3-Stage Beeswax & Tokonole Burnish"],
+        ["Leather", "Genuine leather, padded lining on harnesses"],
+        ["Construction", "Hand-cut and stitched in Islamabad"],
+        ["Fit", "Adjustable neck and chest straps, sizes S–XL"],
+        ["Hardware", "Nickel or brass buckles, D-rings, studs and spikes"],
+        ["Decoration", "Badges, nameplates and studs to your design"],
       ],
+      /** DRAFT measurements: confirm against the factory size chart. */
       sizing: {
         columns: ["Size", "Neck Circumference", "Chest Girth", "Strap Width", "D-Ring Gauge"],
         rows: [
@@ -294,28 +292,6 @@ export const CONTRACT_ARTICLES: ContractArticle[] = [
           ["XL", "54 – 68 cm", "80 – 102 cm", "28 mm", "5.5 mm"],
         ],
       },
-      provenance: [
-        {
-          icon: "eco",
-          title: "LWG Gold-Rated Hides",
-          text: "Every butt is traceable to a batch-certified tannery lot, with zero heavy-metal runoff.",
-        },
-        {
-          icon: "handyman",
-          title: "Two-Needle Saddle Stitch",
-          text: "Lock-stitched by hand at 7 stitches per inch; if one loop abrades, the remaining seam holds under load.",
-        },
-        {
-          icon: "hardware",
-          title: "Sand-Cast Brass Foundry",
-          text: "Solid non-welded D-rings and roller buckles individually tension-tested to 450kg prior to assembly.",
-        },
-        {
-          icon: "qr_code_2",
-          title: "Islamabad Batch Ledger",
-          text: "Each production run is serialized with craftsman initials, hide lot number, and tensile test certificate.",
-        },
-      ],
     },
   },
   {
@@ -426,13 +402,40 @@ export type MediaImage = { image: string; imageAlt: string; label: string };
 /** Our own product photography and video, rendered into public/media (see TODO.md for the build script notes). */
 export type ProductMedia = {
   gallery: MediaImage[];
-  /** Turntable or product clip, also played on the shop card on hover. */
-  video: string;
+  /** Turntable or product clip, also played on the shop card on hover (none for products without real footage). */
+  video?: string;
   /** On-foot clip shown on the product page when we have one. */
   onFootVideo?: string;
   /** Product shot on pure white: shown uncropped and blended into the card background. */
   cutout: boolean;
 };
+
+const DOG_MEDIA = "/media/dogs";
+const DOG_VIEWS = { front: "Front", angle: "Angle", detail: "Detail", side: "Side" } as const;
+
+/**
+ * `image`, `imageAlt` and `media` for a dog product whose stills live in public/media/dogs/<slug>-*: studio cutouts
+ * (`views`) and, when we have one, a phone photo taken at the workbench.
+ */
+function dogMedia(
+  slug: string,
+  alt: string,
+  views: (keyof typeof DOG_VIEWS)[],
+  workbench = false,
+): Pick<Product, "image" | "imageAlt" | "media"> {
+  const still = (view: string) => `${DOG_MEDIA}/${slug}-${view}-1080.webp`;
+  const gallery: MediaImage[] = views.map((v) => ({ image: still(v), imageAlt: `${alt}, ${DOG_VIEWS[v].toLowerCase()} view`, label: DOG_VIEWS[v] }));
+  if (workbench) gallery.push({ image: still("workbench"), imageAlt: `${alt}, at the Islamabad workbench`, label: "Workbench" });
+  return { image: gallery[0].image, imageAlt: alt, media: { gallery, cutout: views.length > 0 } };
+}
+
+/** DRAFT spec rows shared by the dog products; `extra` rows come first. */
+const dogSpecs = (extra: [string, string][]): [string, string][] => [
+  ...extra,
+  ["Leather", "Handmade from genuine leather"],
+  ["Fit", "Adjustable straps and buckles; sizes S–XL"],
+  ["Your Brand", "Badges, nameplates, colours and deboss to your design"],
+];
 
 const SHOE_MEDIA = "/media/shoes";
 const TURNTABLE = [
@@ -496,13 +499,18 @@ export const TONES: Record<string, { name: string; short: string }> = {
   "#5E583A": { name: "Highland Olive Tan", short: "Olive Tan" },
   "#4A1C22": { name: "Oxblood Burgundy", short: "Oxblood" },
   "#1F2A44": { name: "Navy Suede", short: "Navy" },
+  "#B5773F": { name: "Saddle Tan", short: "Tan" },
+  "#9B1B1E": { name: "Crimson Red", short: "Red" },
+  "#E0B020": { name: "Mustard Yellow", short: "Yellow" },
+  "#6B3FA0": { name: "Violet Purple", short: "Purple" },
+  "#22304F": { name: "Navy Leather", short: "Navy" },
 };
 
 /** Size runs per category, chosen on the product page and recorded on the quote line. */
 export const SIZE_RUNS: Record<Category, { label: string; sizes: string[] }> = {
   shoes: { label: "UK Size", sizes: ["6", "6.5", "7", "7.5", "8", "8.5", "9", "9.5", "10", "10.5", "11", "11.5", "12"] },
   jackets: { label: "Chest Size", sizes: ["S", "M", "L", "XL", "XXL"] },
-  canine: { label: "Harness Size", sizes: ["S", "M", "L"] },
+  canine: { label: "Size", sizes: ["S", "M", "L", "XL"] },
 };
 
 /** Product detail page. */
@@ -543,19 +551,6 @@ export const PRODUCTS: Product[] = [
     addedOrder: 3,
   },
   {
-    id: "highlands-harness",
-    category: "canine",
-    collection: "Canine Field",
-    tag: "Bridle Hide",
-    name: "The Highlands Harness",
-    description: "English bridle hide anatomically shaped to avoid chest pressure with solid sand-cast brass.",
-    image: `${IMG}AB6AXuCXkYiPtyRSZSXVNGOE7xwNvPmonfTi5ISINM9Cz9vUa0XCezmv1inMS9z-R26IyeizG7pm_q1iMky9Q9mmdgm1RObYlxI6enjoyH5RUBw-GT83xpowU_gpLgcW7jXwux1BcTQFa7OTg-GMA6j_QNm5MMwnYR_gNDcsM8iGGCXilIZyjZh2BwION7_DXtXsX6ak7VrcfDBeB6wax6xEZfawDgqo9iC4iEswiaWIChjnvcU0meOhZDWW`,
-    imageAlt: "Highlands Ergonomic Canine Harness in chestnut bridle leather with antique brass hardware on Scottish tweed",
-    material: "Tuscan Saddle Hide",
-    swatches: ["#8E431E", "#3B251E", "#5E583A"],
-    addedOrder: 8,
-  },
-  {
     id: "atelier-aviator",
     category: "jackets",
     collection: "Outerwear",
@@ -593,25 +588,6 @@ export const PRODUCTS: Product[] = [
     addedOrder: 2,
   },
   {
-    id: "edinburgh-field-set",
-    category: "canine",
-    collection: "Canine Field",
-    tag: "Includes Lead",
-    name: "Edinburgh Field Set",
-    description: "Waxed saddle harness paired with matching 6ft lead and debossed brass hardware.",
-    image: `${IMG}AB6AXuDOAeIAzbBXmp5WmhhvdfzrdEOPYjVdgmaHicQqlRik7lPiKO1nuiz0gY9RVv2Fr4q7crgI8CKCpB41AtqzHGhFRu9nAvhdzmeXTrlDcJ7vRql3i0lY9uT15EQo4RXu8lwSKjhxkrq6yGXOTEKf9u_8kZ-4El0FKJZdrkPez_gm4NPLAJQXzYeCHqMsfurmfkmC4lT9i3-gmUrt09ZEt3_r27JZXzYN36J1Yoa00GCNPxpjuEYY_uZq`,
-    imageAlt: "Edinburgh Field harness and matching six-foot lead in chestnut cognac leather on a dark wood table",
-    material: "Waxed Bridle Leather",
-    specs: [
-      ["Leather", "Waxed bridle leather, hand-edged and burnished"],
-      ["In the Set", "Saddle harness with matching 6ft lead"],
-      ["Hardware", "Debossed solid brass"],
-      ["Care", "Wipe after wet walks; condition with beeswax balm monthly"],
-    ],
-    swatches: ["#8E431E", "#5E583A"],
-    addedOrder: 7,
-  },
-  {
     id: "heritage-moto",
     category: "jackets",
     collection: "Outerwear",
@@ -647,25 +623,6 @@ export const PRODUCTS: Product[] = [
     ],
     swatches: ["#8E431E", "#1C1A19"],
     addedOrder: 4,
-  },
-  {
-    id: "city-minimalist",
-    category: "canine",
-    collection: "Canine Field",
-    tag: "Lightweight",
-    name: "The City Minimalist Harness",
-    description: "Clean streamlined cut with soft leather lining and quick-release hardware.",
-    image: `${IMG}AB6AXuA86ul4TctVM8KJEI6POmcqXr-M1Almb26foSJMFn3wychq6ZpL1qrNuEmKWYNmoMQX2A2feChcf6grQixW9LzhAOaWBXNuNmtROTWN_s2q9mo0c0tGG3KMmN7_IzyIV5MoxRbZP7OAEkYAp_PqOvCnayKeXhqvvAJDIoQHsC64ZTWPQehdhbIihJwPmj_au0B56VsQ3zXVUxxoge8s18ORZbo5qUreD8AJVcXx-Uv35ksBQ-Em8evv`,
-    imageAlt: "City Minimalist dog harness in olive tan leather with polished nickel hardware on natural linen",
-    material: "Olive Tan Leather",
-    specs: [
-      ["Leather", "Olive tan leather with soft leather lining"],
-      ["Cut", "Clean, streamlined city harness"],
-      ["Hardware", "Quick-release buckle"],
-      ["Care", "Wipe clean; condition with beeswax balm monthly"],
-    ],
-    swatches: ["#5E583A", "#1C1A19"],
-    addedOrder: 1,
   },
   // New footwear from our own product media. PLACEHOLDER prices and DRAFT specs: confirm before launch (TODO.md).
   {
@@ -866,6 +823,201 @@ export const PRODUCTS: Product[] = [
     swatches: ["#1C1A19"],
     addedOrder: 18,
   },
+  {
+    id: "ranger-tan-harness",
+    category: "canine",
+    collection: "Dog Harnesses & Leads",
+    tag: "Padded Chest Plate",
+    name: "The Ranger Harness",
+    description: "Tan genuine leather Y-harness with a padded chest plate, adjustable neck and girth straps and a nickel D-ring.",
+    ...dogMedia("ranger-tan-harness", "Ranger dog harness in tan leather with a padded chest plate and nickel D-ring", ["front", "angle", "detail"], true),
+    material: "Tan Leather",
+    specs: dogSpecs([["Style", "Y-harness with padded chest plate"], ["Hardware", "Nickel buckles and D-ring"]]),
+    swatches: ["#B5773F"],
+    addedOrder: 19,
+  },
+  {
+    id: "shepherd-studded-harness",
+    category: "canine",
+    collection: "Dog Harnesses & Leads",
+    tag: "Studded",
+    name: "The Shepherd Studded Harness",
+    description: "Black leather harness with a studded chest plate and a German Shepherd badge, made for walking and training.",
+    ...dogMedia("shepherd-studded-harness", "Shepherd harness in black leather with a studded chest plate and German Shepherd badge", ["front", "angle", "detail"], true),
+    material: "Black Leather",
+    specs: dogSpecs([["Style", "Studded chest plate with metal badge"], ["Hardware", "Nickel studs, buckles and D-ring"]]),
+    swatches: ["#1C1A19"],
+    addedOrder: 20,
+  },
+  {
+    id: "pack-badge-harness",
+    category: "canine",
+    collection: "Dog Harnesses & Leads",
+    tag: "Dog-Head Badges",
+    name: "The Pack Harness",
+    description: "Black leather harness lined in yellow, with four dog-head badges across the chest plate.",
+    ...dogMedia("pack-badge-harness", "Pack harness in black leather with yellow lining and four dog-head badges", ["front", "angle", "detail"], true),
+    material: "Black & Yellow Leather",
+    specs: dogSpecs([["Style", "Two-tone chest plate with four badges"], ["Hardware", "Nickel badges and buckles"]]),
+    swatches: ["#1C1A19", "#E0B020"],
+    addedOrder: 21,
+  },
+  {
+    id: "violet-padded-harness",
+    category: "canine",
+    collection: "Dog Harnesses & Leads",
+    tag: "Padded Lining",
+    name: "The Violet Padded Harness",
+    description: "Heavy-duty black leather harness with a soft purple padded lining and adjustable buckles.",
+    ...dogMedia("violet-padded-harness", "Heavy-duty black leather dog harness with purple padded lining", ["front", "angle", "detail"], true),
+    material: "Black & Purple Leather",
+    specs: dogSpecs([["Style", "Strap harness with padded lining"], ["Hardware", "Nickel roller buckles and D-ring"]]),
+    swatches: ["#1C1A19", "#6B3FA0"],
+    addedOrder: 22,
+  },
+  {
+    id: "concho-padded-harness",
+    category: "canine",
+    collection: "Dog Harnesses & Leads",
+    tag: "Concho",
+    name: "The Concho Harness",
+    description: "Dark brown padded harness with contrast stitching and a decorative concho at the chest.",
+    ...dogMedia("concho-padded-harness", "Concho harness in dark brown padded leather with contrast stitching and a chest concho", ["front", "angle", "detail"]),
+    material: "Brown Leather",
+    specs: dogSpecs([["Style", "Padded Y-harness with chest concho"], ["Hardware", "Nickel buckles and D-ring"]]),
+    swatches: ["#3B251E"],
+    addedOrder: 23,
+  },
+  {
+    id: "classic-padded-harness",
+    category: "canine",
+    collection: "Dog Harnesses & Leads",
+    tag: "Tan Lining",
+    name: "The Classic Padded Harness",
+    description: "Black leather Y-harness lined in tan, with a padded chest plate and nickel hardware.",
+    ...dogMedia("classic-padded-harness", "Classic padded harness in black leather with tan lining", ["front", "angle", "detail", "side"]),
+    material: "Black Leather",
+    specs: dogSpecs([["Style", "Padded Y-harness, two-tone"], ["Hardware", "Nickel buckles and D-ring"]]),
+    swatches: ["#1C1A19", "#B5773F"],
+    addedOrder: 24,
+  },
+  {
+    id: "navy-studded-harness",
+    category: "canine",
+    collection: "Dog Harnesses & Leads",
+    tag: "Studs & Spikes",
+    name: "The Navy Studded Harness",
+    description: "Navy leather harness with a studded chest plate and spiked side straps.",
+    ...dogMedia("navy-studded-harness", "Navy leather dog harness with a studded chest plate and spiked straps", ["front", "angle", "detail", "side"]),
+    material: "Navy Leather",
+    specs: dogSpecs([["Style", "Studded chest plate, spiked straps"], ["Hardware", "Nickel studs and spikes"]]),
+    swatches: ["#22304F"],
+    addedOrder: 25,
+  },
+  {
+    id: "red-panel-spiked-harness",
+    category: "canine",
+    collection: "Dog Harnesses & Leads",
+    tag: "Brass Spikes",
+    name: "The Red Panel Harness",
+    description: "Black harness with a red chest panel, brass spikes and studs, and a skull badge.",
+    ...dogMedia("red-panel-spiked-harness", "Black leather dog harness with a red chest panel, brass spikes and a skull badge", ["front", "angle", "detail", "side"]),
+    material: "Black & Red Leather",
+    specs: dogSpecs([["Style", "Two-tone chest panel with badge"], ["Hardware", "Brass spikes, studs and buckles"]]),
+    swatches: ["#1C1A19", "#9B1B1E"],
+    addedOrder: 26,
+  },
+  {
+    id: "lion-brass-harness",
+    category: "canine",
+    collection: "Dog Harnesses & Leads",
+    tag: "Lion Badge",
+    name: "The Lion Brass Harness",
+    description: "Brown leather harness with brass studs and spikes and a lion-head badge at the chest.",
+    ...dogMedia("lion-brass-harness", "Brown leather dog harness with brass studs, spikes and a lion-head badge", ["front", "angle", "detail", "side"]),
+    material: "Brown Leather",
+    specs: dogSpecs([["Style", "Studded chest plate with lion badge"], ["Hardware", "Brass studs, spikes and buckles"]]),
+    swatches: ["#8E431E"],
+    addedOrder: 27,
+  },
+  {
+    id: "contrast-stitch-harness",
+    category: "canine",
+    collection: "Dog Harnesses & Leads",
+    tag: "Contrast Stitch",
+    name: "The Contrast Stitch Harness",
+    description: "Black leather Y-harness with tan padding, white contrast stitching and a ring-mounted chest plate.",
+    ...dogMedia("contrast-stitch-harness", "Black leather Y-harness with tan padding and white contrast stitching", ["front", "angle", "detail", "side"]),
+    material: "Black Leather",
+    specs: dogSpecs([["Style", "Padded Y-harness, contrast stitching"], ["Hardware", "Nickel buckles and D-ring"]]),
+    swatches: ["#1C1A19", "#B5773F"],
+    addedOrder: 28,
+  },
+  {
+    id: "baron-shield-set",
+    category: "canine",
+    collection: "Dog Harnesses & Leads",
+    tag: "Harness + Collar",
+    name: "The Baron Shield Set",
+    description: "Black harness with a shield chest plate and studs, paired with a matching studded collar carrying a nameplate.",
+    ...dogMedia("baron-shield-set", "Baron set: black leather harness with shield chest plate and matching studded nameplate collar", ["front", "angle", "detail", "side"]),
+    material: "Black Leather",
+    specs: dogSpecs([["In the Set", "Harness and matching collar"], ["Hardware", "Nickel shield plate, studs and nameplate"]]),
+    swatches: ["#1C1A19"],
+    addedOrder: 29,
+  },
+  {
+    id: "sandstone-harness-lead-set",
+    category: "canine",
+    collection: "Dog Harnesses & Leads",
+    tag: "Harness + Lead",
+    name: "The Sandstone Set",
+    description: "Tan leather harness with a padded collar section and star rivets, paired with a matching lead.",
+    ...dogMedia("sandstone-harness-lead-set", "Sandstone set: tan leather harness with star rivets and matching lead", ["front", "angle", "detail", "side"]),
+    material: "Tan Leather",
+    specs: dogSpecs([["In the Set", "Harness and matching lead"], ["Hardware", "Star rivets, nickel buckles and snap hook"]]),
+    swatches: ["#B5773F"],
+    addedOrder: 30,
+  },
+  {
+    id: "sentinel-spiked-collar",
+    category: "canine",
+    collection: "Dog Harnesses & Leads",
+    tag: "Spiked",
+    name: "The Sentinel Spiked Collar",
+    description: "Wide black padded collar with nickel spikes and a German Shepherd badge.",
+    ...dogMedia("sentinel-spiked-collar", "Sentinel collar in wide black padded leather with nickel spikes and a German Shepherd badge", ["front", "angle", "detail"], true),
+    material: "Black Leather",
+    specs: dogSpecs([["Style", "Wide padded collar with badge"], ["Hardware", "Nickel spikes, buckle and D-ring"]]),
+    swatches: ["#1C1A19"],
+    addedOrder: 31,
+  },
+  {
+    id: "crimson-spiked-collar",
+    category: "canine",
+    collection: "Dog Harnesses & Leads",
+    tag: "Spiked",
+    name: "The Crimson Spiked Collar",
+    description: "Wide red leather collar, black-lined, with nickel spikes and a D-ring.",
+    ...dogMedia("crimson-spiked-collar", "Crimson collar in wide red leather with black lining and nickel spikes", ["front", "angle", "detail"], true),
+    material: "Red Leather",
+    specs: dogSpecs([["Style", "Wide collar with spikes"], ["Hardware", "Nickel spikes, buckle and D-ring"]]),
+    swatches: ["#9B1B1E", "#1C1A19"],
+    addedOrder: 32,
+  },
+  {
+    id: "braided-brown-collar",
+    category: "canine",
+    collection: "Dog Harnesses & Leads",
+    tag: "Braided",
+    name: "The Braided Collar",
+    description: "Brown leather collar with a braided edge, nickel buckle and D-ring.",
+    ...dogMedia("braided-brown-collar", "Braided collar in brown leather with a nickel buckle and D-ring", [], true),
+    material: "Brown Leather",
+    specs: dogSpecs([["Style", "Braided-edge collar"], ["Hardware", "Nickel buckle and D-ring"]]),
+    swatches: ["#8E431E"],
+    addedOrder: 33,
+  },
 ];
 
 /** [min, max] business days. */
@@ -888,8 +1040,8 @@ export const FEATURED_IDS = [
   "mayfair-loafer",
   "balmoral-oxford",
   "chelsea-horsebit-loafer",
-  "highlands-harness",
-  "city-minimalist",
+  "ranger-tan-harness",
+  "sentinel-spiked-collar",
   "atelier-aviator",
   "heritage-moto",
 ];

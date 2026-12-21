@@ -1,14 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { TONES, artNo, productHref, productLine, type Product } from "@/lib/catalog";
 import { SIZES, responsive } from "@/lib/images";
 import { actions, inQuote, useStore } from "@/lib/store";
 import { Icon } from "../Icon";
 import { toast } from "../Toast";
 
-/** Catalogue card: photo (product clip on hover), Art #, name, material, tones and an Add to Quote toggle. `priority` = first row. */
+/** How long each photo stays while the card is hovered before the next one glides in. */
+const STEP_MS = 2200;
+
+/** Catalogue card: photo (hover slides through the product's photos), Art #, name, material, tones and an Add to Quote toggle. `priority` = first row. */
 export function ProductCard({ product, priority = false }: { product: Product; priority?: boolean }) {
   const { quote } = useStore();
   const added = inQuote(quote, product.id);
@@ -17,15 +20,41 @@ export function ProductCard({ product, priority = false }: { product: Product; p
   const media = product.media;
   // Real product shots are square: show them whole (no cropped toes) and blend their backdrop into the card.
   const fit = media ? "object-contain mix-blend-multiply p-2" : "object-cover";
-  // The clip only loads once the card is hovered (desktop), then plays while the pointer stays.
-  const [hovered, setHovered] = useState(false);
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const playClip = () => {
-    if (!media || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    setHovered(true);
-    videoRef.current?.play().catch(() => {});
+
+  // Hover (desktop) slides through the gallery one photo at a time with a slow glide, looping: the strip ends with a
+  // copy of the first photo, and on reaching it the strip jumps back to the start without animating. Leaving rewinds.
+  const photos = media && media.gallery.length > 1 ? media.gallery : [];
+  const strip = photos.length ? [...photos, photos[0]] : [];
+  const [over, setOver] = useState(false);
+  const [index, setIndex] = useState(0);
+  const [animate, setAnimate] = useState(true);
+
+  useEffect(() => {
+    if (!over || !strip.length || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const first = setTimeout(() => setIndex((i) => i + 1), 250);
+    const timer = setInterval(() => setIndex((i) => i + 1), STEP_MS);
+    return () => {
+      clearTimeout(first);
+      clearInterval(timer);
+    };
+  }, [over, strip.length]);
+
+  // After the unanimated jump back to the first photo, turn the glide back on once that frame has painted.
+  useEffect(() => {
+    if (animate) return;
+    let id = requestAnimationFrame(() => (id = requestAnimationFrame(() => setAnimate(true))));
+    return () => cancelAnimationFrame(id);
+  }, [animate]);
+
+  const loopBack = (e: React.TransitionEvent) => {
+    if (e.target !== e.currentTarget || index < strip.length - 1) return;
+    setAnimate(false);
+    setIndex(0);
   };
-  const stopClip = () => videoRef.current?.pause();
+  const leave = () => {
+    setOver(false);
+    setIndex(0);
+  };
 
   function toggle() {
     if (added) {
@@ -42,26 +71,35 @@ export function ProductCard({ product, priority = false }: { product: Product; p
       <Link
         href={href}
         className="relative block w-full aspect-square bg-surface-container-lowest overflow-hidden border-b border-outline-variant"
-        onMouseEnter={playClip}
-        onMouseLeave={stopClip}
+        onMouseEnter={() => setOver(true)}
+        onMouseLeave={leave}
       >
-        <img
-          loading={priority ? "eager" : "lazy"}
-          decoding="async"
-          className={`w-full h-full ${fit} group-hover:scale-[1.03] transition-transform duration-700 ease-out`}
-          alt={product.imageAlt}
-          {...responsive(product.image, SIZES.shop)}
-        />
-        {media && hovered && (
-          <video
-            ref={videoRef}
-            className={`absolute inset-0 w-full h-full ${fit}`}
-            src={media.video}
-            aria-hidden="true"
-            autoPlay
-            muted
-            loop
-            playsInline
+        {strip.length ? (
+          <div
+            className={`flex h-full ${animate ? "transition-transform duration-900 ease-glide motion-reduce:transition-none" : ""}`}
+            style={{ transform: `translateX(-${index * 100}%)` }}
+            onTransitionEnd={loopBack}
+          >
+            {strip.map((photo, i) => (
+              <img
+                key={i}
+                loading={priority && i === 0 ? "eager" : "lazy"}
+                decoding="async"
+                className={`w-full h-full shrink-0 ${fit}`}
+                alt={i === 0 ? product.imageAlt : ""}
+                aria-hidden={i === 0 ? undefined : true}
+                {...responsive(photo.image, SIZES.shop)}
+              />
+            ))}
+          </div>
+        ) : (
+          // Cards without real photos (no gallery) keep a gentle zoom.
+          <img
+            loading={priority ? "eager" : "lazy"}
+            decoding="async"
+            className={`w-full h-full ${fit} group-hover:scale-[1.03] transition-transform duration-700 ease-out`}
+            alt={product.imageAlt}
+            {...responsive(product.image, SIZES.shop)}
           />
         )}
       </Link>
