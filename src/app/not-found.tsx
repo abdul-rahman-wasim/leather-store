@@ -17,7 +17,7 @@ export default function NotFound() {
         <span className="text-xs font-semibold tracking-eyebrow uppercase text-accent-saddle block mb-3">
           404 · Off the Workbench
         </span>
-        <h1 className="font-headline text-4xl sm:text-5xl text-on-surface font-normal leading-tight">
+        <h1 className="font-headline text-4xl sm:text-5xl text-on-surface font-semibold leading-tight">
           This page isn&apos;t on our bench.
         </h1>
         <p className="text-on-surface-variant font-light mt-4 leading-relaxed">

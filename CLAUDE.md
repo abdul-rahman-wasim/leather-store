@@ -9,7 +9,7 @@ Next.js 16 (App Router) + React 19 + Tailwind v4 + TypeScript. Trade-only (no re
 ```
 src/
   app/
-    layout.tsx            Root layout: fonts (Hanken Grotesk, Bodoni Moda), Material Symbols, Header/Footer
+    layout.tsx            Root layout: fonts (Inter body, Cormorant Garamond headlines), Material Symbols, Header/Footer
     globals.css           Tailwind @theme tokens (colors, type scale) + .icon / .nav-link components
     page.tsx              Home (+ Organization JSON-LD)
     not-found.tsx         Branded 404; robots.ts, sitemap.ts, opengraph-image.tsx (share card), icon.svg (favicon)
