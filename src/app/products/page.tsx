@@ -3,7 +3,7 @@ import Link from "next/link";
 import { CategoryTiles } from "@/components/products/CategoryTiles";
 
 const DESCRIPTION =
-  "Private-label product lines made in our Islamabad factory. Pick a category to see styles, minimums, lead times and branding options.";
+  "Private-label product lines made in our Islamabad factory. Pick a category to see styles and branding options, or send us your own design: we take custom orders.";
 
 export const metadata: Metadata = {
   title: "Products",

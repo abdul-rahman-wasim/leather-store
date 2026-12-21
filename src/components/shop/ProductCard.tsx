@@ -61,8 +61,8 @@ export function ProductCard({ product, priority = false }: { product: Product; p
       actions.removeRef(product.id);
       toast(`Removed from quote: ${product.name}`);
     } else {
-      actions.addQuote({ kind: "product", ref: product.id, qty: line.moq, details: [] });
-      toast(`Added to quote: ${product.name} × ${line.moq} ${line.unit.toLowerCase()}`);
+      actions.addQuote({ kind: "product", ref: product.id, qty: line.startQty, details: [] });
+      toast(`Added to quote: ${product.name}`);
     }
   }
 
@@ -117,7 +117,7 @@ export function ProductCard({ product, priority = false }: { product: Product; p
         </div>
         <div className="flex items-center justify-between gap-2">
           <span className="font-label-sm text-label-sm uppercase text-on-surface-variant whitespace-nowrap">
-            MOQ {line.moq} {line.unit.toLowerCase()}
+            Made to order
           </span>
           <span className="flex items-center gap-1.5">
             {product.swatches.map((hex) => (

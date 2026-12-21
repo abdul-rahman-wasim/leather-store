@@ -9,11 +9,9 @@ import {
   BRAND,
   CONTRACT_ARTICLES,
   CUSTOMIZATIONS,
-  QUOTE_SPREAD,
   catalogHref,
   contractSpec,
   lineProducts,
-  volumeTiers,
 } from "@/lib/catalog";
 import { SITE_URL, absoluteImage, jsonLd } from "@/lib/site";
 
@@ -41,23 +39,20 @@ export async function generateMetadata(props: PageProps<"/catalog/[slug]">): Pro
   };
 }
 
-const usd = (n: number) => `$${n.toFixed(2)}`;
 const LABEL = "font-label-sm text-label-sm uppercase";
 
 export default async function CatalogPage(props: PageProps<"/catalog/[slug]">) {
   const a = await getArticle(props);
   const products = lineProducts(a.code);
   const facts = [
-    ["Minimum Order", `${a.moq} ${a.unit.toLowerCase()} per style`],
-    ["Sampling", contractSpec(a.specs, /sample/i)],
+    ["Custom Orders", "Made to your design and quantities"],
     ["Production", contractSpec(a.specs, /production/i)],
     ["Branding", contractSpec(a.specs, /brand/i)],
+    ["Shipping", "DDP air or sea worldwide"],
   ];
   const d = a.detail;
   const title = d?.title ?? a.name;
   const intro = d?.intro ?? a.description;
-  const unit = a.unit.toLowerCase();
-  const tiers = volumeTiers(a);
   const images: GalleryItem[] = a.gallery ?? [
     { image: a.workshop.image, imageAlt: a.workshop.imageAlt, label: "Workshop" },
     ...(d?.gallery ?? [{ image: a.image, imageAlt: a.imageAlt, label: "Finished" }]),
@@ -131,7 +126,7 @@ export default async function CatalogPage(props: PageProps<"/catalog/[slug]">) {
               </h2>
             </div>
             <p className="font-body-sm text-body-sm text-on-surface-variant max-w-md">
-              Every style can be made in your leathers, colours and branding from {a.moq} {a.unit.toLowerCase()}.
+              Every style can be made in your leathers, colours and branding, and we take fully custom orders.
             </p>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter-mobile md:gap-gutter">
@@ -171,55 +166,17 @@ export default async function CatalogPage(props: PageProps<"/catalog/[slug]">) {
                   </span>
                 ))}
                 <span className={`inline-flex items-center whitespace-nowrap border border-outline-variant px-2.5 py-1 ${LABEL} text-primary`}>
-                  MOQ {a.moq} {a.unit}
+                  Custom Orders Welcome
                 </span>
               </div>
-            </div>
-
-            <div>
-              <div className="flex items-center justify-between gap-space-sm mb-space-sm">
-                <span className="font-label-md text-label-md uppercase text-primary">
-                  Tiered MOQ Volume Pricing (FOB Islamabad)
-                </span>
-                <span className={`shrink-0 ${LABEL} text-on-surface-variant`}>USD / Unit</span>
-              </div>
-              <table className="w-full border border-outline-variant bg-surface-container-low text-left">
-                <thead>
-                  <tr className={`${LABEL} text-on-surface-variant bg-surface-container`}>
-                    <th className="px-space-md py-3 font-medium">Order Volume</th>
-                    <th className="px-space-md py-3 font-medium">Unit Price</th>
-                    <th className="px-space-md py-3 font-medium text-right">Saving</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-outline-variant font-body-md text-body-md text-primary">
-                  {tiers.map((t, i) => (
-                    <tr key={t.min} className={i === tiers.length - 1 ? "bg-surface-container/60" : ""}>
-                      <td className="px-space-md py-3 font-medium whitespace-nowrap">
-                        {t.max ? `${t.min}–${t.max}` : `${t.min}+`} {unit}
-                      </td>
-                      <td className={`px-space-md py-3 font-semibold ${i === tiers.length - 1 ? "text-secondary" : ""}`}>
-                        {usd(t.unit)}
-                      </td>
-                      <td className="px-space-md py-3 text-right text-on-surface-variant font-body-sm text-body-sm">
-                        {t.discount ? `${Math.round(t.discount * 100)}%` : "—"}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-              <p className="mt-space-sm font-body-sm text-body-sm text-on-surface-variant">
-                Indicative (±{Math.round(QUOTE_SPREAD * 100)}%) until the export desk confirms costing. Production lead
-                time: {contractSpec(a.specs, /production/i)}.
-              </p>
             </div>
 
             <ArticleConfigurator
               code={a.code}
               name={a.name}
-              moq={a.moq}
+              startQty={a.startQty}
               unit={a.unit.toLowerCase()}
               sample={a.sample}
-              sampleLead={contractSpec(a.specs, /sample/i)}
               leathers={d?.leathers}
               hardware={d?.hardware}
               privateLabel={d?.privateLabel ?? CUSTOMIZATIONS.filter((c) => c.group === "branding").map((c) => c.id)}
@@ -306,7 +263,7 @@ export default async function CatalogPage(props: PageProps<"/catalog/[slug]">) {
       <section className="mt-space-2xl bg-surface-container-low border border-outline-variant p-space-lg md:p-space-xl flex flex-col xl:flex-row xl:items-center justify-between gap-space-lg">
         <div className="max-w-2xl">
           <p className={`${LABEL} text-secondary mb-space-sm`}>Your Design, Our Benches</p>
-          <h2 className="font-headline-md text-headline-md text-primary mb-space-sm">Need a custom design?</h2>
+          <h2 className="font-headline-md text-headline-md text-primary mb-space-sm">We take custom orders</h2>
           <p className="font-body-md text-body-md text-on-surface-variant">
             Send a tech pack, sketch or reference sample. We pattern it, cut a sample and quote your brand&apos;s
             version.

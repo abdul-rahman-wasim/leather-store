@@ -9,14 +9,13 @@ import { toast } from "../Toast";
 
 const LABEL = "font-label-md text-label-md uppercase text-primary";
 
-/** Colour choice, size run, MOQ, quantity and Add to Quote List / Request a Sample for a catalogue product. */
+/** Colour choice, size run, quantity and Add to Quote List / Request a Sample for a catalogue product. */
 export function ProductQuoteBox({ product }: { product: Product }) {
   const line = productLine(product);
   const unit = line.unit.toLowerCase();
   const run = SIZE_RUNS[product.category];
   const [tone, setTone] = useState(product.swatches[0]);
-  const [qty, setQty] = useState(line.moq);
-  const belowMoq = qty < line.moq;
+  const [qty, setQty] = useState(line.startQty);
 
   function add(sample: boolean) {
     const details = [{ label: "Colour", value: TONES[tone].name }];
@@ -78,10 +77,9 @@ export function ProductQuoteBox({ product }: { product: Product }) {
       <div className="border border-outline-variant bg-surface-container-low p-space-md flex items-start gap-space-sm">
         <Icon name="inventory_2" className="text-secondary shrink-0" />
         <p className="font-body-sm text-body-sm text-on-surface-variant">
-          <strong className="text-primary font-semibold">
-            Minimum order: {line.moq} {unit} per style
-          </strong>
-          {run.sizes.length > 1 && ", split across sizes as you need"}. Samples can be ordered singly.
+          <strong className="text-primary font-semibold">Custom orders welcome.</strong> Tell us your quantities,
+          leathers, colours{run.sizes.length > 1 && ", size split"} and branding, or send your own design; we quote to your
+          requirements.
         </p>
       </div>
 
@@ -97,7 +95,6 @@ export function ProductQuoteBox({ product }: { product: Product }) {
             min={1}
             value={qty}
             onChange={(e) => setQty(Math.max(1, Number(e.target.value) || 1))}
-            aria-describedby={belowMoq ? "quote-qty-note" : undefined}
             className="sm:w-28 border border-outline-variant bg-surface-container-lowest px-3 py-3 font-body-md text-body-md text-on-surface focus:outline-none focus:border-primary"
           />
           <button
@@ -109,11 +106,6 @@ export function ProductQuoteBox({ product }: { product: Product }) {
             Add to Quote List
           </button>
         </div>
-        {belowMoq && (
-          <p id="quote-qty-note" className="font-body-sm text-body-sm text-secondary">
-            Below the {line.moq}-{unit} minimum: we&apos;ll quote it as a trial run.
-          </p>
-        )}
         <button
           type="button"
           onClick={() => add(true)}
@@ -123,14 +115,7 @@ export function ProductQuoteBox({ product }: { product: Product }) {
         </button>
       </div>
 
-      <ul className="border-t border-outline-variant pt-space-md grid grid-cols-1 sm:grid-cols-3 gap-space-md font-body-sm text-body-sm text-on-surface-variant">
-        <li className="flex items-start gap-2">
-          <Icon name="schedule" className="text-[18px] text-secondary shrink-0" />
-          <span>
-            <strong className="block text-primary font-semibold">Sample</strong>
-            {contractSpec(line.specs, /sample/i)}
-          </span>
-        </li>
+      <ul className="border-t border-outline-variant pt-space-md grid grid-cols-1 sm:grid-cols-2 gap-space-md font-body-sm text-body-sm text-on-surface-variant">
         <li className="flex items-start gap-2">
           <Icon name="factory" className="text-[18px] text-secondary shrink-0" />
           <span>

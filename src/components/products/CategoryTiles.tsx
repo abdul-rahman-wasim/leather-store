@@ -3,7 +3,7 @@ import { CONTRACT_ARTICLES, catalogHref, lineProducts } from "@/lib/catalog";
 import { SIZES, responsive } from "@/lib/images";
 import { Icon } from "../Icon";
 
-/** The product lines as photo tiles (photo, name, MOQ, styles), linking to their category pages. */
+/** The product lines as photo tiles (photo, name, styles), linking to their category pages. */
 export function CategoryTiles({ eager = false }: { eager?: boolean }) {
   return (
     <ul className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter-mobile md:gap-gutter">
@@ -28,8 +28,7 @@ export function CategoryTiles({ eager = false }: { eager?: boolean }) {
                 <div className="min-w-0">
                   <h3 className="font-headline-sm text-headline-sm text-primary">{a.line}</h3>
                   <p className="font-body-sm text-body-sm text-on-surface-variant mt-1">
-                    MOQ from {a.moq} {a.unit.toLowerCase()}
-                    {styles > 0 && ` · ${styles} ${styles === 1 ? "style" : "styles"}`}
+                    {styles > 0 ? `${styles} ${styles === 1 ? "style" : "styles"} · ` : ""}Custom orders welcome
                   </p>
                 </div>
                 <Icon

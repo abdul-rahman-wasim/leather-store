@@ -116,7 +116,7 @@ function LookbookForm({ source, onClose }: { source: string; onClose: () => void
             Receive the Lookbook
           </h2>
           <p className="text-xs text-on-surface-variant font-light leading-relaxed">
-            Article specifications, MOQ tiers and leather swatch charts, emailed as a PDF from {TRADE_DESK.email}.
+            Article specifications and leather swatch charts, emailed as a PDF from {TRADE_DESK.email}.
           </p>
           <div>
             <label className={LABEL} htmlFor="lookbook-name">

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { QuoteEstimator } from "@/components/home/QuoteEstimator";
 import { Icon } from "@/components/Icon";
 import { LookbookButton } from "@/components/Lookbook";
 import { ProcessTimeline, type Stage } from "@/components/workshop/ProcessTimeline";
@@ -172,12 +171,12 @@ export default function ManufacturingPage() {
 
       <section id="lead-times" className={`${SECTION} py-space-2xl scroll-mt-32`}>
         <p className={EYEBROW}>Production Planning</p>
-        <h2 className={`${H2} mb-space-xl`}>Minimums &amp; Lead Times</h2>
+        <h2 className={`${H2} mb-space-xl`}>Production Lead Times</h2>
         <div className="border border-outline-variant overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="bg-surface-container font-label-sm text-label-sm uppercase text-on-surface-variant">
-                {["Category", "MOQ", "Sample Time", "Production Time"].map((h) => (
+                {["Category", "Production Time", "Private Branding"].map((h) => (
                   <th key={h} className="px-space-md py-3.5 font-medium whitespace-nowrap">
                     {h}
                   </th>
@@ -192,30 +191,13 @@ export default function ManufacturingPage() {
                       {a.line}
                     </Link>
                   </td>
-                  <td className="px-space-md py-3.5 whitespace-nowrap">
-                    {a.moq} {a.unit.toLowerCase()} per style
-                  </td>
-                  <td className="px-space-md py-3.5 whitespace-nowrap">{contractSpec(a.specs, /sample/i)}</td>
                   <td className="px-space-md py-3.5 whitespace-nowrap">{contractSpec(a.specs, /production/i)}</td>
+                  <td className="px-space-md py-3.5">{contractSpec(a.specs, /brand/i)}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-      </section>
-
-      <section id="quote-estimator" className={`${SECTION} py-space-2xl scroll-mt-32`}>
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-space-md mb-space-xl">
-          <div>
-            <p className={EYEBROW}>Trade Planning Tool</p>
-            <h2 className={H2}>Instant Estimate</h2>
-          </div>
-          <p className="font-body-sm text-body-sm text-on-surface-variant max-w-md">
-            Choose a line, volume and branding options for an indicative FOB Islamabad price, then send it to the
-            export desk for confirmed costing.
-          </p>
-        </div>
-        <QuoteEstimator />
       </section>
 
       <section id="branding" className={`${SECTION} py-space-2xl scroll-mt-32`}>
