@@ -17,10 +17,12 @@ export function ProductCard({ product, priority = false }: { product: Product; p
   const media = product.media;
   // Real product shots are square: show them whole (no cropped toes) and blend their backdrop into the card.
   const fit = media ? "object-contain mix-blend-multiply p-2" : "object-cover";
-  // The clip only loads once the card is hovered (desktop), then plays while the pointer stays.
+  // Hover (desktop) plays the product clip, or for products without one shows the second photo. Either loads on first hover.
+  const altPhoto = media && !media.video ? media.gallery[1] : undefined;
   const [hovered, setHovered] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const playClip = () => {
+    if (altPhoto) return setHovered(true);
     if (!media?.video || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     setHovered(true);
     videoRef.current?.play().catch(() => {});
@@ -52,17 +54,32 @@ export function ProductCard({ product, priority = false }: { product: Product; p
           alt={product.imageAlt}
           {...responsive(product.image, SIZES.shop)}
         />
+        {altPhoto && hovered && (
+          // Opaque backdrop so the second photo fully covers the first (both blend into the card background).
+          <span className="absolute inset-0 bg-surface-container-lowest opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+            <img
+              decoding="async"
+              className={`w-full h-full ${fit}`}
+              alt=""
+              aria-hidden="true"
+              {...responsive(altPhoto.image, SIZES.shop)}
+            />
+          </span>
+        )}
         {media?.video && hovered && (
-          <video
-            ref={videoRef}
-            className={`absolute inset-0 w-full h-full ${fit}`}
-            src={media.video}
-            aria-hidden="true"
-            autoPlay
-            muted
-            loop
-            playsInline
-          />
+          // Same opaque backdrop: the clip replaces the still instead of blending over it.
+          <span className="absolute inset-0 bg-surface-container-lowest opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+            <video
+              ref={videoRef}
+              className={`w-full h-full ${fit}`}
+              src={media.video}
+              aria-hidden="true"
+              autoPlay
+              muted
+              loop
+              playsInline
+            />
+          </span>
         )}
       </Link>
       <div className="flex flex-col flex-1 p-space-md gap-space-sm">
